@@ -243,3 +243,20 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-024 — 2026-12-16T22:04:51.942Z
+- Cycle cyc-20261216-024 scan: 10 recent commits, crew: 5 files, ops: 7 files
+- git log: cbda18a night-run: cycle cyc-20261216-023 | d93161f night-run: cycle cyc-20261216-022 | 87033b3 crew: support arbitrary models in createTeam and night-loop
+- triage: {
+  "decision": "needs-human",
+  "reason": "Received cycle scan summary for cyc-20261216-024 (10 recent commits, 5 crew files, 7 ops files) without a specific user prompt or task instruction. A human should review the scan status or specify the desired action.",
+  "confidence": 1.0,
+  "next_steps": [
+    "Review cycle cyc-20261216-024 details if action is required.",
+    "Provide specific instructions for processing these commits, crew files, or ops files."
+  ]
+}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
