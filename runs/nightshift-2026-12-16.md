@@ -88,3 +88,19 @@ Built-with: Tirion
 delegation: failed - require is not defined
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-012 — 2026-12-16T21:26:07.247Z
+- Cycle cyc-20261216-012 scan: 10 recent commits, crew: 5 files, ops: 7 files
+- git log: fbe9cf7 night-run: cycle cyc-20261216-011 | 0dcd98d night-run: cycle cyc-20261216-010 | 9da6491 night-run: cycle cyc-20261216-009
+- triage: {
+  "action": "delegate",
+  "risk": "safe",
+  "task": "Fix a typo in README.md"
+}
+
+- model: echo
+- delegation: spawned - cli exit 1, branch night/cyc-20261216-012, +0 commits vs main
+- verification: failed/exit verification deferred: worktree deps not installed
+- cli tail: none
+
+Built-with: Tirion
