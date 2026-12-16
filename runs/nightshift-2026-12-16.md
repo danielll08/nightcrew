@@ -136,3 +136,17 @@ Built-with: Tirion
 - cli tail: none
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-015 — 2026-12-16T21:29:35.300Z
+- Cycle cyc-20261216-015 scan: 10 recent commits, crew: 5 files, ops: 7 files
+- git log: bc618e1 night-run: cycle cyc-20261216-014 | 33d5916 night-run: cycle cyc-20261216-013 | 1ea568f night-run: cycle cyc-20261216-012
+- triage: {
+  "action": "delegate",
+  "risk": "safe",
+  "task": "Fix a typo in README.md"
+}
+
+- model: echo
+delegation skipped: quota reached
+
+Built-with: Tirion
