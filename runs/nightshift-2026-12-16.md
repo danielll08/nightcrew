@@ -421,3 +421,21 @@ Built-with: Tirion
 delegation skipped: CODING_CLI unset
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-034 — 2026-12-16T22:53:28.928Z
+- Cycle cyc-20261216-034 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 89% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: 5da8052 night-run: cycle cyc-20261216-033 | d7ff2b6 night-run: cycle cyc-20261216-032 | 1294547 night-run: cycle cyc-20261216-031
+- triage: {
+  "decision": "needs-human",
+  "reason": "Cycle cyc-20261216-034 scan has incomplete seams in ops/fixtures/sample-shift.md and ops/night-loop.ts requiring human intervention."
+}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
