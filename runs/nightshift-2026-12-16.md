@@ -260,3 +260,18 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-025 — 2026-12-16T22:06:06.668Z
+- Cycle cyc-20261216-025 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 98% (fresh)
+- incomplete-seams: ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: fc45b4a night-run: cycle cyc-20261216-024 | cbda18a night-run: cycle cyc-20261216-023 | d93161f night-run: cycle cyc-20261216-022
+- triage: {"action":"idle","reason":"unparseable"}
+- model: echo
+
+
+Built-with: Tirion
