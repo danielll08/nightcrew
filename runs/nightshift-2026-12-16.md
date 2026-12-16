@@ -173,3 +173,12 @@ Built-with: Tirion
 - notes: deterministic scan cycle — agent triage not yet wired
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-018 — 2026-12-16T21:37:29.555Z
+- Cycle cyc-20261216-018 scan: 10 recent commits, crew: 5 files, ops: 7 files
+- git log: 3411266 fix: resolve scan directory walk and report format duplication | 3ea0690 night-run: cycle cyc-20261216-017 | c535763 night-run: cycle cyc-20261216-016
+- triage: {"action":"idle","reason":"unparseable"}
+- model: echo
+
+
+Built-with: Tirion
