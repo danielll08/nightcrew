@@ -5,3 +5,4 @@ coverage/
 dist/
 runs/local-only/
 *.log
+.omega/
