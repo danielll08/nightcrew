@@ -78,8 +78,42 @@ function scan(cycleId: string) {
   const fullLog = spawnSync("git", ["log", "--oneline", "-10"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "No git output";
   const logLines = fullLog.trim().split("\n");
   const gitLogExcerpt = logLines.slice(0, 3).join(" | ");
-  
-  const digest = `Cycle ${cycleId} scan: 10 recent commits, crew: 5 files, ops: 7 files`;
+
+  // 1. TODO/FIXME
+  const todos = spawnSync("grep", ["-rE", "TODO|FIXME", "core/", "crew/", "ops/", "--exclude-dir=node_modules", "--max-files=5"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "";
+  const todoList = todos.trim().split("\n").slice(0, 5).map(l => `- todo: ${l}`).join("\n");
+
+  // 2. Coverage
+  let coverageStr = "coverage: missing";
+  const lcovPath = join(REPO_ROOT, "coverage", "lcov.info");
+  if (existsSync(lcovPath)) {
+    const stats = spawnSync("stat", ["-c", "%Y", lcovPath], { encoding: "utf-8" });
+    const mtime = parseInt(stats.stdout || "0") * 1000;
+    const isFresh = (Date.now() - mtime) < 2 * 60 * 60 * 1000;
+    const lcov = readFileSync(lcovPath, "utf-8");
+    const lfs = (lcov.match(/^LF:(\d+)/gm) || []).reduce((acc, m) => acc + parseInt(m.split(":")[1]), 0);
+    const lhs = (lcov.match(/^LH:(\d+)/gm) || []).reduce((acc, m) => acc + parseInt(m.split(":")[1]), 0);
+    const pct = lfs > 0 ? Math.round((lhs / lfs) * 100) : 0;
+    coverageStr = `coverage: ${pct}% (${isFresh ? "fresh" : "stale"})`;
+  }
+
+  // 3. Incomplete seams
+  const seams = spawnSync("grep", ["-rEl", "not yet wired|deferred", "core/", "crew/", "ops/", "--exclude-dir=node_modules"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "";
+  const seamList = seams.trim().split("\n").slice(0, 5).join(", ") || "none";
+
+  // 4. Hygiene
+  const tmpFiles = spawnSync("find", [tmpdir(), "-maxdepth", "1", "-name", "nightcrew-wt-*", "-mmin", "+1440"], { encoding: "utf-8" }).stdout || "";
+  const staleCount = tmpFiles.trim().split("\n").filter(Boolean).length;
+
+  const candidates = `
+## candidates
+${todoList}
+- ${coverageStr}
+- incomplete-seams: ${seamList}
+- stale-worktrees: ${staleCount}
+`;
+
+  const digest = `Cycle ${cycleId} scan: 10 recent commits, crew: 5 files, ops: 7 files${candidates}`;
   writeFileSync(join(RUNS_DIR, `scan-${cycleId}.txt`), digest);
   return { digest, gitLogExcerpt };
 }
