@@ -191,3 +191,19 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-020 — 2026-12-16T21:42:20.289Z
+- Cycle cyc-20261216-020 scan: 10 recent commits, crew: 5 files, ops: 7 files
+- git log: d74ad7b night-run: cycle cyc-20261216-019 | d072bb9 night-run: cycle cyc-20261216-018 | 3411266 fix: resolve scan directory walk and report format duplication
+- triage: {
+  "action": "delegate",
+  "risk": "safe",
+  "task": "Fix a typo in README.md"
+}
+
+- model: echo
+- delegation: spawned - cli exit 1, branch night/cyc-20261216-020, +0 commits vs main
+- verification: failed/exit verification deferred: worktree deps not installed
+- cli tail: none
+
+Built-with: Tirion
