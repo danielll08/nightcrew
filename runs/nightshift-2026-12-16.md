@@ -579,3 +579,23 @@ Built-with: Tirion
 delegation skipped: CODING_CLI unset
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-041 — 2026-12-16T22:57:09.141Z
+- Cycle cyc-20261216-041 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 0% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: 45ecf3a night-run: cycle cyc-20261216-040 | 1a542d4 night-run: cycle cyc-20261216-039 | 6298d4b night-run: cycle cyc-20261216-038
+- triage: {
+  "action": "delegate",
+  "risk": "safe",
+  "task": "Fix a typo in README.md"
+}
+
+- model: echo
+delegation skipped: CODING_CLI unset
+
+Built-with: Tirion
