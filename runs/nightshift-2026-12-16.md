@@ -65,3 +65,12 @@ Built-with: Tirion
 - model: echo
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-010 — 2026-12-16T21:25:48.532Z
+- Cycle cyc-20261216-010 scan: 10 recent commits, 0 todo/fixme markers, crew: 5 files, ops: 7 files
+- git log: 9da6491 night-run: cycle cyc-20261216-009 | e523f26 fix: commit missing source files and update .gitignore | 66df42f night-run: cycle cyc-20261216-008
+- triage: {"action":"idle","reason":"unparseable"}
+- model: echo
+
+
+Built-with: Tirion
