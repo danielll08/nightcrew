@@ -228,3 +228,18 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-023 — 2026-12-16T21:54:54.628Z
+- Cycle cyc-20261216-023 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 98% (fresh)
+- incomplete-seams: ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: d93161f night-run: cycle cyc-20261216-022 | 87033b3 crew: support arbitrary models in createTeam and night-loop | 2b63713 night-run: cycle cyc-20261216-021
+- triage: {"action":"idle","reason":"unparseable"}
+- model: echo
+
+
+Built-with: Tirion
