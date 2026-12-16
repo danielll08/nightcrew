@@ -150,3 +150,19 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-016 — 2026-12-16T21:30:04.486Z
+- Cycle cyc-20261216-016 scan: 10 recent commits, crew: 5 files, ops: 7 files
+- git log: 036b172 night-run: cycle cyc-20261216-015 | bc618e1 night-run: cycle cyc-20261216-014 | 33d5916 night-run: cycle cyc-20261216-013
+- triage: {
+  "action": "delegate",
+  "risk": "safe",
+  "task": "Fix a typo in README.md"
+}
+
+- model: echo
+- delegation: spawned - cli exit 1, branch night/cyc-20261216-016, +0 commits vs main
+- verification: failed/exit verification deferred: worktree deps not installed
+- cli tail: none
+
+Built-with: Tirion
