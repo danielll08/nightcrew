@@ -2,8 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { createOmega } from "@future-agi/omega-core";
-import { buildCrew } from "../crew/agents.ts";
+import { createTeam } from "../crew/team.ts";
 
 const REPO_ROOT = process.cwd();
 const STATE_FILE = join(REPO_ROOT, ".omega", "night-state.json");
@@ -13,7 +12,7 @@ const NIGHT_SHIFT_HOURS = parseFloat(process.env.NIGHT_SHIFT_HOURS || "6.5");
 const NIGHT_MAX_DELEGATIONS = parseInt(process.env.NIGHT_MAX_DELEGATIONS || "3");
 const MODEL = process.env.NIGHT_MODEL || "echo";
 
-const omega = createOmega({ agents: Object.values(buildCrew(MODEL)), autoTracing: false });
+const omega = createTeam(MODEL);
 
 interface State {
   lastCycleAt: string | null;

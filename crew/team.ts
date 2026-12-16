@@ -1,31 +1,22 @@
-import { createOmega } from "@future-agi/omega-core";
+import { createOmega, agent, createProviderFromModel } from "@future-agi/omega-core";
 import { buildCrew } from "./agents.ts";
 
-export function createTeam() {
-  const modelId = "echo";
-
-  const { triager, fixer, verifier, reporter } = buildCrew(modelId);
-
-  return createOmega({
-    agents: [triager, fixer, verifier, reporter],
+export function createTeam(modelId = "echo") {
+  const agents = Object.values(buildCrew(modelId));
+  const omegaOptions: any = {
+    agents,
     autoTracing: false,
-    handoffPolicies: [
-      {
-        toAgentId: "fixer",
-        contextMode: "last",
-        budget: { maxModelCalls: 8, maxToolCalls: 20, maxDurationMs: 600000 },
-      },
-      {
-        toAgentId: "verifier",
-        contextMode: "last",
-        budget: { maxModelCalls: 8, maxToolCalls: 20, maxDurationMs: 600000 },
-      },
-    ],
-  });
+  };
+
+  if (modelId !== "echo") {
+    omegaOptions.providers = [createProviderFromModel(modelId)];
+  }
+
+  return createOmega(omegaOptions);
 }
 
-export async function runCrewOnce(input: string) {
-  const omega = createTeam();
+export async function runCrewOnce(input: string, modelId = "echo") {
+  const omega = createTeam(modelId);
   // Using triager as the entry point
   return await omega.run("triager", input, { maxHandoffs: 2 });
 }
