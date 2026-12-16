@@ -74,3 +74,17 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-011 — 2026-12-16T21:26:02.095Z
+- Cycle cyc-20261216-011 scan: 10 recent commits, crew: 5 files, ops: 7 files
+- git log: 0dcd98d night-run: cycle cyc-20261216-010 | 9da6491 night-run: cycle cyc-20261216-009 | e523f26 fix: commit missing source files and update .gitignore
+- triage: {
+  "action": "delegate",
+  "risk": "safe",
+  "task": "Fix a typo in README.md"
+}
+
+- model: echo
+delegation: failed - require is not defined
+
+Built-with: Tirion
