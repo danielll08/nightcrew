@@ -1,0 +1,12 @@
+Cycle cyc-20261216-005 scan: 10 recent commits, 0 todo/fixme markers.
+Git log:
+ba8c873 night-run: cycle cyc-20261216-004
+5205e8d night-run: cycle cyc-20261216-003
+3831a88 night-run: cycle cyc-20261216-002
+6239620 night-run: cycle cyc-20261216-001
+b970991 fix(crew): reconcile durable store schema and wiring
+4b029ae feat: Add crew skeleton
+9e27316 Fix idempotency and resume logic in drill-worker
+aa537bf chore(ops): fix drill log cleanup and identifier collisions
+b88b5c8 chore(ops): implement precise pull-the-plug drill
+f0b1609 Fix duplicate journal entries by integrating idempotency state with workflow checkpointing
