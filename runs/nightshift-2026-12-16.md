@@ -57,3 +57,11 @@ Built-with: Tirion
 - notes: deterministic scan cycle — agent triage not yet wired
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-009 — 2026-12-16T21:24:18.059Z
+- Cycle cyc-20261216-009 scan: 10 recent commits, 0 todo/fixme markers, crew: 5 files, ops: 6 files
+- git log: e523f26 fix: commit missing source files and update .gitignore | 66df42f night-run: cycle cyc-20261216-008 | 5216f31 night-run: cycle cyc-20261216-007
+- triage: {"action":"idle","reason":"unparseable"}
+- model: echo
+
+Built-with: Tirion
