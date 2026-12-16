@@ -36,10 +36,9 @@ const triage = tool({
     const state = getDrillState();
     if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
     
-    // Write state first
-    updateDrillState(idempotencyKey);
     // THEN effect
     await new Promise(r => setTimeout(r, 300));
+    updateDrillState(idempotencyKey);
     journal.write("step", `triage completed ${idempotencyKey}`);
     return { ok: true, key: idempotencyKey };
   }
@@ -54,8 +53,8 @@ const update = tool({
     const state = getDrillState();
     if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
     
-    updateDrillState(idempotencyKey);
     await new Promise(r => setTimeout(r, 300));
+    updateDrillState(idempotencyKey);
     journal.write("step", `update completed ${idempotencyKey}`);
     return { ok: true, key: idempotencyKey };
   }
@@ -70,8 +69,8 @@ const testStep = tool({
     const state = getDrillState();
     if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
     
-    updateDrillState(idempotencyKey);
     await new Promise(r => setTimeout(r, 300));
+    updateDrillState(idempotencyKey);
     journal.write("step", `test completed ${idempotencyKey}`);
     return { ok: true, key: idempotencyKey };
   }
@@ -86,8 +85,8 @@ const report = tool({
     const state = getDrillState();
     if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
     
-    updateDrillState(idempotencyKey);
     await new Promise(r => setTimeout(r, 300));
+    updateDrillState(idempotencyKey);
     journal.write("step", `report completed ${idempotencyKey}`);
     return { ok: true, key: idempotencyKey };
   }
@@ -113,8 +112,6 @@ const runner = new AgentWorkflowRunner({
   agents: [],
   onEvent: async (event) => {
     if (event.type === "workflow.checkpointed") {
-      const state = getDrillState();
-      (event.checkpoint as any).drillState = state;
       const tmp = `${checkpointFile}.tmp`;
       writeFileSync(tmp, JSON.stringify(event.checkpoint));
       renameSync(tmp, checkpointFile);
@@ -125,11 +122,12 @@ const runner = new AgentWorkflowRunner({
 const input = { data: "start" };
 const savedCheckpoint = existsSync(checkpointFile) ? JSON.parse(readFileSync(checkpointFile, "utf-8")) : undefined;
 
-if (savedCheckpoint) {
-  if (savedCheckpoint.drillState) {
-    writeFileSync(stateFile, JSON.stringify(savedCheckpoint.drillState));
+async function main() {
+  if (savedCheckpoint) {
+    await runner.resume(workflow, { input }, { checkpoint: savedCheckpoint });
+  } else {
+    await runner.run(workflow, { input });
   }
-  runner.resume(workflow, { input }, { checkpoint: savedCheckpoint });
-} else {
-  runner.run(workflow, { input });
 }
+
+main().then(() => process.exit(0)).catch(err => { console.error(err); process.exit(1); });

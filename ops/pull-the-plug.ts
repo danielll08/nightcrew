@@ -72,16 +72,21 @@ const logs = readFileSync(join(runsDir, logFile!), "utf-8");
 const lines = logs.split("\n");
 const stepLines = lines.filter(l => l.includes("[STEP]"));
 
-console.log("PROOF SUMMARY:");
-console.log("- Workflow reached completion:", lines.some(l => l.includes("report completed k4")));
-const counts: Record<string, number> = {};
-stepLines.forEach(l => {
-    const match = l.match(/completed (k\d)/);
-    if (match) counts[match[1]] = (counts[match[1]] || 0) + 1;
-});
-const exactlyOnce = Object.values(counts).every(c => c === 1);
-console.log("- Exactly-once:", exactlyOnce);
-console.log("- Resume did not restart from k1:", counts["k1"] === 1);
-console.log(logs);
+const keys = ["k1","k2","k3","k4"];
+const counts = Object.fromEntries(keys.map(k => [k, stepLines.filter(l => l.includes(`completed ${k}`)).length]));
+const exactlyOnce = keys.every(k => counts[k] === 1);
+const crashIdx = lines.findIndex(l => l.includes("SIGKILL"));
+const resumeIdx = lines.findIndex(l => l.includes("restarting"));
+const k2Idx = lines.findIndex(l => l.includes("update completed k2"));
+const validCrash = crashIdx > k2Idx && resumeIdx > crashIdx;
 
-process.exit(exactlyOnce ? 0 : 1);
+console.log("PROOF SUMMARY:");
+keys.forEach(k => console.log(`- ${k} count: ${counts[k]}`));
+console.log("- Exactly-once:", exactlyOnce);
+console.log("- Valid crash sequence:", validCrash);
+
+if (exactlyOnce && validCrash) {
+  process.exit(0);
+} else {
+  process.exit(1);
+}
