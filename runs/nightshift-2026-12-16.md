@@ -1118,3 +1118,22 @@ Built-with: Tirion
 delegation skipped: CODING_CLI unset
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-068 — 2026-12-16T23:32:30.529Z
+- Cycle cyc-20261216-068 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 90% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: 0690cdb night-run: cycle cyc-20261216-067 | 2b9b7ca fix(night-loop): resolve production-critical deadlock and add test isolation | ba6ebc1 night-run: cycle cyc-20261216-066
+- triage: {
+  "decision": "needs-human",
+  "reason": "Uncertain about incomplete seams in ops/fixtures/sample-shift.md and ops/night-loop.ts; requires human intervention to resolve or inspect them.",
+  "confidence": 0.0
+}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
