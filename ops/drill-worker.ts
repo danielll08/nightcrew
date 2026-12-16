@@ -39,6 +39,7 @@ const triage = tool({
     // Write state first
     updateDrillState(idempotencyKey);
     // THEN effect
+    await new Promise(r => setTimeout(r, 300));
     journal.write("step", `triage completed ${idempotencyKey}`);
     return { ok: true, key: idempotencyKey };
   }
@@ -54,6 +55,7 @@ const update = tool({
     if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
     
     updateDrillState(idempotencyKey);
+    await new Promise(r => setTimeout(r, 300));
     journal.write("step", `update completed ${idempotencyKey}`);
     return { ok: true, key: idempotencyKey };
   }
@@ -69,6 +71,7 @@ const testStep = tool({
     if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
     
     updateDrillState(idempotencyKey);
+    await new Promise(r => setTimeout(r, 300));
     journal.write("step", `test completed ${idempotencyKey}`);
     return { ok: true, key: idempotencyKey };
   }
@@ -84,6 +87,7 @@ const report = tool({
     if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
     
     updateDrillState(idempotencyKey);
+    await new Promise(r => setTimeout(r, 300));
     journal.write("step", `report completed ${idempotencyKey}`);
     return { ok: true, key: idempotencyKey };
   }
