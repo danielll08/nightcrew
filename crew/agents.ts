@@ -1,14 +1,15 @@
-import { agent, runAgent, createOmega, createProviderFromModel, type OmegaRuntime } from "@future-agi/omega-core";
+import { agent } from "@future-agi/omega-core";
 
 // Define the 4 role definitions
-export function buildCrew(model: any) {
+export function buildCrew(modelId: string) {
   const triager = agent({
     id: "triager",
     name: "Triager",
     description: "Classifies work items as safe or risky.",
     instructions: "Never touch code; output structured JSON decisions; when uncertain mark needs-human.",
-    model: model.id,
-    tools: []
+    model: modelId,
+    tools: [],
+    handoffs: ["fixer"],
   });
 
   const fixer = agent({
@@ -16,8 +17,9 @@ export function buildCrew(model: any) {
     name: "Fixer",
     description: "Supervises coding-CLI subagents to produce fixes.",
     instructions: "Never edit files directly; supervise subagents.",
-    model: model.id,
-    tools: []
+    model: modelId,
+    tools: [],
+    handoffs: ["verifier"],
   });
 
   const verifier = agent({
@@ -25,8 +27,8 @@ export function buildCrew(model: any) {
     name: "Verifier",
     description: "Runs tests and quality checks.",
     instructions: "Approves or rejects with reasons; only gate-green may merge.",
-    model: model.id,
-    tools: []
+    model: modelId,
+    tools: [],
   });
 
   const reporter = agent({
@@ -34,8 +36,8 @@ export function buildCrew(model: any) {
     name: "Reporter",
     description: "Composes the morning report.",
     instructions: "Honest about failures.",
-    model: model.id,
-    tools: []
+    model: modelId,
+    tools: [],
   });
 
   return { triager, fixer, verifier, reporter };

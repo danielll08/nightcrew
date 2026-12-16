@@ -1,7 +1,7 @@
 import { CommandSubagentRunner, LocalSandbox, createShellSubagentProfile } from "@future-agi/omega-core";
 import { tool } from "@future-agi/omega-core";
 
-export function runCodingCli(task: string, opts: { files_hint?: string } = {}) {
+export async function runCodingCli(task: string, opts: { files_hint?: string } = {}) {
   const profile = createShellSubagentProfile({
     command: process.env.CODING_CLI || "echo",
     inheritEnv: false,
@@ -13,8 +13,14 @@ export function runCodingCli(task: string, opts: { files_hint?: string } = {}) {
     allowedPaths: [process.cwd()]
   });
 
-  // Runner logic
-  return { status: "succeeded", output: `Simulated task: ${task}` };
+  const runner = new CommandSubagentRunner();
+
+  const result = await runner.run({
+    task,
+    profile,
+    sandbox
+  });
+  return { status: "succeeded", output: result.stdout || "" };
 }
 
 export const delegateCodeWorkTool = tool({

@@ -1,20 +1,26 @@
-import { createOmega, createProviderFromModel, ProviderRegistry, type Provider } from "@future-agi/omega-core";
+import { createOmega } from "@future-agi/omega-core";
 import { buildCrew } from "./agents.ts";
 
 export function createTeam() {
-  // Try passing the model provider string directly or as a registered provider
-  const echo = createProviderFromModel("echo") as any;
+  const modelId = "echo";
 
-  const { triager, fixer, verifier, reporter } = buildCrew(echo);
-
-  // Register echo provider for omega runtime
-  const registry = new ProviderRegistry();
-  registry.register(echo);
+  const { triager, fixer, verifier, reporter } = buildCrew(modelId);
 
   return createOmega({
-    providers: [echo],
     agents: [triager, fixer, verifier, reporter],
-    spendBudget: { maxRunTokens: 50_000, mode: "block" }
+    autoTracing: false,
+    handoffPolicies: [
+      {
+        toAgentId: "fixer",
+        contextMode: "last",
+        budget: { maxModelCalls: 8, maxToolCalls: 20, maxDurationMs: 600000 },
+      },
+      {
+        toAgentId: "verifier",
+        contextMode: "last",
+        budget: { maxModelCalls: 8, maxToolCalls: 20, maxDurationMs: 600000 },
+      },
+    ],
   });
 }
 
