@@ -4,8 +4,14 @@ import { readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "no
 import { Journal } from "../core/journal.ts";
 
 const runsDir = join(process.cwd(), "runs");
-if (existsSync(join(runsDir, "checkpoint.json"))) rmSync(join(runsDir, "checkpoint.json"));
-if (existsSync(join(runsDir, "drill-state.json"))) rmSync(join(runsDir, "drill-state.json"));
+
+// Clean up previous run files
+const files = readdirSync(runsDir);
+for (const file of files) {
+  if (file.startsWith("nightshift-") || file === "drill-state.json" || file === "checkpoint.json") {
+    rmSync(join(runsDir, file));
+  }
+}
 
 const journal = new Journal(runsDir);
 // Use the absolute path to drill-worker.ts
@@ -20,8 +26,8 @@ let completed = false;
 while (!completed) {
   await new Promise(r => setTimeout(r, 20));
   // Look for the log file
-  const files = readdirSync(runsDir);
-  const logFile = files.find(f => f.startsWith("nightshift-"));
+  const logFiles = readdirSync(runsDir);
+  const logFile = logFiles.find(f => f.startsWith("nightshift-"));
   if (logFile) {
     try {
       const logs = readFileSync(join(runsDir, logFile), "utf-8");
@@ -60,8 +66,8 @@ await new Promise(r => {
   resumeChild.on('exit', () => r(null));
 });
   
-const files = readdirSync(runsDir);
-const logFile = files.find(f => f.startsWith("nightshift-"));
+const postResumeFiles = readdirSync(runsDir);
+const logFile = postResumeFiles.find(f => f.startsWith("nightshift-"));
 const logs = readFileSync(join(runsDir, logFile!), "utf-8");
 const lines = logs.split("\n");
 const stepLines = lines.filter(l => l.includes("[STEP]"));
