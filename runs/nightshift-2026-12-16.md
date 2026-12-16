@@ -40,3 +40,13 @@ Built-with: Tirion
 - notes: deterministic scan cycle — agent triage not yet wired
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-007 — 2026-12-16T21:15:05.749Z
+- scan: Cycle cyc-20261216-007 scan: 10 recent commits, 0 todo/fixme markers, crew: 0 files 0 B, ops: 1 files
+Git log: c80d511 fix: pass agent spec to durable controller | 250bda2 night-run: cycle cyc-20261216-006 | d0d8978 night-run: cycle cyc-20261216-005
+- git log: c80d511 fix: pass agent spec to durable controller | 250bda2 night-run: cycle cyc-20261216-006 | d0d8978 night-run: cycle cyc-20261216-005
+- triage: {"action":"idle","reason":"triage unavailable: unparseable"}
+- model: echo
+delegation wiring lands in a later slice — decision recorded only
+
+Built-with: Tirion
