@@ -275,3 +275,26 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-027 — 2026-12-16T22:23:25.149Z
+- Cycle cyc-20261216-027 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 98% (fresh)
+- incomplete-seams: ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: c979671 feat: enrich scan digest with actionable candidates section | f273cfb night-run: cycle cyc-20261216-025 | fc45b4a night-run: cycle cyc-20261216-024
+- triage: {
+  "decision": "delegate",
+  "agent": "fixer",
+  "reason": "Incomplete seam detected in ops/night-loop.ts; handing off to fixer to resolve the codebase seam.",
+  "payload": {
+    "target": "ops/night-loop.ts",
+    "cycle": "cyc-20261216-027"
+  }
+}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion

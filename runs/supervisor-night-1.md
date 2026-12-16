@@ -4,3 +4,9 @@
 2026-12-16T21:43:29Z [SUPERVISOR] launching night-loop (attempt 1)
 2026-12-16T21:49:36Z [SUPERVISOR] start pid=4037487 tag=night-1
 2026-12-16T21:49:36Z [SUPERVISOR] launching night-loop (attempt 1)
+2026-12-16T22:20:06Z [SUPERVISOR] start pid=4075130 tag=night-1
+2026-12-16T22:20:06Z [SUPERVISOR] launching night-loop (attempt 1)
+2026-12-16T22:20:07Z [SUPERVISOR] night-loop exited rc=0
+2026-12-16T22:20:07Z [SUPERVISOR] clean exit — shift complete
+2026-12-16T22:23:22Z [SUPERVISOR] start pid=4077956 tag=night-1
+2026-12-16T22:23:22Z [SUPERVISOR] launching night-loop (attempt 1)
