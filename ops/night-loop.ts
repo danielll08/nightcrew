@@ -5,8 +5,9 @@ import { tmpdir } from "node:os";
 import { createTeam } from "../crew/team.ts";
 
 const REPO_ROOT = process.cwd();
-const STATE_FILE = join(REPO_ROOT, ".omega", "night-state.json");
-const RUNS_DIR = join(REPO_ROOT, "runs");
+export const STATE_DIR = process.env.NIGHT_STATE_DIR || join(REPO_ROOT, ".omega");
+export const STATE_FILE = join(STATE_DIR, "night-state.json");
+export const RUNS_DIR = process.env.NIGHT_RUNS_DIR || join(REPO_ROOT, "runs");
 const NIGHT_CYCLE_MINUTES = parseInt(process.env.NIGHT_CYCLE_MINUTES || "20");
 const NIGHT_SHIFT_HOURS = parseFloat(process.env.NIGHT_SHIFT_HOURS || "6.5");
 const NIGHT_MAX_DELEGATIONS = parseInt(process.env.NIGHT_MAX_DELEGATIONS || "3");
@@ -21,24 +22,30 @@ interface State {
   delegationsUsed: number;
 }
 
-mkdirSync(join(REPO_ROOT, ".omega"), { recursive: true });
-mkdirSync(RUNS_DIR, { recursive: true });
+function ensureDirs() {
+  mkdirSync(STATE_DIR, { recursive: true });
+  mkdirSync(RUNS_DIR, { recursive: true });
+}
 
-function loadState(): State {
-  if (existsSync(STATE_FILE)) {
-    return JSON.parse(readFileSync(STATE_FILE, "utf-8"));
+export function loadState(stateFileOverride?: string): State {
+  ensureDirs();
+  const file = stateFileOverride || STATE_FILE;
+  if (existsSync(file)) {
+    return JSON.parse(readFileSync(file, "utf-8"));
   }
   return { lastCycleAt: null, cycleSeq: 0, shiftStartedAt: new Date().toISOString(), delegationsUsed: 0 };
 }
 
-function saveState(state: State) {
-  const tmpPath = `${STATE_FILE}.tmp`;
+export function saveState(state: State, stateFileOverride?: string) {
+  ensureDirs();
+  const file = stateFileOverride || STATE_FILE;
+  const tmpPath = `${file}.tmp`;
   writeFileSync(tmpPath, JSON.stringify(state, null, 2));
-  writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+  writeFileSync(file, JSON.stringify(state, null, 2));
 }
 
-function getCycleId(seq: number): string {
-  const date = new Date().toISOString().split("T")[0].replace(/-/g, "");
+export function getCycleId(seq: number, dateStr?: string): string {
+  const date = dateStr || new Date().toISOString().split("T")[0].replace(/-/g, "");
   return `cyc-${date}-${String(seq).padStart(3, "0")}`;
 }
 
@@ -74,7 +81,8 @@ function runDelegation(cycleId: string, task: string, state: State): string[] {
   ];
 }
 
-function scan(cycleId: string) {
+export function scan(cycleId: string) {
+  ensureDirs();
   const fullLog = spawnSync("git", ["log", "--oneline", "-10"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "No git output";
   const logLines = fullLog.trim().split("\n");
   const gitLogExcerpt = logLines.slice(0, 3).join(" | ");
@@ -134,7 +142,8 @@ async function runTriage(scanDigestText: string): Promise<string> {
     }
 }
 
-function report(cycleId: string, scanData: { digest: string, gitLogExcerpt: string }, triageDecision: string, delegationOutput: string[]) {
+export function report(cycleId: string, scanData: { digest: string, gitLogExcerpt: string }, triageDecision: string, delegationOutput: string[]) {
+  ensureDirs();
   const date = new Date().toISOString().split("T")[0];
   const reportPath = join(RUNS_DIR, `nightshift-${date}.md`);
   const entry = `
@@ -155,13 +164,28 @@ function commit(cycleId: string) {
   spawnSync("git", ["-c", "user.name=nightcrew-bot", "-c", "user.email=nightcrew-bot@localhost", "commit", "-m", `night-run: cycle ${cycleId}`, "-m", "Built-with: Tirion"], { cwd: REPO_ROOT });
 }
 
-async function main() {
-  const state = loadState();
+export async function runCycle(stateOverride?: any, stateFileOverride?: string) {
+  const state = stateOverride || loadState(stateFileOverride);
+  ensureDirs();
+  const elapsedHoursInit = (new Date().getTime() - new Date(state.shiftStartedAt).getTime()) / (1000 * 60 * 60);
+  if (elapsedHoursInit >= NIGHT_SHIFT_HOURS) {
+    console.log("shift complete");
+    return { status: "shift_complete" };
+  }
+
   const cycleId = getCycleId(state.cycleSeq + 1);
-  
-  if (existsSync(join(RUNS_DIR, `scan-${cycleId}.txt`))) {
+  const date = new Date().toISOString().split("T")[0];
+  const reportPath = join(RUNS_DIR, `nightshift-${date}.md`);
+
+  const reportContent = existsSync(reportPath) ? readFileSync(reportPath, "utf-8") : "";
+  const isComplete = reportContent.includes(`## Cycle ${cycleId}`);
+
+  if (isComplete) {
     console.log(`Cycle ${cycleId} already completed.`);
-    return;
+    state.cycleSeq++;
+    state.lastCycleAt = new Date().toISOString();
+    saveState(state, stateFileOverride);
+    return runCycle(state, stateFileOverride);
   }
 
   try {
@@ -188,19 +212,25 @@ async function main() {
     
     state.cycleSeq++;
     state.lastCycleAt = new Date().toISOString();
-    saveState(state);
+    saveState(state, stateFileOverride);
     console.log(`Cycle ${cycleId} complete.`);
+    return { status: "completed", cycleId };
   } catch (err) {
     console.error(`Cycle ${cycleId} error:`, err);
+    return { status: "error", cycleId, error: err };
   }
+}
 
-  const elapsedHours = (new Date().getTime() - new Date(state.shiftStartedAt).getTime()) / (1000 * 60 * 60);
-  if (elapsedHours >= NIGHT_SHIFT_HOURS) {
-    console.log("shift complete");
+async function main() {
+  const res = await runCycle();
+  if (res && res.status === "shift_complete") {
     process.exit(0);
   }
-
   setTimeout(main, NIGHT_CYCLE_MINUTES * 60 * 1000);
 }
 
-main();
+import { pathToFileURL } from "node:url";
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
+}
