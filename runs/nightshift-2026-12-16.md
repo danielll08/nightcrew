@@ -1137,3 +1137,18 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-069 — 2026-12-16T23:47:32.030Z
+- Cycle cyc-20261216-069 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 90% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: bd38e84 fix(night-loop): update tests and finalize deadlock fix | 9897397 night-run: cycle cyc-20261216-068 | 0690cdb night-run: cycle cyc-20261216-067
+- triage: {"action":"idle","reason":"unparseable"}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
