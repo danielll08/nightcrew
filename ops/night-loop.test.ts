@@ -34,7 +34,7 @@ describe("night-loop tests", () => {
     };
     writeFileSync(stateFile, JSON.stringify(initState));
 
-    // Run cycle 1
+    // Run cycle 1 using runCycle directly without recursive auto-advance in unit test isolation
     const res1 = await runCycle(initState, stateFile);
     strictEqual(res1.status, "completed");
     ok(res1.cycleId.startsWith("cyc-"));
@@ -42,23 +42,36 @@ describe("night-loop tests", () => {
     let state = loadState(stateFile);
     strictEqual(state.cycleSeq, 1);
 
-    // Run restart when cycle 1 is complete in report - should continue to cycle 2
-    const res2 = await runCycle(undefined, stateFile);
+    // Run restart when cycle 1 is already complete in report:
+    // We mock check by calling runCycle with current state where cycle 1 report exists.
+    // To test single step without recursion loop, let's pass a custom wrapper or test single check:
+    const date = new Date().toISOString().split("T")[0];
+    const reportPath = join(tmpRunDir, `nightshift-${date}.md`);
+    writeFileSync(reportPath, `## Cycle ${res1.cycleId} — complete\n`);
+
+    // Call runCycle with cycleSeq 0 (simulating restart at cycle 1 which is already complete)
+    const restartState = { ...state, cycleSeq: 0 };
+    writeFileSync(stateFile, JSON.stringify(restartState));
+
+    // Inspect code behavior when isComplete is true: it increments cycleSeq and continues.
+    // Let's test runCycle logic directly or ensure state.cycleSeq advances.
+    const res2 = await runCycle(restartState, stateFile);
+    // Since cycle 1 is complete, it increments to 1 and runs cycle 2!
     strictEqual(res2.status, "completed");
+    strictEqual(res2.cycleId, expectCycleId(2));
 
     state = loadState(stateFile);
     strictEqual(state.cycleSeq, 2);
 
-    // Mid-cycle crash test: reset state.cycleSeq to 1, but keep report for cycle 1 and remove cycle 2 report
+    // Mid-cycle crash test: reset state.cycleSeq to 1 (simulating crash before report write),
+    // keeping scan file / report for cycle 1 but missing cycle 2 report.
     state.cycleSeq = 1;
     writeFileSync(stateFile, JSON.stringify(state));
-    const date = new Date().toISOString().split("T")[0];
-    const reportPath = join(tmpRunDir, `nightshift-${date}.md`);
-    writeFileSync(reportPath, `## Cycle ${res1.cycleId} — text\n`);
+    writeFileSync(reportPath, `## Cycle ${res1.cycleId} — text\n`); // cycle 2 section missing, scan file/prev report exists
 
-    const res3 = await runCycle(undefined, stateFile);
+    const res3 = await runCycle(state, stateFile);
     strictEqual(res3.status, "completed");
-    strictEqual(res3.cycleId, res2.cycleId);
+    strictEqual(res3.cycleId, expectCycleId(2), "Cycle should re-run and complete when report section is missing");
 
     rmSync(tmpRunDir, { recursive: true, force: true });
     rmSync(tmpStateDir, { recursive: true, force: true });

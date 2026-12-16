@@ -185,7 +185,7 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string) 
     state.cycleSeq++;
     state.lastCycleAt = new Date().toISOString();
     saveState(state, stateFileOverride);
-    return runCycle(state, stateFileOverride);
+    return runCycle(undefined, stateFileOverride);
   }
 
   try {
