@@ -216,3 +216,15 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-022 — 2026-12-16T21:49:44.114Z
+- Cycle cyc-20261216-022 scan: 10 recent commits, crew: 5 files, ops: 7 files
+- git log: 87033b3 crew: support arbitrary models in createTeam and night-loop | 2b63713 night-run: cycle cyc-20261216-021 | 39091fb test: add delegation plumbing fixtures (fake-cli, fake-triage)
+- triage: {
+  "decision": "needs-human",
+  "reason": "Cycle cyc-20261216-022 scan received with 10 recent commits, 5 crew files, and 7 ops files. Awaiting further human instruction or task definition as per protocol."
+}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
