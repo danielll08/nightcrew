@@ -50,3 +50,10 @@ Git log: c80d511 fix: pass agent spec to durable controller | 250bda2 night-run:
 delegation wiring lands in a later slice — decision recorded only
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-008 — 2026-12-16T21:21:21.047Z
+- scan: deterministic scan cycle
+- git log excerpt: (see scan file)
+- notes: deterministic scan cycle — agent triage not yet wired
+
+Built-with: Tirion
