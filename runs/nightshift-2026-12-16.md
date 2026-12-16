@@ -207,3 +207,12 @@ Built-with: Tirion
 - cli tail: none
 
 Built-with: Tirion
+
+## Cycle cyc-20261216-021 — 2026-12-16T21:43:30.535Z
+- Cycle cyc-20261216-021 scan: 10 recent commits, crew: 5 files, ops: 7 files
+- git log: 39091fb test: add delegation plumbing fixtures (fake-cli, fake-triage) | b24fe51 night-run: cycle cyc-20261216-020 | d74ad7b night-run: cycle cyc-20261216-019
+- triage: {"action":"idle","reason":"triage unavailable: Agent contract blocked:\n$.model: No provider is re"}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
