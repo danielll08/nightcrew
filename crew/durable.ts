@@ -27,7 +27,7 @@ export async function runAgentDurable(agentSpec: any, input: string, workKey: st
   });
 
   await controller.submitIfAbsent(
-    { ...agentSpec, agentId: agentSpec.id },
+    agentSpec.spec,
     { input },
     (records) => records.some((r: any) => r.metadata?.workKey === workKey),
     { 
