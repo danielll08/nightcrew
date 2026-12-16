@@ -1,17 +1,64 @@
 import { spawn } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { Journal } from "../core/journal.js";
+import { readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
+import { Journal } from "../core/journal.ts";
 
 const runsDir = join(process.cwd(), "runs");
+if (existsSync(join(runsDir, "checkpoint.json"))) rmSync(join(runsDir, "checkpoint.json"));
+if (existsSync(join(runsDir, "drill-state.json"))) rmSync(join(runsDir, "drill-state.json"));
+
 const journal = new Journal(runsDir);
+// Use the absolute path to drill-worker.ts
+const workerPath = join(process.cwd(), "ops/drill-worker.ts");
 
-// Minimal setup to reproduce the drill
-const child = spawn(process.execPath, ["-e", "/* workflow runner logic */"], { detached: true });
+console.log("Starting drill...");
+// Ensure we use the correct node path and pass the script
+const child = spawn(process.execPath, [workerPath], { stdio: "inherit" });
 
-setTimeout(() => {
-  journal.write("crash", "SIGKILL");
-  process.kill(child.pid!, "SIGKILL");
-  journal.write("resume", "restarting");
-  // Logic to resume from checkpoint
-}, 500);
+// Wait for step 2 (update) to complete
+let completed = false;
+while (!completed) {
+  await new Promise(r => setTimeout(r, 100));
+  // Look for the log file
+  const files = readdirSync(runsDir);
+  const logFile = files.find(f => f.startsWith("nightshift-"));
+  if (logFile) {
+    const logs = readFileSync(join(runsDir, logFile), "utf-8");
+    if (logs.includes("update completed k2")) {
+      completed = true;
+    }
+  }
+}
+
+// Ensure the drill state is written before crash
+await new Promise(r => setTimeout(r, 500));
+
+console.log("Crashing child...");
+process.kill(child.pid!, "SIGKILL");
+journal.write("crash", "SIGKILL");
+
+console.log("Resuming...");
+journal.write("resume", "restarting");
+const resumeChild = spawn(process.execPath, [workerPath], { stdio: "inherit" });
+  
+// Wait for the tool to re-run and potentially finish
+await new Promise(r => setTimeout(r, 2000));
+  
+const files = readdirSync(runsDir);
+const logFile = files.find(f => f.startsWith("nightshift-"));
+const logs = readFileSync(join(runsDir, logFile!), "utf-8");
+const lines = logs.split("\n");
+const stepLines = lines.filter(l => l.includes("[STEP]"));
+
+console.log("PROOF SUMMARY:");
+console.log("- Workflow reached completion:", lines.some(l => l.includes("report completed k4")));
+const counts: Record<string, number> = {};
+stepLines.forEach(l => {
+    const match = l.match(/completed (k\d)/);
+    if (match) counts[match[1]] = (counts[match[1]] || 0) + 1;
+});
+console.log("- Exactly-once:", Object.values(counts).every(c => c === 1));
+console.log("- Resume did not restart from k1:", counts["k1"] === 1);
+console.log(logs);
+
+process.exit(0);
