@@ -1453,3 +1453,27 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-112 — 2026-12-17T09:54:22.503Z
+- Cycle cyc-20261217-112 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 89% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 20 — top:
+  - [MINOR] typescript:S7773 ops/morning-report.ts:68 — Prefer `Number.parseInt` over `parseInt`.
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:22 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:28 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+- coverage: 59.0%
+
+
+- git log: 7c2f391 night-run: cycle cyc-20261217-111 | 2d59000 night-run: cycle cyc-20261217-110 | 6cefc9c night-run: cycle cyc-20261217-109
+- triage: {"action":"idle","reason":"triage unavailable: Model provider google:gemini-3.5-flash-lite stream"}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
