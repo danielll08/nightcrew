@@ -2661,3 +2661,34 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-158 — 2026-12-17T20:53:20.969Z
+- Cycle cyc-20261217-158 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 1 — top:
+  - [CRITICAL] tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters
+- coverage: 83.6%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+
+
+- git log: da75995 night-run: cycle cyc-20261217-157 | 2b3e3b4 night-run: cycle cyc-20261217-156 | 230aeb3 night-run: cycle cyc-20261217-155
+- triage: {
+  "action": "delegate",
+  "risk": "safe",
+  "task": "Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters",
+  "reason": "Resolving critical sonar security vulnerability that blocks the quality gate."
+}
+- model: google:gemini-3-flash-preview
+delegation skipped: quota reached
+
+Built-with: Tirion
