@@ -43,8 +43,6 @@ describe("night-loop tests", () => {
     strictEqual(state.cycleSeq, 1);
 
     // Run restart when cycle 1 is already complete in report:
-    // We mock check by calling runCycle with current state where cycle 1 report exists.
-    // To test single step without recursion loop, let's pass a custom wrapper or test single check:
     const date = new Date().toISOString().split("T")[0];
     const reportPath = join(tmpRunDir, `nightshift-${date}.md`);
     writeFileSync(reportPath, `## Cycle ${res1.cycleId} — complete\n`);
@@ -53,15 +51,14 @@ describe("night-loop tests", () => {
     const restartState = { ...state, cycleSeq: 0 };
     writeFileSync(stateFile, JSON.stringify(restartState));
 
-    // Inspect code behavior when isComplete is true: it increments cycleSeq and continues.
-    // Let's test runCycle logic directly or ensure state.cycleSeq advances.
-    const res2 = await runCycle(restartState, stateFile);
-    // Since cycle 1 is complete, it increments to 1 and runs cycle 2!
-    strictEqual(res2.status, "completed");
-    strictEqual(res2.cycleId, expectCycleId(2));
+    // Inspect code behavior when isComplete is true: it should return skipped status for that cycle position
+    const res2 = await runCycle(restartState, stateFile, tmpRunDir);
+    // Since cycle 1 is complete, it returns skipped status without auto-advancing recursively
+    strictEqual(res2.status, "skipped");
+    strictEqual(res2.cycleId, res1.cycleId);
 
     state = loadState(stateFile);
-    strictEqual(state.cycleSeq, 2);
+    strictEqual(state.cycleSeq, 1);
 
     // Mid-cycle crash test: reset state.cycleSeq to 1 (simulating crash before report write),
     // keeping scan file / report for cycle 1 but missing cycle 2 report.
@@ -69,7 +66,7 @@ describe("night-loop tests", () => {
     writeFileSync(stateFile, JSON.stringify(state));
     writeFileSync(reportPath, `## Cycle ${res1.cycleId} — text\n`); // cycle 2 section missing, scan file/prev report exists
 
-    const res3 = await runCycle(state, stateFile);
+    const res3 = await runCycle(state, stateFile, tmpRunDir);
     strictEqual(res3.status, "completed");
     strictEqual(res3.cycleId, expectCycleId(2), "Cycle should re-run and complete when report section is missing");
 

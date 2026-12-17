@@ -39,6 +39,7 @@ export function loadState(stateFileOverride?: string): State {
 export function saveState(state: State, stateFileOverride?: string) {
   ensureDirs();
   const file = stateFileOverride || STATE_FILE;
+  mkdirSync(join(file, ".."), { recursive: true });
   const tmpPath = `${file}.tmp`;
   writeFileSync(tmpPath, JSON.stringify(state, null, 2));
   writeFileSync(file, JSON.stringify(state, null, 2));
@@ -81,8 +82,9 @@ function runDelegation(cycleId: string, task: string, state: State): string[] {
   ];
 }
 
-export function scan(cycleId: string) {
-  ensureDirs();
+export function scan(cycleId: string, runsDirOverride?: string) {
+  const runsDir = runsDirOverride || RUNS_DIR;
+  mkdirSync(runsDir, { recursive: true });
   const fullLog = spawnSync("git", ["log", "--oneline", "-10"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "No git output";
   const logLines = fullLog.trim().split("\n");
   const gitLogExcerpt = logLines.slice(0, 3).join(" | ");
@@ -122,7 +124,7 @@ ${todoList}
 `;
 
   const digest = `Cycle ${cycleId} scan: 10 recent commits, crew: 5 files, ops: 7 files${candidates}`;
-  writeFileSync(join(RUNS_DIR, `scan-${cycleId}.txt`), digest);
+  writeFileSync(join(runsDir, `scan-${cycleId}.txt`), digest);
   return { digest, gitLogExcerpt };
 }
 
@@ -142,10 +144,11 @@ async function runTriage(scanDigestText: string): Promise<string> {
     }
 }
 
-export function report(cycleId: string, scanData: { digest: string, gitLogExcerpt: string }, triageDecision: string, delegationOutput: string[]) {
+export function report(cycleId: string, scanData: { digest: string, gitLogExcerpt: string }, triageDecision: string, delegationOutput: string[], stateFileOverride?: string, runsDirOverride?: string) {
   ensureDirs();
+  const runsDir = runsDirOverride || RUNS_DIR;
   const date = new Date().toISOString().split("T")[0];
-  const reportPath = join(RUNS_DIR, `nightshift-${date}.md`);
+  const reportPath = join(runsDir, `nightshift-${date}.md`);
   const entry = `
 ## Cycle ${cycleId} — ${new Date().toISOString()}
 - ${scanData.digest}
@@ -159,14 +162,21 @@ Built-with: Tirion
   writeFileSync(reportPath, (existsSync(reportPath) ? readFileSync(reportPath, "utf-8") : "") + entry);
 }
 
-function commit(cycleId: string) {
-  spawnSync("git", ["add", "runs/"]);
+function commit(cycleId: string, runsDirOverride?: string) {
+  const targetRuns = runsDirOverride || RUNS_DIR;
+  // Only attempt git add + commit if targetRuns is inside REPO_ROOT
+  if (!targetRuns.startsWith(REPO_ROOT)) {
+    console.log(`commit skipped: isolated runs dir ${targetRuns}`);
+    return;
+  }
+  spawnSync("git", ["add", targetRuns]);
   spawnSync("git", ["-c", "user.name=nightcrew-bot", "-c", "user.email=nightcrew-bot@localhost", "commit", "-m", `night-run: cycle ${cycleId}`, "-m", "Built-with: Tirion"], { cwd: REPO_ROOT });
 }
 
-export async function runCycle(stateOverride?: any, stateFileOverride?: string) {
+export async function runCycle(stateOverride?: any, stateFileOverride?: string, runsDirOverride?: string) {
   const state = stateOverride || loadState(stateFileOverride);
   ensureDirs();
+  const runsDir = runsDirOverride || process.env.NIGHT_RUNS_DIR || RUNS_DIR;
   const elapsedHoursInit = (new Date().getTime() - new Date(state.shiftStartedAt).getTime()) / (1000 * 60 * 60);
   if (elapsedHoursInit >= NIGHT_SHIFT_HOURS) {
     console.log("shift complete");
@@ -175,7 +185,7 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string) 
 
   const cycleId = getCycleId(state.cycleSeq + 1);
   const date = new Date().toISOString().split("T")[0];
-  const reportPath = join(RUNS_DIR, `nightshift-${date}.md`);
+  const reportPath = join(runsDir, `nightshift-${date}.md`);
 
   const reportContent = existsSync(reportPath) ? readFileSync(reportPath, "utf-8") : "";
   const isComplete = reportContent.includes(`## Cycle ${cycleId}`);
@@ -185,11 +195,11 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string) 
     state.cycleSeq++;
     state.lastCycleAt = new Date().toISOString();
     saveState(state, stateFileOverride);
-    return runCycle(undefined, stateFileOverride);
+    return { status: "skipped", cycleId };
   }
 
   try {
-    const scanData = scan(cycleId);
+    const scanData = scan(cycleId, runsDir);
     const triageDecisionRaw = await runTriage(scanData.digest);
     let triage;
     try {
@@ -207,8 +217,8 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string) 
         }
     }
 
-    report(cycleId, scanData, triageDecisionRaw, delegationOutput);
-    commit(cycleId);
+    report(cycleId, scanData, triageDecisionRaw, delegationOutput, stateFileOverride, runsDir);
+    commit(cycleId, runsDir);
     
     state.cycleSeq++;
     state.lastCycleAt = new Date().toISOString();
