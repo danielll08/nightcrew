@@ -1659,3 +1659,30 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-120 — 2026-12-17T12:08:59.550Z
+- Cycle cyc-20261217-120 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 89% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 20 — top:
+  - [MINOR] typescript:S7773 ops/morning-report.ts:68 — Prefer `Number.parseInt` over `parseInt`.
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:22 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:28 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+- coverage: 58.8%
+
+
+- git log: 1f937e8 feat(ops): delegation prompt carries work instructions envelope | 1eec5b8 night-run: cycle cyc-20261217-119 | f17b56b night-run: cycle cyc-20261217-118
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix typescript:S7773 in ops/morning-report.ts:68: Prefer `Number.parseInt` over `parseInt`.", "reason": "Small mechanical code quality fix for Sonar issue typescript:S7773."}
+- model: google:gemini-3.5-flash-lite
+- delegation: spawned - cli exit 1, branch night/cyc-20261217-120, +1 commits vs main
+- verification: failed/exit 1
+- cli tail: rd","service_tier_source":"served"}]}},"provider":"google","configured_model":"gemini-3.5-flash-lite","memory_extraction_route":{"provider":"google","model":"gemini-3.1-flash-lite"},"model_steps":20,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion
