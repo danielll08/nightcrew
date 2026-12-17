@@ -820,3 +820,29 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-087 — 2026-12-17T04:01:17.413Z
+- Cycle cyc-20261217-087 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 89% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 20 — top:
+  - [MINOR] typescript:S4036 ops/night-loop.ts:192 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S4036 ops/morning-report.ts:63 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S7773 ops/morning-report.ts:69 — Prefer `Number.parseFloat` over `parseFloat`.
+- coverage: 64.2%
+
+
+- git log: 2b97afb night-run: cycle cyc-20261217-086 | af4ebab fix: correct sonar issues param and triage schema contract | 3bad067 night-run: cycle cyc-20261217-085
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix typescript:S7773 in ops/morning-report.ts:69 by preferring `Number.parseFloat` over `parseFloat`.", "reason": "Sonar reports a safe, mechanical minor issue regarding Number.parseFloat usage."}
+- model: google:gemini-3.5-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261217-087, +1 commits vs main
+- verification: passed
+- cli tail: rovider":"google","configured_model":"gemini-3.5-flash-lite","effective_model":"gemini-3.5-flash-lite","memory_extraction_route":{"provider":"google","model":"gemini-3.1-flash-lite"},"model_steps":6,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+
+Built-with: Tirion
