@@ -1429,3 +1429,27 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-111 — 2026-12-17T09:39:18.052Z
+- Cycle cyc-20261217-111 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 89% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 20 — top:
+  - [MINOR] typescript:S7773 ops/morning-report.ts:68 — Prefer `Number.parseInt` over `parseInt`.
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:22 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:28 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+- coverage: 59.0%
+
+
+- git log: 2d59000 night-run: cycle cyc-20261217-110 | 6cefc9c night-run: cycle cyc-20261217-109 | 803fae7 feat: morning report worth waking up to
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix typescript:S7773 rule in ops/morning-report.ts line 68 by preferring Number.parseInt over parseInt.", "reason": "Small mechanical code issue identified by Sonar open issues."}
+- model: google:gemini-3.5-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
