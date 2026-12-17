@@ -1982,3 +1982,28 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-132 — 2026-12-17T14:44:08.060Z
+- Cycle cyc-20261217-132 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 83.1%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+
+
+- git log: dd8851c night-run: cycle cyc-20261217-131 | 1183601 night-run: cycle cyc-20261217-130 | 816bf85 test(ops): in-process coverage for drill modules and spawn helper
+- triage: {"action": "delegate", "risk": "safe", "task": "Resolve incomplete seam in ops/night-loop.ts by updating the loop exit condition to match the expected shift duration pattern.", "reason": "Addressing incomplete seams identified in the scan improves code stability and maintainability."}
+- model: google:gemini-3.1-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
