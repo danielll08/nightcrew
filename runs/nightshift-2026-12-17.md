@@ -25,3 +25,27 @@
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-090 — 2026-12-17T04:31:55.415Z
+- Cycle cyc-20261217-090 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 91% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 20 — top:
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:22 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:28 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MAJOR] typescript:S8786 ops/merge-guard.ts:33 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 60.2%
+
+
+- git log: 75b9cf6 fix(tests): isolate morning-report generation from real evidence dirs | 4976420 night-run: cycle cyc-20261217-089 | 19eabae merge(night-run): cyc-20261217-087 delegation — Fix typescript:S7773 prefer Number.parseFloat
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix typescript:S4036 and typescript:S8786 in ops/merge-guard.ts at lines 22, 28, and 33", "reason": "Sonar reports clear, mechanical static analysis issues in merge-guard.ts that can be safely fixed."}
+- model: google:gemini-3.5-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
