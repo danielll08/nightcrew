@@ -1381,3 +1381,27 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-109 — 2026-12-17T09:09:07.657Z
+- Cycle cyc-20261217-109 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 89% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 20 — top:
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:22 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:28 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MAJOR] typescript:S8786 ops/merge-guard.ts:33 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 58.4%
+
+
+- git log: 803fae7 feat: morning report worth waking up to | 2dd61c2 night-run: cycle cyc-20261217-108 | 40883ce refactor: deduplicate drill worker steps and test boilerplate
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix typescript:S4036 in ops/merge-guard.ts:22 by ensuring PATH variable only contains fixed, unwriteable directories.", "reason": "The sonar section shows a safe, small, mechanical typescript issue in ops/merge-guard.ts that can be delegated to the fixer agent."}
+- model: google:gemini-3.5-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
