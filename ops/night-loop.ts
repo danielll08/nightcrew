@@ -71,7 +71,7 @@ export function buildDelegationPrompt(task: string): string {
 3. Implement this task: ${task}
 4. Make the smallest correct change. Do not refactor unrelated code. Do not touch files under runs/.
 5. Run \`npm test\` and make sure all tests pass before finishing; fix what you broke if they fail.
-6. Commit your changes with a conventional commit message. Do not push.`;
+6. Commit your changes with a conventional commit message. A single complete commit is fine, do not wait until the very end of the session. Do not push.`;
 }
 
 function recordDelegationHistory(state: State, cycleId: string, task: string, outcome: "merged" | "verification-failed" | "cli-failed" | "no-commits") {
