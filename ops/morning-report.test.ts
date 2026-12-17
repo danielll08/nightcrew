@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { computeShiftStats, generateMorningReport } from "./morning-report.ts";
-import { readFileSync, rmSync, existsSync } from "node:fs";
+import { readFileSync, rmSync, existsSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 
 test("computeShiftStats parses sample shift fixture correctly", () => {
   const stats = computeShiftStats("ops/fixtures/sample-shift.md", "runs/supervisor-night-1.md", "2026-12-16");
@@ -12,8 +14,16 @@ test("computeShiftStats parses sample shift fixture correctly", () => {
 });
 
 test("generateMorningReport fallback path with echo/error generates honest report", async () => {
+  const tmpRunDir = join(tmpdir(), `morning-test-runs-${Date.now()}`);
+  const tmpStateDir = join(tmpdir(), `morning-test-state-${Date.now()}`);
+  mkdirSync(tmpRunDir, { recursive: true });
+  mkdirSync(tmpStateDir, { recursive: true });
+
+  process.env.NIGHT_RUNS_DIR = tmpRunDir;
+  process.env.NIGHT_STATE_DIR = tmpStateDir;
   process.env.NIGHT_MODEL = "echo";
   process.env.FORCE_REPORTER_ERROR = "true";
+  
   const reportPath = await generateMorningReport("2026-12-16");
   assert.equal(existsSync(reportPath), true);
   const content = readFileSync(reportPath, "utf-8");
@@ -23,5 +33,11 @@ test("generateMorningReport fallback path with echo/error generates honest repor
   assert.match(content, /## delegations/);
   assert.match(content, /## what did NOT work/);
   assert.match(content, /## stats appendix/);
+  
   delete process.env.FORCE_REPORTER_ERROR;
+  delete process.env.NIGHT_MODEL;
+  delete process.env.NIGHT_RUNS_DIR;
+  delete process.env.NIGHT_STATE_DIR;
+  rmSync(tmpRunDir, { recursive: true, force: true });
+  rmSync(tmpStateDir, { recursive: true, force: true });
 });

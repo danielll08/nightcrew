@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { createTeam } from "../crew/team.ts";
 
 const REPO_ROOT = process.cwd();
-const RUNS_DIR = join(REPO_ROOT, "runs");
+export const RUNS_DIR = process.env.NIGHT_RUNS_DIR || join(REPO_ROOT, "runs");
 
 export interface ShiftStats {
   cycleCount: number;
@@ -84,8 +84,9 @@ export function computeShiftStats(shiftReportPath: string, supervisorLogPath: st
 
 export async function generateMorningReport(dateOverride?: string): Promise<string> {
   const dateStr = dateOverride || process.env.NIGHT_DATE || new Date().toISOString().split("T")[0];
-  const shiftReportPath = join(RUNS_DIR, `nightshift-${dateStr}.md`);
-  const supervisorLogPath = join(RUNS_DIR, `supervisor-night-1.md`); // or wildcard search
+  const runsDir = process.env.NIGHT_RUNS_DIR || RUNS_DIR;
+  const shiftReportPath = join(runsDir, `nightshift-${dateStr}.md`);
+  const supervisorLogPath = join(runsDir, `supervisor-night-1.md`); // or wildcard search
 
   const stats = computeShiftStats(shiftReportPath, supervisorLogPath, dateStr);
 
@@ -186,7 +187,8 @@ Built-with: Tirion
 `;
   }
 
-  const outPath = join(RUNS_DIR, `morning-report-${dateStr}.md`);
+  const runsDirOverride = process.env.NIGHT_RUNS_DIR || RUNS_DIR;
+  const outPath = join(runsDirOverride, `morning-report-${dateStr}.md`);
   writeFileSync(outPath, reportContent);
   return outPath;
 }
