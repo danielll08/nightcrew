@@ -1851,3 +1851,31 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-127 — 2026-12-17T13:32:59.749Z
+- Cycle cyc-20261217-127 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 6 — top:
+  - [CRITICAL] typescript:S5443 ops/spawn-helper.ts:10 — Make sure publicly writable directories are used safely here.
+  - [CRITICAL] typescript:S5443 ops/spawn-helper.ts:35 — Make sure publicly writable directories are used safely here.
+  - [MAJOR] typescript:S8786 ops/merge-guard.ts:33 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 74.2%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+
+
+- git log: 1b14abf night-run: cycle cyc-20261217-126 | 458f57b night-run: cycle cyc-20261217-125 | 953054f fix(sonar): classify test files correctly + test drill/plug modules
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix typescript:S5443 in ops/spawn-helper.ts:10 and ops/spawn-helper.ts:35 by ensuring secure directory usage.", "reason": "The issue is a critical security vulnerability involving publicly writable directories that requires a mechanical fix to ensure safe handling."}
+- model: google:gemini-3.1-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
