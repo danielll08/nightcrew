@@ -66,7 +66,7 @@ export function computeShiftStats(shiftReportPath: string, supervisorLogPath: st
   let elapsedHours = 6.5;
   if (firstTimestamp && lastTimestamp) {
     const diffMs = new Date(lastTimestamp).getTime() - new Date(firstTimestamp).getTime();
-    elapsedHours = Math.max(0.1, parseFloat((diffMs / (1000 * 60 * 60)).toFixed(2)));
+    elapsedHours = Math.max(0.1, Number.parseFloat((diffMs / (1000 * 60 * 60)).toFixed(2)));
   }
 
   return {
