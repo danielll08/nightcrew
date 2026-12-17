@@ -846,3 +846,29 @@ Built-with: Tirion
 - cli tail: rovider":"google","configured_model":"gemini-3.5-flash-lite","effective_model":"gemini-3.5-flash-lite","memory_extraction_route":{"provider":"google","model":"gemini-3.1-flash-lite"},"model_steps":6,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-088 — 2026-12-17T04:17:28.245Z
+- Cycle cyc-20261217-088 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 91% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 20 — top:
+  - [MINOR] typescript:S4036 ops/night-loop.ts:192 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S4036 ops/morning-report.ts:63 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S7773 ops/morning-report.ts:69 — Prefer `Number.parseFloat` over `parseFloat`.
+- coverage: 62.9%
+
+
+- git log: 6ba44f4 test: raise coverage on sonar client and night-loop branches | 63b02ff night-run: cycle cyc-20261217-087 | 2b97afb night-run: cycle cyc-20261217-086
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix typescript:S7773 in ops/morning-report.ts:69 by preferring Number.parseFloat over parseFloat.", "reason": "The issue is a safe, mechanical code quality fix for a deprecated or non-standard global function call."}
+- model: google:gemini-3.5-flash-lite
+- delegation: spawned - cli exit 1, branch night/cyc-20261217-088, +0 commits vs main
+- verification: failed/exit 1
+- cli tail: equest carries tool schemas, instructions, and any AGENTS.md ahead of your prompt — Tirion budgets 12000 tokens for that framing alone — so if one request exceeds the limit, waiting cannot clear it and a model with a larger token quota is the fix","effective_restrictions":{"max_model_requests":40}} 
+
+Built-with: Tirion
