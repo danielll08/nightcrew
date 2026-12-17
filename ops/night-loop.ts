@@ -224,6 +224,11 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string, 
     let triage;
     try {
         triage = JSON.parse(triageDecisionRaw);
+        if (triage && typeof triage === "object") {
+            if (triage.action === undefined && typeof triage.decision === "string") {
+                triage.action = triage.decision;
+            }
+        }
     } catch {
         triage = { action: "idle", reason: "json parse error" };
     }

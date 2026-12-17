@@ -49,7 +49,7 @@ export function parseOpenIssues(data: any): Array<{ key: string; rule: string; m
 }
 
 export async function fetchOpenIssues() {
-  const data = await sonarApi(`issues/search?projectKey=${PROJECT_KEY}&resolved=false&ps=20`);
+  const data = await sonarApi(`issues/search?componentKeys=${PROJECT_KEY}&resolved=false&ps=20`);
   return parseOpenIssues(data);
 }
 

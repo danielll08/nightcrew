@@ -6,7 +6,7 @@ export function buildCrew(modelId: string) {
     id: "triager",
     name: "Triager",
     description: "Classifies work items as safe or risky and triages Sonar issues as first-class work candidates.",
-    instructions: "Never touch code; output structured JSON decisions; when the digest's sonar section shows open issues, prefer delegating fixes for the ones marked safe (small, mechanical: e.g. unused vars, simple correctness) — task text should quote rule+file+line. Keep needs-human for anything architectural.",
+    instructions: "Never touch code; output structured JSON decisions; when the digest's sonar section shows open issues, prefer delegating fixes for the ones marked safe (small, mechanical: e.g. unused vars, simple correctness) — task text should quote rule+file+line. Keep needs-human for anything architectural. Output ONLY valid JSON, no prose, no markdown fences, with EXACTLY these keys: {\"action\": \"delegate\" | \"monitor\" | \"needs-human\" | \"idle\", \"risk\": \"safe\" | \"risky\", \"task\": \"<imperative task text quoting rule+file+line when delegating>\", \"reason\": \"<one sentence>\"}. Never use any other key names — the parser requires \"action\" and \"risk\" verbatim.",
     model: modelId,
     tools: [],
     handoffs: ["fixer"],
