@@ -56,25 +56,30 @@ export function computeShiftStats(shiftReportPath: string, supervisorLogPath: st
       if (c.includes("action\": \"delegate") || c.includes("delegation: spawned")) {
         delegationAttempts++;
       }
-      if (c.includes("verification: passed") || c.includes("success")) {
+      if (c.includes("verification: passed") || c.includes("merge: merged")) {
         delegationSuccesses++;
       }
 
       // Extract sonar info from the latest cycle scan if present
       const gateMatch = c.match(/- gate:\s*([^\n]+)/);
       if (gateMatch) sonarGateStatus = gateMatch[1].trim();
+
       const issuesMatch = c.match(/- open-issues:\s*(\d+)/);
       if (issuesMatch) {
         sonarOpenIssuesCount = Number.parseInt(issuesMatch[1], 10);
+      } else {
+        sonarOpenIssuesCount = 0;
       }
+
       const topMatch = c.match(/top:\n([\s\S]*?)(?=\n-|\n##|$)/);
       if (topMatch) {
         sonarOpenIssuesTop = topMatch[1].split("\n").map(l => l.trim()).filter(Boolean);
+      } else {
+        sonarOpenIssuesTop = [];
       }
+
       const covMatch = c.match(/- coverage:\s*([^\n]+)/);
-      if (covMatch) {
-        sonarCoveragePct = covMatch[1].trim();
-      }
+      if (covMatch) sonarCoveragePct = covMatch[1].trim();
     }
   }
 

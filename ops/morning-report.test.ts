@@ -13,6 +13,13 @@ test("computeShiftStats parses sample shift fixture correctly", () => {
   assert.equal(stats.restartEvents >= 1, true);
 });
 
+test("computeShiftStats resets stale sonar issues correctly", () => {
+  const stats = computeShiftStats("ops/fixtures/stale-issues-shift.md", "runs/supervisor-night-1.md", "2026-12-17");
+  assert.equal(stats.cycleCount, 2);
+  assert.equal(stats.sonarOpenIssuesCount, 0);
+  assert.equal(stats.sonarOpenIssuesTop.length, 0);
+});
+
 test("generateMorningReport fallback path with echo/error generates honest report", async () => {
   const tmpRunDir = join(tmpdir(), `morning-test-runs-${Date.now()}`);
   const tmpStateDir = join(tmpdir(), `morning-test-state-${Date.now()}`);
