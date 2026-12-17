@@ -1879,3 +1879,31 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-128 — 2026-12-17T13:43:56.389Z
+- Cycle cyc-20261217-128 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 6 — top:
+  - [CRITICAL] typescript:S5443 ops/spawn-helper.ts:10 — Make sure publicly writable directories are used safely here.
+  - [CRITICAL] typescript:S5443 ops/spawn-helper.ts:35 — Make sure publicly writable directories are used safely here.
+  - [MAJOR] typescript:S8786 ops/merge-guard.ts:33 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 74.2%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+
+
+- git log: 8c65902 night-run: cycle cyc-20261217-127 | 1b14abf night-run: cycle cyc-20261217-126 | 458f57b night-run: cycle cyc-20261217-125
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix typescript:S5443 in ops/spawn-helper.ts:10 and 35 by ensuring publicly writable directories are used safely.", "reason": "The issue is marked as a critical security vulnerability involving insecure temporary file handling which should be addressed immediately."}
+- model: google:gemini-3.1-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
