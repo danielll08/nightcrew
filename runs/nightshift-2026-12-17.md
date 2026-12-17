@@ -609,3 +609,23 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-019 — 2026-12-17T03:05:13.499Z
+- Cycle cyc-20261217-019 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 90% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: f84fc52 night-run: cycle cyc-20261217-082 | 88a24d3 night-run: cycle cyc-20261217-018 | 42f5907 night-run: cycle cyc-20261217-017
+- triage: {
+  "action": "delegate",
+  "risk": "safe",
+  "task": "Fix a typo in README.md"
+}
+
+- model: echo
+delegation skipped: CODING_CLI unset
+
+Built-with: Tirion
