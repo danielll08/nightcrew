@@ -178,3 +178,29 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-079 — 2026-12-17T02:17:55.272Z
+- Cycle cyc-20261217-079 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 90% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: 5c4652c docs: rewrite README.md into the real judging surface | 256c3a7 night-run: cycle cyc-20261217-078 | 92c9899 night-run: cycle cyc-20261217-077
+- triage: {
+  "decision": "needs-human",
+  "reason": "Incomplete seams detected in ops/fixtures/sample-shift.md and ops/night-loop.ts. Per instructions, when uncertain or encountering incomplete seams without automated fixes, mark needs-human for review.",
+  "context": {
+    "cycle": "cyc-20261217-079",
+    "incomplete_seams": [
+      "ops/fixtures/sample-shift.md",
+      "ops/night-loop.ts"
+    ],
+    "coverage": "90% (stale)"
+  }
+}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
