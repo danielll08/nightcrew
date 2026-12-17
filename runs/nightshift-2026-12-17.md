@@ -2182,3 +2182,28 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-140 — 2026-12-17T16:35:44.405Z
+- Cycle cyc-20261217-140 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.8%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+
+
+- git log: bf7556c night-run: cycle cyc-20261217-139 | c272450 night-run: cycle cyc-20261217-138 | 6039213 night-run: cycle cyc-20261217-137
+- triage: {"action": "idle", "risk": "safe", "task": "none", "reason": "No open issues identified in sonar scan and current workload is stable."}
+- model: google:gemini-3.1-flash-lite
+
+
+Built-with: Tirion
