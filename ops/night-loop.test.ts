@@ -11,6 +11,21 @@ describe("night-loop tests", () => {
 
   beforeEach(() => {
     originalEnv = { ...process.env };
+    // Clear / neutralize behavior-altering env vars to ensure full hermeticity
+    delete process.env.NIGHT_RUNS_DIR;
+    delete process.env.NIGHT_STATE_DIR;
+    delete process.env.NIGHT_CYCLE_MINUTES;
+    delete process.env.NIGHT_SHIFT_HOURS;
+    delete process.env.NIGHT_MAX_DELEGATIONS;
+    delete process.env.NIGHT_MODEL;
+    delete process.env.CODING_CLI;
+    delete process.env.CODING_CLI_ARGS;
+    delete process.env.USE_FIXTURE_TRIAGE;
+    delete process.env.GEMINI_API_KEY;
+    delete process.env.GOOGLE_API_KEY;
+    delete process.env.SONAR_TOKEN;
+    delete process.env.SONAR_PROJECT_KEY;
+    delete process.env.FORCE_REPORTER_ERROR;
   });
 
   afterEach(() => {
