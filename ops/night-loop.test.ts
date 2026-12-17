@@ -134,6 +134,10 @@ describe("night-loop tests", () => {
     const resShift = await runCycle(shiftCompleteState, stateFile, tmpRunDir);
     strictEqual(resShift.status, "shift_complete");
 
+    const date = new Date().toISOString().split("T")[0];
+    const reportPath = join(tmpRunDir, `morning-report-${date}.md`);
+    ok(existsSync(reportPath), "Morning report must be generated on shift completion");
+
     // 2. Delegation quota reached & CODING_CLI unset / fixture triage delegate action
     // With USE_FIXTURE_TRIAGE="true", fake-triage.json returns action: "delegate".
     // If CODING_CLI is unset, runDelegation returns ["delegation skipped: CODING_CLI unset"].
@@ -158,9 +162,9 @@ describe("night-loop tests", () => {
     };
     writeFileSync(stateFile, JSON.stringify(quotaState));
     // Reset report so cycle 2 runs
-    const date = new Date().toISOString().split("T")[0];
-    const reportPath = join(tmpRunDir, `nightshift-${date}.md`);
-    writeFileSync(reportPath, `## Cycle ${expectCycleId(1)} — done\n`);
+    const date2 = new Date().toISOString().split("T")[0];
+    const reportPath2 = join(tmpRunDir, `nightshift-${date2}.md`);
+    writeFileSync(reportPath2, `## Cycle ${expectCycleId(1)} — done\n`);
 
     const resDel2 = await runCycle(quotaState, stateFile, tmpRunDir);
     strictEqual(resDel2.status, "completed");

@@ -270,6 +270,12 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string, 
   const elapsedHoursInit = (new Date().getTime() - new Date(state.shiftStartedAt).getTime()) / (1000 * 60 * 60);
   if (elapsedHoursInit >= nightShiftHours()) {
     console.log("shift complete");
+    const { generateMorningReport } = await import("./morning-report.ts");
+    try {
+      await generateMorningReport();
+    } catch (e) {
+      console.error("morning report generation failed:", e);
+    }
     return { status: "shift_complete" };
   }
 
