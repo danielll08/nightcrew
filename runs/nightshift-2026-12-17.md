@@ -2417,3 +2417,34 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-149 — 2026-12-17T18:37:51.490Z
+- Cycle cyc-20261217-149 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 1 — top:
+  - [CRITICAL] tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters
+- coverage: 83.8%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+
+
+- git log: 1e87fc0 fix: orphan recovery wiring and branch filtering | 43d680b night-run: cycle cyc-20261217-148 | 1d44bc4 night-run: cycle cyc-20261217-147
+- triage: {
+  "action": "delegate",
+  "risk": "risky",
+  "task": "Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters",
+  "reason": "Address critical security vulnerability where sensitive information is being exposed in URL query strings."
+}
+- model: google:gemini-3-flash-preview
+
+
+Built-with: Tirion
