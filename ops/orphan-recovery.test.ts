@@ -53,10 +53,8 @@ it("orphan recovery", async () => {
     safeSpawnSync("git", ["merge", "night/cyc-merged"], { cwd: BASE_REPO });
 
     // We must temporarily override REPO_ROOT for the recovery function
-    // But orphan-recovery.ts uses REPO_ROOT = process.cwd()
-    // A quick hack: change process.cwd() temporarily
-    const originalCwd = process.cwd();
-    process.chdir(BASE_REPO);
+    // Pass BASE_REPO as the environment variable
+    process.env.TEST_REPO_ROOT = BASE_REPO;
     
     try {
         const logs = await recoverOrphanedDelegations(state);
@@ -67,6 +65,6 @@ it("orphan recovery", async () => {
         assert.ok(logs.some(l => l.includes("orphaned delegation night/cyc-fail discarded (tests fail)")), "fail branch should be discarded");
         assert.ok(logs.some(l => l.includes("cleaned merged branch night/cyc-merged")), "merged branch should be cleaned");
     } finally {
-        process.chdir(originalCwd);
+        delete process.env.TEST_REPO_ROOT;
     }
 });
