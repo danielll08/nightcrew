@@ -1002,3 +1002,27 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-094 — 2026-12-17T05:23:14.429Z
+- Cycle cyc-20261217-094 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 91% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 20 — top:
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:22 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:28 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MAJOR] typescript:S8786 ops/merge-guard.ts:33 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 59.1%
+
+
+- git log: f357bff evidence: restore night-1 opening shift report from git history | 3f12539 evidence: reassemble nightshift report from git history | 8012817 night-run: cycle cyc-20261217-093
+- triage: {"action":"idle","reason":"triage unavailable: Model provider google:gemini-3.5-flash-lite failed"}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
