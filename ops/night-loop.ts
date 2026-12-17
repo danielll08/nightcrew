@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createTeam } from "../crew/team.ts";
+import { attemptMerge } from "./merge-guard.ts";
 import { fetchGateStatus, fetchOpenIssues, fetchMeasures } from "../crew/sonar.ts";
 
 const REPO_ROOT = process.cwd();
@@ -76,10 +77,23 @@ function runDelegation(cycleId: string, task: string, state: State): string[] {
 
   const commitsVsMain = parseInt((spawnSync("git", ["rev-list", "--count", "main..night/" + cycleId], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "0").trim());
 
+  let mergeOutput = "- merge: skipped: verification failed or no commits";
+  if (cliResult.status === 0 && commitsVsMain > 0) {
+    const mergeRes = attemptMerge(cycleId, worktreeDir, task, REPO_ROOT);
+    if (mergeRes.merged) {
+      mergeOutput = `- merge: merged ${mergeRes.hash}`;
+    } else if (mergeRes.reason) {
+      mergeOutput = `- merge: skipped: ${mergeRes.reason}`;
+    } else if (mergeRes.error) {
+      mergeOutput = `- merge: failed: ${mergeRes.error}`;
+    }
+  }
+
   return [
     `- delegation: spawned - cli exit ${cliResult.status}, branch night/${cycleId}, +${commitsVsMain} commits vs main`,
     `- verification: ${verifyResult === 0 ? "passed" : "failed/exit " + verifyResult}`,
-    `- cli tail: ${cliResult.stdout?.slice(-300).replace(/\s+/g, ' ') || 'none'}`
+    `- cli tail: ${cliResult.stdout?.slice(-300).replace(/\s+/g, ' ') || 'none'}`,
+    mergeOutput
   ];
 }
 
