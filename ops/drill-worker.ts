@@ -36,7 +36,6 @@ const triage = tool({
     const state = getDrillState();
     if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
     
-    // THEN effect
     await new Promise(r => setTimeout(r, 300));
     updateDrillState(idempotencyKey);
     journal.write("step", `triage completed ${idempotencyKey}`);
@@ -44,53 +43,27 @@ const triage = tool({
   }
 });
 
-const update = tool({
-  name: "update",
-  description: "update step",
-  inputSchema: { type: "object", properties: { idempotencyKey: { type: "string" } }, required: ["idempotencyKey"] },
-  annotations: { idempotent: true, idempotencyKeyArgument: "idempotencyKey" },
-  execute: async ({ idempotencyKey }) => {
-    const state = getDrillState();
-    if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
-    
-    await new Promise(r => setTimeout(r, 300));
-    updateDrillState(idempotencyKey);
-    journal.write("step", `update completed ${idempotencyKey}`);
-    return { ok: true, key: idempotencyKey };
-  }
-});
+function createStep(name: string) {
+  return tool({
+    name,
+    description: `${name} step`,
+    inputSchema: { type: "object", properties: { idempotencyKey: { type: "string" } }, required: ["idempotencyKey"] },
+    annotations: { idempotent: true, idempotencyKeyArgument: "idempotencyKey" },
+    execute: async ({ idempotencyKey }) => {
+      const state = getDrillState();
+      if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
+      
+      await new Promise(r => setTimeout(r, 300));
+      updateDrillState(idempotencyKey);
+      journal.write("step", `${name} completed ${idempotencyKey}`);
+      return { ok: true, key: idempotencyKey };
+    }
+  });
+}
 
-const testStep = tool({
-  name: "test",
-  description: "test step",
-  inputSchema: { type: "object", properties: { idempotencyKey: { type: "string" } }, required: ["idempotencyKey"] },
-  annotations: { idempotent: true, idempotencyKeyArgument: "idempotencyKey" },
-  execute: async ({ idempotencyKey }) => {
-    const state = getDrillState();
-    if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
-    
-    await new Promise(r => setTimeout(r, 300));
-    updateDrillState(idempotencyKey);
-    journal.write("step", `test completed ${idempotencyKey}`);
-    return { ok: true, key: idempotencyKey };
-  }
-});
-
-const report = tool({
-  name: "report",
-  description: "report step",
-  inputSchema: { type: "object", properties: { idempotencyKey: { type: "string" } }, required: ["idempotencyKey"] },
-  annotations: { idempotent: true, idempotencyKeyArgument: "idempotencyKey" },
-  execute: async ({ idempotencyKey }) => {
-    const state = getDrillState();
-    if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
-    
-    await new Promise(r => setTimeout(r, 300));
-    updateDrillState(idempotencyKey);
-    journal.write("step", `report completed ${idempotencyKey}`);
-    return { ok: true, key: idempotencyKey };
-  }
-});
+const update = createStep("update");
+const testStep = createStep("test");
+const report = createStep("report");
 
 const { workflow } = defineWorkflow({
   name: "nightshift-drill",

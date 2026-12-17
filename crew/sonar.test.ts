@@ -142,7 +142,73 @@ describe("sonar client tests", () => {
   it("parseOpenIssues handles empty or malformed data gracefully", () => {
     const res = parseOpenIssues(null);
     strictEqual(res.length, 0);
+
+    const res2 = parseOpenIssues({});
+    strictEqual(res2.length, 0);
+
+    const res3 = parseOpenIssues({ issues: [{ key: "I1" }] });
+    strictEqual(res3.length, 1);
+    strictEqual(res3[0].file, "");
+    strictEqual(res3[0].line, 0);
+
+    const res4 = parseOpenIssues({ issues: [{ key: "I2", component: "proj:src/foo.ts", line: 15 }] });
+    strictEqual(res4.length, 1);
+    strictEqual(res4[0].file, "src/foo.ts");
+    strictEqual(res4[0].line, 15);
+  });
+
+  it("sonarApi handles timeout abortController", async () => {
+    process.env.SONAR_TOKEN = "fake-token";
+    // Mock fetch that doesn't resolve immediately or throws AbortError
+    const fetchMock = mock.fn(async (_url: string, options: any) => {
+      if (options?.signal) {
+        // simulate abort signal being triggered or error thrown
+        const err = new Error("Aborted");
+        err.name = "AbortError";
+        throw err;
+      }
+      return { ok: true, json: async () => ({}) };
+    });
+    //@ts-ignore
+    globalThis.fetch = fetchMock;
+
+    await rejects(async () => {
+      await sonarApi("test");
+    }, /Aborted/);
+
+    mock.reset();
+    delete process.env.SONAR_TOKEN;
+  });
+
+  it("fetchOpenIssues, fetchGateStatus, fetchMeasures invoke sonarApi and parse correctly", async () => {
+    process.env.SONAR_TOKEN = "fake-token";
+    const fetchMock = mock.fn(async (url: string) => {
+      if (url.includes("issues/search")) {
+        return { ok: true, json: async () => ({ issues: [{ key: "ISS", component: "a:b.ts" }] }) };
+      }
+      if (url.includes("qualitygates/project_status")) {
+        return { ok: true, json: async () => ({ projectStatus: { status: "WARN", conditions: [] } }) };
+      }
+      if (url.includes("measures/component")) {
+        return { ok: true, json: async () => ({ component: { measures: [{ metric: "bugs", value: "3" }] } }) };
+      }
+      return { ok: false, status: 404 };
+    });
+    //@ts-ignore
+    globalThis.fetch = fetchMock;
+
+    const issues = await fetchOpenIssues();
+    strictEqual(issues.length, 1);
+    strictEqual(issues[0].key, "ISS");
+
+    const gate = await fetchGateStatus();
+    strictEqual(gate.status, "WARN");
+
+    const measures = await fetchMeasures();
+    strictEqual(measures["bugs"], "3");
+
+    mock.reset();
+    delete process.env.SONAR_TOKEN;
   });
 });
-
 
