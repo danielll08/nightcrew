@@ -85,24 +85,47 @@ function recordDelegationHistory(state: State, cycleId: string, task: string, ou
   }
 }
 
-function runDelegation(cycleId: string, task: string, state: State): string[] {
+async function probeDelegationModel(modelId: string): Promise<{ ok: boolean; detail: string }> {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+  if (!apiKey || !modelId.includes("gemini")) {
+    return { ok: true, detail: "skipped" };
+  }
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: "ping" }] }],
+        generationConfig: { maxOutputTokens: 1 },
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.status === 200) return { ok: true, detail: "ok" };
+    return { ok: false, detail: `status ${res.status}` };
+  } catch (e: any) {
+    return { ok: false, detail: `error ${e.message}` };
+  }
+}
+
+export async function runDelegation(cycleId: string, task: string, state: State): Promise<string[]> {
   if (state.delegationsUsed >= nightMaxDelegations()) return ["delegation skipped: quota reached"];
+
+  const cliArgs = process.env.CODING_CLI_ARGS ? JSON.parse(process.env.CODING_CLI_ARGS) : [];
+  const modelIdx = cliArgs.indexOf("--build-base-model");
+  const modelId = modelIdx !== -1 ? cliArgs[modelIdx + 1] : "gemini-3-flash-preview";
+
+  const probe = await probeDelegationModel(modelId);
+  if (!probe.ok) return [`delegation postponed: model quota unreachable (${probe.detail})`];
 
   state.delegationsUsed++;
   const worktreeDir = join(tmpdir(), `nightcrew-wt-${cycleId}`);
-
-  const exists = safeSpawnSync("git", ["worktree", "add", worktreeDir, "-b", `night/${cycleId}`], { cwd: REPO_ROOT }).status === 0 ||
-               safeSpawnSync("git", ["worktree", "add", worktreeDir, `night/${cycleId}`], { cwd: REPO_ROOT }).status === 0;
-
-  if (!exists) return [`delegation: failed - cannot create worktree`];
-
   const delegationPrompt = buildDelegationPrompt(task);
 
-  const cliArgs = process.env.CODING_CLI_ARGS ? JSON.parse(process.env.CODING_CLI_ARGS) :
+  const finalCliArgs = process.env.CODING_CLI_ARGS ? JSON.parse(process.env.CODING_CLI_ARGS) :
     ["--cd", worktreeDir, "--access", "auto", "--mode", "build", "--format", "result-json", "--prompt", delegationPrompt, "--prompt-permission-mode", "fail-on-ask", "--shell-sandbox", "required", "--timeout", "540", "--max-model-requests", "40"];
   
   // Replace placeholders in cliArgs
-  const processedArgs = cliArgs.map((arg: string) => arg.replace("{{worktreeDir}}", worktreeDir).replace("{{task}}", delegationPrompt));
+  const processedArgs = finalCliArgs.map((arg: string) => arg.replace("{{worktreeDir}}", worktreeDir).replace("{{task}}", delegationPrompt));
 
   const cliResult = safeSpawnSync(process.env.CODING_CLI, processedArgs, { cwd: worktreeDir, timeout: 600000, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
 
@@ -312,7 +335,7 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string, 
     let delegationOutput: string[] = [];
     if (triage.action === "delegate" && triage.risk === "safe") {
         try {
-            delegationOutput = runDelegation(cycleId, triage.task || triage.reason || "no task provided", state);
+            delegationOutput = await runDelegation(cycleId, triage.task || triage.reason || "no task provided", state);
         } catch (e: any) {
             delegationOutput = [`delegation: failed - ${e.message}`];
         }
