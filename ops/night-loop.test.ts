@@ -192,7 +192,7 @@ describe("night-loop tests", () => {
       hist.push({
         cycleId: `cyc-20261217-${String(i).padStart(3, "0")}`,
         task: `Task ${i}`,
-        outcome: i % 2 === 0 ? "merged" : "verification-failed"
+        outcome: (i % 2 === 0 ? "merged" : "verification-failed") as "merged" | "verification-failed"
       });
     }
     loaded.delegationHistory = hist;
