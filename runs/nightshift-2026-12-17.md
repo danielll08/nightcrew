@@ -17,3 +17,28 @@
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-071 — 2026-12-17T00:17:34.642Z
+- Cycle cyc-20261217-071 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 90% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: 00141ab night-run: morning report artifact + evidence sync | 17c480e night-run: cycle cyc-20261217-070 | 2a3a01e night-run: cycle cyc-20261216-069
+- triage: {
+  "decision": "delegate",
+  "agent": "fixer",
+  "reason": "Incomplete seams detected in ops/fixtures/sample-shift.md and ops/night-loop.ts; delegating to fixer to address them.",
+  "payload": {
+    "files": [
+      "ops/fixtures/sample-shift.md",
+      "ops/night-loop.ts"
+    ]
+  }
+}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
