@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { describe, it, beforeEach, afterEach } from "node:test";
 import { strictEqual, ok } from "node:assert";
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -7,6 +7,16 @@ import { tmpdir } from "node:os";
 import { runCycle, loadState, STATE_FILE, RUNS_DIR } from "./night-loop.ts";
 
 describe("night-loop tests", () => {
+  let originalEnv: NodeJS.ProcessEnv;
+
+  beforeEach(() => {
+    originalEnv = { ...process.env };
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
   it("generates correct cycle-id", () => {
     const seq = 1;
     const date = new Date().toISOString().split("T")[0].replace(/-/g, "");
