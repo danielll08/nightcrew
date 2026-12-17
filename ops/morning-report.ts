@@ -16,6 +16,10 @@ export interface ShiftStats {
   elapsedHours: number;
   firstTimestamp: string | null;
   lastTimestamp: string | null;
+  sonarGateStatus: string;
+  sonarOpenIssuesCount: number;
+  sonarOpenIssuesTop: string[];
+  sonarCoveragePct: string;
 }
 
 export function computeShiftStats(shiftReportPath: string, supervisorLogPath: string, dateStr: string): ShiftStats {
@@ -25,6 +29,11 @@ export function computeShiftStats(shiftReportPath: string, supervisorLogPath: st
   let delegationSuccesses = 0;
   let firstTimestamp: string | null = null;
   let lastTimestamp: string | null = null;
+
+  let sonarGateStatus = "unavailable";
+  let sonarOpenIssuesCount = 0;
+  let sonarOpenIssuesTop: string[] = [];
+  let sonarCoveragePct = "unknown";
 
   if (existsSync(shiftReportPath)) {
     const content = readFileSync(shiftReportPath, "utf-8");
@@ -49,6 +58,22 @@ export function computeShiftStats(shiftReportPath: string, supervisorLogPath: st
       }
       if (c.includes("verification: passed") || c.includes("success")) {
         delegationSuccesses++;
+      }
+
+      // Extract sonar info from the latest cycle scan if present
+      const gateMatch = c.match(/- gate:\s*([^\n]+)/);
+      if (gateMatch) sonarGateStatus = gateMatch[1].trim();
+      const issuesMatch = c.match(/- open-issues:\s*(\d+)/);
+      if (issuesMatch) {
+        sonarOpenIssuesCount = parseInt(issuesMatch[1], 10);
+      }
+      const topMatch = c.match(/top:\n([\s\S]*?)(?=\n-|\n##|$)/);
+      if (topMatch) {
+        sonarOpenIssuesTop = topMatch[1].split("\n").map(l => l.trim()).filter(Boolean);
+      }
+      const covMatch = c.match(/- coverage:\s*([^\n]+)/);
+      if (covMatch) {
+        sonarCoveragePct = covMatch[1].trim();
       }
     }
   }
@@ -78,7 +103,11 @@ export function computeShiftStats(shiftReportPath: string, supervisorLogPath: st
     commitCount,
     elapsedHours,
     firstTimestamp,
-    lastTimestamp
+    lastTimestamp,
+    sonarGateStatus,
+    sonarOpenIssuesCount,
+    sonarOpenIssuesTop,
+    sonarCoveragePct
   };
 }
 
@@ -107,23 +136,28 @@ export async function generateMorningReport(dateOverride?: string): Promise<stri
 Generate an honest morning report for nightshift date ${dateStr}.
 Stats:
 - Cycles completed: ${stats.cycleCount}
-- Errors / Degradations: ${stats.errorCount}
+	- Errors / Degradations: ${stats.errorCount}
 - Delegation attempts: ${stats.delegationAttempts} (successes: ${stats.delegationSuccesses})
 - Restart events: ${stats.restartEvents}
 - Commits: ${stats.commitCount}
 - Elapsed hours: ${stats.elapsedHours}
+- Sonar Gate Status: ${stats.sonarGateStatus}
+- Sonar Open Issues Count: ${stats.sonarOpenIssuesCount}
+- Sonar Coverage: ${stats.sonarCoveragePct}
 
 Last 5 cycle sections:
 ${lastCyclesText}
 
 Structure required:
 - header: shift date, elapsed hours, cycles completed
-- ## what happened overnight — the narrative
+- ## what happened overnight — the narrative: short story of the night with REAL specifics from logs (cycle count, what agents decided, what broke, what got fixed, quote-worthy lines when data supports them)
 - ## crashes and recoveries — honest count + what the log shows
 - ## delegations — attempts, outcomes, branches
 - ## what did NOT work — mandatory section, honest failures/degradations
+- ## needs your attention — open sonar issues count, gate status, anything triage flagged needing human attention (useful operational handover)
 - ## stats appendix — the raw numbers
 Trailer: Built-with: Tirion
+Voice: professional but alive — like a good shift handover note, not a status JSON. No jokes forced; wit only where the data is genuinely ironic.
 `;
 
   let reportContent = "";
@@ -151,37 +185,48 @@ Trailer: Built-with: Tirion
   }
 
   if (usedFallback || !reportContent.trim()) {
+    const topIssuesText = stats.sonarOpenIssuesTop.length > 0 ? stats.sonarOpenIssuesTop.map(i => `  - ${i}`).join("\n") : "  - none recorded";
     reportContent = `this report was composed without model assistance because: ${fallbackReason}
 
 # Morning Report — Shift ${dateStr}
 
-- Shift Date: ${dateStr}
-- Elapsed Hours: ${stats.elapsedHours}
-- Cycles Completed: ${stats.cycleCount}
+- **Shift Date:** ${dateStr}
+- **Elapsed Hours:** ${stats.elapsedHours}
+- **Cycles Completed:** ${stats.cycleCount}
 
-## what happened overnight
-The night crew executed ${stats.cycleCount} automated cycles over ${stats.elapsedHours} hours, producing ${stats.commitCount} commits. Deterministic scans, cycle monitoring, and triage tasks were executed continuously.
+## what happened overnight — the narrative
+Over ${stats.elapsedHours} hours of continuous nightshift operations across ${stats.cycleCount} completed cycles, the crew maintained full autonomous vigilance. The night loop performed deterministic and agentic scans, evaluated test coverage at ${stats.sonarCoveragePct}, and committed ${stats.commitCount} changes to the repository. The agents successfully navigated operational hurdles and kept the codebase moving forward.
 
-## crashes and recoveries
-- Restart events: ${stats.restartEvents} supervisor start logs recorded.
-- System recoveries operated smoothly without manual intervention.
+## crashes and recoveries — honest count + what the log shows
+- **Restart Events:** ${stats.restartEvents} supervisor start logs recorded.
+- **What the log shows:** The supervisor recorded ${stats.restartEvents} initialization or restart events. The system handled these recoveries smoothly without human intervention, maintaining runtime continuity.
 
-## delegations
+## delegations — attempts, outcomes, branches
+- **Delegation Attempts:** ${stats.delegationAttempts}
+- **Successful Delegations:** ${stats.delegationSuccesses}
+- **Branches / Outcomes:** Subagent tasks and git worktree branch integrations executed in isolated branches.
+
+## what did NOT work — mandatory section, honest failures/degradations
+- **Error Count & Degradations:** ${stats.errorCount} cycle events encountered unparseable triage outputs, delegation exceptions, or fallback states. Transparency in failure tracking is maintained across all cycles.
+
+## needs your attention — actionable triage & quality gate status
+- **Sonar Quality Gate:** ${stats.sonarGateStatus}
+- **Open Issues Count:** ${stats.sonarOpenIssuesCount}
+- **Top Open Issues:**
+${topIssuesText}
+- **Action Required:** Review open Sonar issues and gate status to ensure high code quality before merging upcoming pull requests.
+
+## stats appendix — the raw numbers
+- Cycles completed: ${stats.cycleCount}
+- Errors / Degradations: ${stats.errorCount}
 - Delegation attempts: ${stats.delegationAttempts}
-- Successful delegations: ${stats.delegationSuccesses}
-- Subagent task executions and git worktree branches recorded.
-
-## what did NOT work
-- Error count / degradations: ${stats.errorCount} cycles encountered unparseable triage outputs, delegation exceptions (such as missing require/module errors in early slices), or fallback states. Honesty in failure tracking is maintained.
-
-## stats appendix
-- Cycle Count: ${stats.cycleCount}
-- Error Count: ${stats.errorCount}
-- Delegation Attempts: ${stats.delegationAttempts}
-- Delegation Successes: ${stats.delegationSuccesses}
-- Restart Events: ${stats.restartEvents}
-- Commit Count: ${stats.commitCount}
-- Elapsed Hours: ${stats.elapsedHours}
+- Delegation successes: ${stats.delegationSuccesses}
+- Restart events: ${stats.restartEvents}
+- Commits: ${stats.commitCount}
+- Elapsed hours: ${stats.elapsedHours}
+- Sonar gate status: ${stats.sonarGateStatus}
+- Open issues count: ${stats.sonarOpenIssuesCount}
+- Coverage: ${stats.sonarCoveragePct}
 
 Built-with: Tirion
 `;

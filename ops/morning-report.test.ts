@@ -28,11 +28,12 @@ test("generateMorningReport fallback path with echo/error generates honest repor
   assert.equal(existsSync(reportPath), true);
   const content = readFileSync(reportPath, "utf-8");
   assert.match(content, /this report was composed without model assistance because/);
-  assert.match(content, /## what happened overnight/);
-  assert.match(content, /## crashes and recoveries/);
-  assert.match(content, /## delegations/);
-  assert.match(content, /## what did NOT work/);
-  assert.match(content, /## stats appendix/);
+  assert.match(content, /## what happened overnight — the narrative/);
+  assert.match(content, /## crashes and recoveries — honest count \+ what the log shows/);
+  assert.match(content, /## delegations — attempts, outcomes, branches/);
+  assert.match(content, /## what did NOT work — mandatory section, honest failures\/degradations/);
+  assert.match(content, /## needs your attention — actionable triage & quality gate status/);
+  assert.match(content, /## stats appendix — the raw numbers/);
   
   delete process.env.FORCE_REPORTER_ERROR;
   delete process.env.NIGHT_MODEL;
