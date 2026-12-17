@@ -1907,3 +1907,28 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-129 — 2026-12-17T13:58:58.897Z
+- Cycle cyc-20261217-129 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 0
+- coverage: 75.8%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+
+
+- git log: d2e4839 fix(security): honest PATH sanitization, clear S5443/S8786/S9383/S6505 | 1258781 night-run: cycle cyc-20261217-128 | 8c65902 night-run: cycle cyc-20261217-127
+- triage: {"action": "idle", "risk": "safe", "task": "none", "reason": "No open issues identified by sonar in the report despite the gate error, and no clear actionable tasks found."}
+- model: google:gemini-3.1-flash-lite
+
+
+Built-with: Tirion
