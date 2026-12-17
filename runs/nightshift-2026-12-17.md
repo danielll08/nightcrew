@@ -784,3 +784,39 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-086 — 2026-12-17T03:56:25.791Z
+- Cycle cyc-20261217-086 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 89% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: unavailable — Sonar API error: 400 
+
+
+- git log: af4ebab fix: correct sonar issues param and triage schema contract | 3bad067 night-run: cycle cyc-20261217-085 | 7096e5e feat: wire SonarQube quality gate and open issues into nightcrew night loop
+- triage: {
+  "cycle": "cyc-20261217-086",
+  "status": "scanned",
+  "decisions": [
+    {
+      "target": "ops/night-loop.ts",
+      "action": "inspect_incomplete_seam",
+      "reason": "Marked as incomplete-seam in cycle scan."
+    },
+    {
+      "target": "ops/fixtures/sample-shift.md",
+      "action": "inspect_incomplete_seam",
+      "reason": "Marked as incomplete-seam in cycle scan."
+    }
+  ],
+  "sonar_gate": "unavailable",
+  "notes": "Sonar API returned 400 error. Working tree is clean and tests are passing according to verifier."
+}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
