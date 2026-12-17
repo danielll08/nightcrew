@@ -594,3 +594,18 @@ Built-with: Tirion
 delegation skipped: CODING_CLI unset
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-082 — 2026-12-17T03:04:04.961Z
+- Cycle cyc-20261217-082 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 90% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: 88a24d3 night-run: cycle cyc-20261217-018 | 42f5907 night-run: cycle cyc-20261217-017 | 05881a1 night-run: cycle cyc-20261217-081
+- triage: {"action":"idle","reason":"triage unavailable: No API key for google. Set GEMINI_API_KEY or GOOGL"}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
