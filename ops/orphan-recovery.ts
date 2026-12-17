@@ -12,12 +12,12 @@ const REPO_ROOT = process.cwd();
  * Branches are merged if ancestor of main, discarded if tests fail,
  * or merged if tests pass.
  */
-export async function recoverOrphanedDelegations(state: State): Promise<string[]> {
+export async function recoverOrphanedDelegations(state?: State): Promise<string[]> {
     const logs: string[] = [];
     // Only scan max 3 branches
     const branches = (safeSpawnSync("git", ["branch", "--list", "night/cyc-*"], { encoding: "utf-8" }).stdout || "")
         .split("\n")
-        .map(b => b.trim())
+        .map(b => b.trim().replace(/^[\*\+]\s+/, ""))
         .filter(b => b.startsWith("night/"))
         .slice(0, 3);
 
@@ -44,6 +44,7 @@ export async function recoverOrphanedDelegations(state: State): Promise<string[]
         // 3. Try to recover
         const worktreeDir = join(tmpdir(), `nightcrew-wt-recover-${branchName}`);
         try {
+            safeSpawnSync("git", ["worktree", "prune"], { cwd: REPO_ROOT });
             if (existsSync(worktreeDir)) rmSync(worktreeDir, { recursive: true, force: true });
             mkdirSync(worktreeDir, { recursive: true });
 

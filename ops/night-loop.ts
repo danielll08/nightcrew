@@ -310,11 +310,6 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string, 
   const reportContent = existsSync(reportPath) ? readFileSync(reportPath, "utf-8") : "";
   const isComplete = reportContent.includes(`## Cycle ${cycleId}`);
 
-  if (state.cycleSeq === 0) {
-      const recoveryLogs = await recoverOrphanedDelegations(state);
-      console.log("Orphan recovery:", recoveryLogs.join("\n"));
-  }
-
   if (isComplete) {
     console.log(`Cycle ${cycleId} already completed.`);
     state.cycleSeq++;
@@ -362,6 +357,8 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string, 
 }
 
 async function main() {
+  const recoveryLogs = await recoverOrphanedDelegations();
+  console.log("Orphan recovery:", recoveryLogs.join("\n"));
   const res = await runCycle();
   if (res && res.status === "shift_complete") {
     process.exit(0);
