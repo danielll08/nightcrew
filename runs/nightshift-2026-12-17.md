@@ -1155,3 +1155,27 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-100 — 2026-12-17T06:53:43.147Z
+- Cycle cyc-20261217-100 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 91% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 20 — top:
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:22 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:28 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MAJOR] typescript:S8786 ops/merge-guard.ts:33 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 59.1%
+
+
+- git log: 3b44678 night-run: cycle cyc-20261217-099 | 25789bf night-run: cycle cyc-20261217-098 | 2a77603 night-run: cycle cyc-20261217-097
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix typescript:S4036 in ops/merge-guard.ts:22 by ensuring PATH variable contains fixed, unwriteable directories.", "reason": "Delegating a safe minor issue in merge-guard.ts as requested by the digest sonar section."}
+- model: google:gemini-3.5-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
