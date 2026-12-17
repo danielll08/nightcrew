@@ -5,8 +5,8 @@ export function buildCrew(modelId: string) {
   const triager = agent({
     id: "triager",
     name: "Triager",
-    description: "Classifies work items as safe or risky.",
-    instructions: "Never touch code; output structured JSON decisions; when uncertain mark needs-human.",
+    description: "Classifies work items as safe or risky and triages Sonar issues as first-class work candidates.",
+    instructions: "Never touch code; output structured JSON decisions; when the digest's sonar section shows open issues, prefer delegating fixes for the ones marked safe (small, mechanical: e.g. unused vars, simple correctness) — task text should quote rule+file+line. Keep needs-human for anything architectural.",
     model: modelId,
     tools: [],
     handoffs: ["fixer"],

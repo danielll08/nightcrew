@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createTeam } from "../crew/team.ts";
+import { fetchGateStatus, fetchOpenIssues, fetchMeasures } from "../crew/sonar.ts";
 
 const REPO_ROOT = process.cwd();
 export const STATE_DIR = process.env.NIGHT_STATE_DIR || join(REPO_ROOT, ".omega");
@@ -82,7 +83,7 @@ function runDelegation(cycleId: string, task: string, state: State): string[] {
   ];
 }
 
-export function scan(cycleId: string, runsDirOverride?: string) {
+export async function scan(cycleId: string, runsDirOverride?: string) {
   const runsDir = runsDirOverride || RUNS_DIR;
   mkdirSync(runsDir, { recursive: true });
   const fullLog = spawnSync("git", ["log", "--oneline", "-10"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "No git output";
@@ -115,12 +116,31 @@ export function scan(cycleId: string, runsDirOverride?: string) {
   const tmpFiles = spawnSync("find", [tmpdir(), "-maxdepth", "1", "-name", "nightcrew-wt-*", "-mmin", "+1440"], { encoding: "utf-8" }).stdout || "";
   const staleCount = tmpFiles.trim().split("\n").filter(Boolean).length;
 
+  let sonarSection = "\n## sonar\n- gate: unavailable — unconfigured";
+  try {
+    const [gate, issues, measures] = await Promise.all([
+      fetchGateStatus(),
+      fetchOpenIssues(),
+      fetchMeasures()
+    ]);
+    const topIssues = issues.slice(0, 3).map(i => `  - [${i.severity}] ${i.rule} ${i.file}:${i.line} — ${i.message}`).join("\n");
+    sonarSection = `
+## sonar
+- gate: ${gate.status}
+- open-issues: ${issues.length}${topIssues ? " — top:\n" + topIssues : ""}
+- coverage: ${measures.coverage ? measures.coverage + "%" : "unknown"}
+`;
+  } catch (e: any) {
+    sonarSection = `\n## sonar\n- gate: unavailable — ${e.message}\n`;
+  }
+
   const candidates = `
 ## candidates
 ${todoList}
 - ${coverageStr}
 - incomplete-seams: ${seamList}
 - stale-worktrees: ${staleCount}
+${sonarSection}
 `;
 
   const digest = `Cycle ${cycleId} scan: 10 recent commits, crew: 5 files, ops: 7 files${candidates}`;
@@ -199,7 +219,7 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string, 
   }
 
   try {
-    const scanData = scan(cycleId, runsDir);
+    const scanData = await scan(cycleId, runsDir);
     const triageDecisionRaw = await runTriage(scanData.digest);
     let triage;
     try {
