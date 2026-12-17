@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from "node
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
-import { runCycle, loadState, STATE_FILE, RUNS_DIR } from "./night-loop.ts";
+import { runCycle, loadState, buildDelegationPrompt, STATE_FILE, RUNS_DIR } from "./night-loop.ts";
 
 describe("night-loop tests", () => {
   let originalEnv: NodeJS.ProcessEnv;
@@ -23,6 +23,14 @@ describe("night-loop tests", () => {
     const expected = `cyc-${date}-001`;
     const actual = `cyc-${date}-${String(seq).padStart(3, "0")}`;
     strictEqual(actual, expected);
+  });
+
+  it("builds delegation prompt with work instructions and task text", () => {
+    const taskText = "Fix typescript:S7773 issue";
+    const prompt = buildDelegationPrompt(taskText);
+    ok(prompt.includes("npm install"), "Prompt must include npm install instruction");
+    ok(prompt.includes(taskText), "Prompt must include the original task text");
+    ok(prompt.includes("isolated git worktree"), "Prompt must include worktree instruction");
   });
 
   it("deadlock reproduction and continuation test with NIGHT_RUNS_DIR / NIGHT_STATE_DIR", async () => {

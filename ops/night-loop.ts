@@ -52,6 +52,15 @@ export function getCycleId(seq: number, dateStr?: string): string {
   return `cyc-${date}-${String(seq).padStart(3, "0")}`;
 }
 
+export function buildDelegationPrompt(task: string): string {
+  return `1. You are in an isolated git worktree of the nightcrew repo on a branch that already exists.
+2. FIRST run \`npm install\` (needed for tests; node_modules is not present).
+3. Implement this task: ${task}
+4. Make the smallest correct change. Do not refactor unrelated code. Do not touch files under runs/.
+5. Run \`npm test\` and make sure all tests pass before finishing; fix what you broke if they fail.
+6. Commit your changes with a conventional commit message. Do not push.`;
+}
+
 function runDelegation(cycleId: string, task: string, state: State): string[] {
   if (!process.env.CODING_CLI) return ["delegation skipped: CODING_CLI unset"];
   if (state.delegationsUsed >= NIGHT_MAX_DELEGATIONS) return ["delegation skipped: quota reached"];
@@ -64,11 +73,13 @@ function runDelegation(cycleId: string, task: string, state: State): string[] {
 
   if (!exists) return [`delegation: failed - cannot create worktree`];
 
+  const delegationPrompt = buildDelegationPrompt(task);
+
   const cliArgs = process.env.CODING_CLI_ARGS ? JSON.parse(process.env.CODING_CLI_ARGS) :
-    ["--cd", worktreeDir, "--access", "auto", "--mode", "build", "--format", "result-json", "--prompt", task, "--prompt-permission-mode", "fail-on-ask", "--shell-sandbox", "required", "--timeout", "540", "--max-model-requests", "40"];
+    ["--cd", worktreeDir, "--access", "auto", "--mode", "build", "--format", "result-json", "--prompt", delegationPrompt, "--prompt-permission-mode", "fail-on-ask", "--shell-sandbox", "required", "--timeout", "540", "--max-model-requests", "40"];
   
   // Replace placeholders in cliArgs
-  const processedArgs = cliArgs.map((arg: string) => arg.replace("{{worktreeDir}}", worktreeDir).replace("{{task}}", task));
+  const processedArgs = cliArgs.map((arg: string) => arg.replace("{{worktreeDir}}", worktreeDir).replace("{{task}}", delegationPrompt));
 
   const cliResult = spawnSync(process.env.CODING_CLI, processedArgs, { cwd: worktreeDir, timeout: 600000, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
 
