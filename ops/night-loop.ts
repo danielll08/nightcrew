@@ -337,5 +337,5 @@ async function main() {
 import { pathToFileURL } from "node:url";
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main();
+  void main();
 }

@@ -30,11 +30,16 @@ export function attemptMerge(cycleId: string, worktreeDir: string, task: string,
   // e.g. "2 files changed, 5 insertions(+), 5 deletions(-)" or similar
   let totalChangedLines = 0;
   if (shortstatOutput) {
-    const insertionsMatch = shortstatOutput.match(/(\d+)\s+insertion/);
-    const deletionsMatch = shortstatOutput.match(/(\d+)\s+deletion/);
-    const insertions = insertionsMatch ? Number.parseInt(insertionsMatch[1], 10) : 0;
-    const deletions = deletionsMatch ? Number.parseInt(deletionsMatch[1], 10) : 0;
-    totalChangedLines = insertions + deletions;
+    const parts = shortstatOutput.split(",");
+    for (const part of parts) {
+      const trimmed = part.trim();
+      if (trimmed.includes("insertion") || trimmed.includes("deletion")) {
+        const count = Number.parseInt(trimmed.split(" ")[0], 10);
+        if (!Number.isNaN(count)) {
+          totalChangedLines += count;
+        }
+      }
+    }
   }
   if (totalChangedLines > 60) {
     return { merged: false, reason: `oversized diff: ${totalChangedLines} changed lines (limit 60)` };
