@@ -22,6 +22,11 @@ interface State {
   cycleSeq: number;
   shiftStartedAt: string;
   delegationsUsed: number;
+  delegationHistory?: Array<{
+    cycleId: string;
+    task: string;
+    outcome: "merged" | "verification-failed" | "cli-failed" | "no-commits";
+  }>;
 }
 
 function ensureDirs() {
@@ -33,9 +38,17 @@ export function loadState(stateFileOverride?: string): State {
   ensureDirs();
   const file = stateFileOverride || STATE_FILE;
   if (existsSync(file)) {
-    return JSON.parse(readFileSync(file, "utf-8"));
+    try {
+      const state = JSON.parse(readFileSync(file, "utf-8"));
+      if (!Array.isArray(state.delegationHistory)) {
+        state.delegationHistory = [];
+      }
+      return state;
+    } catch {
+      // Fallback if corrupt
+    }
   }
-  return { lastCycleAt: null, cycleSeq: 0, shiftStartedAt: new Date().toISOString(), delegationsUsed: 0 };
+  return { lastCycleAt: null, cycleSeq: 0, shiftStartedAt: new Date().toISOString(), delegationsUsed: 0, delegationHistory: [] };
 }
 
 export function saveState(state: State, stateFileOverride?: string) {
@@ -61,8 +74,18 @@ export function buildDelegationPrompt(task: string): string {
 6. Commit your changes with a conventional commit message. Do not push.`;
 }
 
+function recordDelegationHistory(state: State, cycleId: string, task: string, outcome: "merged" | "verification-failed" | "cli-failed" | "no-commits") {
+  if (!state.delegationHistory) {
+    state.delegationHistory = [];
+  }
+  const trimmedTask = task.length > 120 ? task.slice(0, 117) + "..." : task;
+  state.delegationHistory.push({ cycleId, task: trimmedTask, outcome });
+  if (state.delegationHistory.length > 20) {
+    state.delegationHistory = state.delegationHistory.slice(-20);
+  }
+}
+
 function runDelegation(cycleId: string, task: string, state: State): string[] {
-  if (!process.env.CODING_CLI) return ["delegation skipped: CODING_CLI unset"];
   if (state.delegationsUsed >= NIGHT_MAX_DELEGATIONS) return ["delegation skipped: quota reached"];
 
   state.delegationsUsed++;
@@ -84,21 +107,35 @@ function runDelegation(cycleId: string, task: string, state: State): string[] {
   const cliResult = spawnSync(process.env.CODING_CLI, processedArgs, { cwd: worktreeDir, timeout: 600000, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
 
   const hasNodeModules = existsSync(join(worktreeDir, "node_modules"));
-  const verifyResult = hasNodeModules ? spawnSync("npm", ["test"], { cwd: worktreeDir, timeout: 300000 }).status : "verification deferred: worktree deps not installed";
+  const verifyResultCode = hasNodeModules ? spawnSync("npm", ["test"], { cwd: worktreeDir, timeout: 300000 }).status : 0;
+  const verifyResult = hasNodeModules ? (verifyResultCode ?? 0) : "verification deferred: worktree deps not installed";
 
   const commitsVsMain = parseInt((spawnSync("git", ["rev-list", "--count", "main..night/" + cycleId], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "0").trim());
 
   let mergeOutput = "- merge: skipped: verification failed or no commits";
-  if (cliResult.status === 0 && commitsVsMain > 0) {
+  let outcome: "merged" | "verification-failed" | "cli-failed" | "no-commits" = "no-commits";
+
+  if (cliResult.status !== 0) {
+    outcome = "cli-failed";
+  } else if (verifyResultCode !== 0) {
+    outcome = "verification-failed";
+  } else if (commitsVsMain === 0) {
+    outcome = "no-commits";
+  } else {
     const mergeRes = attemptMerge(cycleId, worktreeDir, task, REPO_ROOT);
     if (mergeRes.merged) {
       mergeOutput = `- merge: merged ${mergeRes.hash}`;
+      outcome = "merged";
     } else if (mergeRes.reason) {
       mergeOutput = `- merge: skipped: ${mergeRes.reason}`;
+      outcome = "verification-failed"; // or no-commits/verification-failed depending on merge reason
     } else if (mergeRes.error) {
       mergeOutput = `- merge: failed: ${mergeRes.error}`;
+      outcome = "verification-failed";
     }
   }
+
+  recordDelegationHistory(state, cycleId, task, outcome);
 
   return [
     `- delegation: spawned - cli exit ${cliResult.status}, branch night/${cycleId}, +${commitsVsMain} commits vs main`,
@@ -108,7 +145,7 @@ function runDelegation(cycleId: string, task: string, state: State): string[] {
   ];
 }
 
-export async function scan(cycleId: string, runsDirOverride?: string) {
+export async function scan(cycleId: string, runsDirOverride?: string, state?: State) {
   const runsDir = runsDirOverride || RUNS_DIR;
   mkdirSync(runsDir, { recursive: true });
   const fullLog = spawnSync("git", ["log", "--oneline", "-10"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "No git output";
@@ -159,6 +196,13 @@ export async function scan(cycleId: string, runsDirOverride?: string) {
     sonarSection = `\n## sonar\n- gate: unavailable — ${e.message}\n`;
   }
 
+  let delegationHistorySection = "";
+  if (state && state.delegationHistory && state.delegationHistory.length > 0) {
+    const lastEntries = state.delegationHistory.slice(-5);
+    const lines = lastEntries.map(entry => `- ${entry.cycleId}: ${entry.outcome} — ${entry.task}`).join("\n");
+    delegationHistorySection = `\n## delegation memory\n${lines}\n`;
+  }
+
   const candidates = `
 ## candidates
 ${todoList}
@@ -166,6 +210,7 @@ ${todoList}
 - incomplete-seams: ${seamList}
 - stale-worktrees: ${staleCount}
 ${sonarSection}
+${delegationHistorySection}
 `;
 
   const digest = `Cycle ${cycleId} scan: 10 recent commits, crew: 5 files, ops: 7 files${candidates}`;
@@ -244,7 +289,7 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string, 
   }
 
   try {
-    const scanData = await scan(cycleId, runsDir);
+    const scanData = await scan(cycleId, runsDir, state);
     const triageDecisionRaw = await runTriage(scanData.digest);
     let triage;
     try {

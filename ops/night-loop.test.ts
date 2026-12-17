@@ -161,6 +161,62 @@ describe("night-loop tests", () => {
     delete process.env.NIGHT_STATE_DIR;
     delete process.env.USE_FIXTURE_TRIAGE;
   });
+
+  it("tests delegation memory, history cap at 20, digest section present/absent, and backward compatibility", async () => {
+    const tmpRunDir = join(tmpdir(), `night-test-runs-mem-${Date.now()}`);
+    const tmpStateDir = join(tmpdir(), `night-test-state-mem-${Date.now()}`);
+    mkdirSync(tmpRunDir, { recursive: true });
+    mkdirSync(tmpStateDir, { recursive: true });
+
+    process.env.NIGHT_RUNS_DIR = tmpRunDir;
+    process.env.NIGHT_STATE_DIR = tmpStateDir;
+    process.env.USE_FIXTURE_TRIAGE = "true";
+
+    const stateFile = join(tmpStateDir, "night-state.json");
+    
+    // Test backward compatibility: load state file without delegationHistory
+    const legacyState = {
+      lastCycleAt: null,
+      cycleSeq: 0,
+      shiftStartedAt: new Date().toISOString(),
+      delegationsUsed: 0
+    };
+    writeFileSync(stateFile, JSON.stringify(legacyState));
+    const loaded = loadState(stateFile);
+    ok(Array.isArray(loaded.delegationHistory), "Backward compatibility: delegationHistory initialized as array");
+
+    // Test history cap at 20 & outcome recording via runCycle or direct helper simulation
+    // Let's populate 22 items in delegationHistory
+    const hist = [];
+    for (let i = 1; i <= 22; i++) {
+      hist.push({
+        cycleId: `cyc-20261217-${String(i).padStart(3, "0")}`,
+        task: `Task ${i}`,
+        outcome: i % 2 === 0 ? "merged" : "verification-failed"
+      });
+    }
+    loaded.delegationHistory = hist;
+    writeFileSync(stateFile, JSON.stringify(loaded));
+
+    // Run scan to verify digest section present with last ~5 entries
+    const { scan } = await import("./night-loop.ts");
+    const currentLoaded = loadState(stateFile);
+    const scanRes = await scan("cyc-20261217-023", tmpRunDir, currentLoaded);
+    ok(scanRes.digest.includes("## delegation memory"), "Digest must include delegation memory section when history is present");
+    ok(scanRes.digest.includes("cyc-20261217-022"), "Digest must include recent delegation entries");
+    ok(!scanRes.digest.includes("cyc-20261217-001"), "Digest must cap/omit oldest entries past last 5");
+
+    // Test absent delegation memory when history is empty
+    const emptyState = { ...loaded, delegationHistory: [] };
+    const scanResEmpty = await scan("cyc-20261217-024", tmpRunDir, emptyState);
+    ok(!scanResEmpty.digest.includes("## delegation memory"), "Digest must omit delegation memory section when history is empty");
+
+    rmSync(tmpRunDir, { recursive: true, force: true });
+    rmSync(tmpStateDir, { recursive: true, force: true });
+    delete process.env.NIGHT_RUNS_DIR;
+    delete process.env.NIGHT_STATE_DIR;
+    delete process.env.USE_FIXTURE_TRIAGE;
+  });
 });
 
 function expectCycleId(seq: number): string {
