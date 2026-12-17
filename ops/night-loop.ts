@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { createTeam } from "../crew/team.ts";
 import { attemptMerge } from "./merge-guard.ts";
 import { fetchGateStatus, fetchOpenIssues, fetchMeasures } from "../crew/sonar.ts";
-import { recoverOrphanedDelegations } from "./orphan-recovery.ts";
+// import { recoverOrphanedDelegations } from "./orphan-recovery.ts";
 
 const REPO_ROOT = process.cwd();
 export const STATE_DIR = () => process.env.NIGHT_STATE_DIR || join(REPO_ROOT, ".omega");
@@ -311,8 +311,8 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string, 
   const isComplete = reportContent.includes(`## Cycle ${cycleId}`);
 
   if (state.cycleSeq === 0) {
-      const recoveryLogs = await recoverOrphanedDelegations(state);
-      console.log("Orphan recovery:", recoveryLogs.join("\n"));
+      // const recoveryLogs = await recoverOrphanedDelegations(state);
+      // console.log("Orphan recovery:", recoveryLogs.join("\n"));
   }
 
   if (isComplete) {
