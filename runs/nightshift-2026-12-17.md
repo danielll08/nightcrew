@@ -2308,3 +2308,29 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-145 — 2026-12-17T17:51:18.049Z
+- Cycle cyc-20261217-145 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 1 — top:
+  - [CRITICAL] tssecurity:S8690 ops/night-loop.ts:94 — Sensitive Data Disclosure via URL query parameters
+- coverage: 86.2%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+
+
+- git log: 26ba1b8 chore: orphan recovery final attempt | c11886a chore: orphan recovery implementation | 6f67403 feat: add orphaned delegation recovery
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix tssecurity:S8690 in ops/night-loop.ts:94 by removing sensitive data from the URL query parameters.", "reason": "The issue is a known security vulnerability regarding sensitive data exposure in URLs that can be resolved mechanically."}
+- model: google:gemini-3.1-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
