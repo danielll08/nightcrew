@@ -1795,3 +1795,31 @@ Built-with: Tirion
 - merge: merged 3cb1a46f8ea739856acf74a84a242985774e65bc
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-125 — 2026-12-17T13:15:10.166Z
+- Cycle cyc-20261217-125 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 6 — top:
+  - [CRITICAL] typescript:S5443 ops/spawn-helper.ts:10 — Make sure publicly writable directories are used safely here.
+  - [CRITICAL] typescript:S5443 ops/spawn-helper.ts:35 — Make sure publicly writable directories are used safely here.
+  - [MAJOR] typescript:S8786 ops/merge-guard.ts:33 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 57.6%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+
+
+- git log: 953054f fix(sonar): classify test files correctly + test drill/plug modules | 173da28 fix(security): sanitize spawn PATH, clear S4036/S7773/S8786/S9383/S2699/S6505 | 8b12fc5 night-run: cycle cyc-20261217-124
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix typescript:S5443 in ops/spawn-helper.ts:10 by using a safe private directory instead of a publicly writable one.", "reason": "Addressing critical sonar security issue S5443 in ops/spawn-helper.ts is safe and improves security posture."}
+- model: google:gemini-3.5-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
