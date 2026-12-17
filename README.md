@@ -41,7 +41,7 @@ npm install && npm run test:coverage && node ops/pull-the-plug.ts
 |---|---|---|
 | `NIGHT_MODEL` | `echo offline` | Model provider identifier |
 | `NIGHT_CYCLE_MINUTES` | `15` | Minutes per cycle |
-| `NIGHT_SHIFT_HOURS` | `8` | Total shift duration |
+| `NIGHT_SHIFT_HOURS` | `6.5` | Total shift duration |
 | `NIGHT_MAX_DELEGATIONS` | `5` | Max delegations per shift |
 | `CODING_CLI` | `tirion` | Headless coding CLI |
 | `GEMINI_API_KEY` | (empty) | API key for Gemini (echo works offline with zero keys) |
@@ -53,8 +53,10 @@ Product code authored by Tirion (headless coding agent) executing machine-writte
 The `runs/` folder contains cycle reports committed live during shifts (including failures) and morning reports (`runs/morning-report-*.md`). The log is the product's honesty surface.
 
 ## Status
-- **Working**: Pull-the-plug drill, night loop, omega triage, delegation plumbing.
-- **In progress**: SonarQube quality gate wiring (`sonar-project.properties`).
+- **Working**: Pull-the-plug drill, night loop, omega triage, delegation plumbing, SonarQube integration (`sonar-project.properties`, live issue feed via `crew/sonar.ts`, and quality gate status in cycle reports).
+- **Closed loop**: Proven in cycle `cyc-20261217-087` — triage delegated `typescript:S7773`, Tirion fixed it in a worktree, verification passed, merged to `main`, and SonarQube recorded it as CLOSED/FIXED.
+- **Merge-guard**: `ops/merge-guard.ts` auto-merges verified small delegation branches safely.
+- **Current Gate State**: The quality gate is currently **RED** and the crew is actively fixing issues.
 - **Night-1 degraded state**: Encountered incomplete seams in `ops/fixtures/sample-shift.md` and `ops/night-loop.ts`, triggering `needs-human` triage decisions as logged in `runs/nightshift-2026-12-17.md`.
 
 Built-with: Tirion
