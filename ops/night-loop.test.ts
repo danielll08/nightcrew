@@ -123,6 +123,7 @@ describe("night-loop tests", () => {
     const stateFile = join(tmpStateDir, "night-state.json");
 
     // 1. Shift complete path
+    process.env.NIGHT_SHIFT_HOURS = "6.5";
     const shiftCompleteState = {
       lastCycleAt: null,
       cycleSeq: 0,
@@ -148,6 +149,7 @@ describe("night-loop tests", () => {
     strictEqual(resDel1.status, "completed");
 
     // Next cycle with quota reached (delegationsUsed = 3, max is 3)
+    process.env.NIGHT_MAX_DELEGATIONS = "3";
     const quotaState = {
       lastCycleAt: null,
       cycleSeq: 1,

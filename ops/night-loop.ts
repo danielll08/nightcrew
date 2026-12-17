@@ -7,15 +7,15 @@ import { attemptMerge } from "./merge-guard.ts";
 import { fetchGateStatus, fetchOpenIssues, fetchMeasures } from "../crew/sonar.ts";
 
 const REPO_ROOT = process.cwd();
-export const STATE_DIR = process.env.NIGHT_STATE_DIR || join(REPO_ROOT, ".omega");
-export const STATE_FILE = join(STATE_DIR, "night-state.json");
-export const RUNS_DIR = process.env.NIGHT_RUNS_DIR || join(REPO_ROOT, "runs");
-const NIGHT_CYCLE_MINUTES = parseInt(process.env.NIGHT_CYCLE_MINUTES || "20");
-const NIGHT_SHIFT_HOURS = parseFloat(process.env.NIGHT_SHIFT_HOURS || "6.5");
-const NIGHT_MAX_DELEGATIONS = parseInt(process.env.NIGHT_MAX_DELEGATIONS || "3");
-const MODEL = process.env.NIGHT_MODEL || "echo";
+export const STATE_DIR = () => process.env.NIGHT_STATE_DIR || join(REPO_ROOT, ".omega");
+export const STATE_FILE = () => join(STATE_DIR(), "night-state.json");
+export const RUNS_DIR = () => process.env.NIGHT_RUNS_DIR || join(REPO_ROOT, "runs");
+export const nightCycleMinutes = () => parseInt(process.env.NIGHT_CYCLE_MINUTES || "20");
+export const nightShiftHours = () => parseFloat(process.env.NIGHT_SHIFT_HOURS || "6.5");
+export const nightMaxDelegations = () => parseInt(process.env.NIGHT_MAX_DELEGATIONS || "3");
+const getModel = () => process.env.NIGHT_MODEL || "echo";
 
-const omega = createTeam(MODEL);
+const omega = createTeam(getModel());
 
 interface State {
   lastCycleAt: string | null;
@@ -30,13 +30,13 @@ interface State {
 }
 
 function ensureDirs() {
-  mkdirSync(STATE_DIR, { recursive: true });
-  mkdirSync(RUNS_DIR, { recursive: true });
+  mkdirSync(STATE_DIR(), { recursive: true });
+  mkdirSync(RUNS_DIR(), { recursive: true });
 }
 
 export function loadState(stateFileOverride?: string): State {
   ensureDirs();
-  const file = stateFileOverride || STATE_FILE;
+  const file = stateFileOverride || STATE_FILE();
   if (existsSync(file)) {
     try {
       const state = JSON.parse(readFileSync(file, "utf-8"));
@@ -53,7 +53,7 @@ export function loadState(stateFileOverride?: string): State {
 
 export function saveState(state: State, stateFileOverride?: string) {
   ensureDirs();
-  const file = stateFileOverride || STATE_FILE;
+  const file = stateFileOverride || STATE_FILE();
   mkdirSync(join(file, ".."), { recursive: true });
   const tmpPath = `${file}.tmp`;
   writeFileSync(tmpPath, JSON.stringify(state, null, 2));
@@ -86,7 +86,7 @@ function recordDelegationHistory(state: State, cycleId: string, task: string, ou
 }
 
 function runDelegation(cycleId: string, task: string, state: State): string[] {
-  if (state.delegationsUsed >= NIGHT_MAX_DELEGATIONS) return ["delegation skipped: quota reached"];
+  if (state.delegationsUsed >= nightMaxDelegations()) return ["delegation skipped: quota reached"];
 
   state.delegationsUsed++;
   const worktreeDir = join(tmpdir(), `nightcrew-wt-${cycleId}`);
@@ -146,7 +146,7 @@ function runDelegation(cycleId: string, task: string, state: State): string[] {
 }
 
 export async function scan(cycleId: string, runsDirOverride?: string, state?: State) {
-  const runsDir = runsDirOverride || RUNS_DIR;
+  const runsDir = runsDirOverride || RUNS_DIR();
   mkdirSync(runsDir, { recursive: true });
   const fullLog = spawnSync("git", ["log", "--oneline", "-10"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "No git output";
   const logLines = fullLog.trim().split("\n");
@@ -236,7 +236,7 @@ async function runTriage(scanDigestText: string): Promise<string> {
 
 export function report(cycleId: string, scanData: { digest: string, gitLogExcerpt: string }, triageDecision: string, delegationOutput: string[], stateFileOverride?: string, runsDirOverride?: string) {
   ensureDirs();
-  const runsDir = runsDirOverride || RUNS_DIR;
+  const runsDir = runsDirOverride || RUNS_DIR();
   const date = new Date().toISOString().split("T")[0];
   const reportPath = join(runsDir, `nightshift-${date}.md`);
   const entry = `
@@ -244,7 +244,7 @@ export function report(cycleId: string, scanData: { digest: string, gitLogExcerp
 - ${scanData.digest}
 - git log: ${scanData.gitLogExcerpt}
 - triage: ${triageDecision}
-- model: ${MODEL}
+- model: ${getModel()}
 ${delegationOutput.length > 0 ? delegationOutput.join("\n") : ""}
 
 Built-with: Tirion
@@ -253,7 +253,7 @@ Built-with: Tirion
 }
 
 function commit(cycleId: string, runsDirOverride?: string) {
-  const targetRuns = runsDirOverride || RUNS_DIR;
+  const targetRuns = runsDirOverride || RUNS_DIR();
   // Only attempt git add + commit if targetRuns is inside REPO_ROOT
   if (!targetRuns.startsWith(REPO_ROOT)) {
     console.log(`commit skipped: isolated runs dir ${targetRuns}`);
@@ -266,9 +266,9 @@ function commit(cycleId: string, runsDirOverride?: string) {
 export async function runCycle(stateOverride?: any, stateFileOverride?: string, runsDirOverride?: string) {
   const state = stateOverride || loadState(stateFileOverride);
   ensureDirs();
-  const runsDir = runsDirOverride || process.env.NIGHT_RUNS_DIR || RUNS_DIR;
+  const runsDir = runsDirOverride || process.env.NIGHT_RUNS_DIR || RUNS_DIR();
   const elapsedHoursInit = (new Date().getTime() - new Date(state.shiftStartedAt).getTime()) / (1000 * 60 * 60);
-  if (elapsedHoursInit >= NIGHT_SHIFT_HOURS) {
+  if (elapsedHoursInit >= nightShiftHours()) {
     console.log("shift complete");
     return { status: "shift_complete" };
   }
@@ -331,7 +331,7 @@ async function main() {
   if (res && res.status === "shift_complete") {
     process.exit(0);
   }
-  setTimeout(main, NIGHT_CYCLE_MINUTES * 60 * 1000);
+  setTimeout(main, nightCycleMinutes() * 60 * 1000);
 }
 
 import { pathToFileURL } from "node:url";
