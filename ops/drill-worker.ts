@@ -4,7 +4,7 @@ import { Journal } from "../core/journal.ts";
 import { writeFileSync, readFileSync, renameSync, existsSync, openSync, fsyncSync, closeSync } from "node:fs";
 import { join } from "node:path";
 
-const runsDir = join(process.cwd(), "runs");
+const runsDir = process.env.NIGHT_RUNS_DIR || join(process.cwd(), "runs");
 const journal = new Journal(runsDir);
 const checkpointFile = join(runsDir, "checkpoint.json");
 const stateFile = join(runsDir, "drill-state.json");

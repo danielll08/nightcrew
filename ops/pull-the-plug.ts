@@ -1,41 +1,45 @@
 import { spawn } from "node:child_process";
 import { join } from "node:path";
-import { readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, rmSync, readdirSync, mkdirSync } from "node:fs";
 import { Journal } from "../core/journal.ts";
 
 const runsDir = join(process.cwd(), "runs");
+const drillRunsDir = join(runsDir, "drill");
 
-// Clean up previous run files
-const files = readdirSync(runsDir);
+// Ensure drill runs dir exists
+mkdirSync(drillRunsDir, { recursive: true });
+
+// Clean up previous drill run files inside drillRunsDir only
+const files = existsSync(drillRunsDir) ? readdirSync(drillRunsDir) : [];
 for (const file of files) {
-  if (file.startsWith("nightshift-") || file === "drill-state.json" || file === "checkpoint.json") {
-    rmSync(join(runsDir, file));
-  }
+  rmSync(join(drillRunsDir, file));
 }
 
-const journal = new Journal(runsDir);
+const journal = new Journal(drillRunsDir);
 // Use the absolute path to drill-worker.ts
 const workerPath = join(process.cwd(), "ops/drill-worker.ts");
 
 console.log("Starting drill...");
 // Ensure we use the correct node path and pass the script
-const child = spawn(process.execPath, [workerPath], { stdio: "inherit" });
+const child = spawn(process.execPath, [workerPath], { stdio: "inherit", env: { ...process.env, NIGHT_RUNS_DIR: drillRunsDir } });
 
 // Wait for step 2 (update) to complete
 let completed = false;
 while (!completed) {
   await new Promise(r => setTimeout(r, 20));
-  // Look for the log file
-  const logFiles = readdirSync(runsDir);
-  const logFile = logFiles.find(f => f.startsWith("nightshift-"));
-  if (logFile) {
-    try {
-      const logs = readFileSync(join(runsDir, logFile), "utf-8");
-      if (logs.includes("update completed k2")) {
-        completed = true;
+  // Look for the log file in drillRunsDir
+  if (existsSync(drillRunsDir)) {
+    const logFiles = readdirSync(drillRunsDir);
+    const logFile = logFiles.find(f => f.startsWith("nightshift-"));
+    if (logFile) {
+      try {
+        const logs = readFileSync(join(drillRunsDir, logFile), "utf-8");
+        if (logs.includes("update completed k2")) {
+          completed = true;
+        }
+      } catch (e) {
+        // ignore
       }
-    } catch (e) {
-      // ignore
     }
   }
 }
@@ -59,16 +63,16 @@ await new Promise(r => {
 
 console.log("Resuming...");
 journal.write("resume", "restarting");
-const resumeChild = spawn(process.execPath, [workerPath], { stdio: "inherit" });
+const resumeChild = spawn(process.execPath, [workerPath], { stdio: "inherit", env: { ...process.env, NIGHT_RUNS_DIR: drillRunsDir } });
   
 // Wait for the resume child to exit
 await new Promise(r => {
   resumeChild.on('exit', () => r(null));
 });
   
-const postResumeFiles = readdirSync(runsDir);
+const postResumeFiles = readdirSync(drillRunsDir);
 const logFile = postResumeFiles.find(f => f.startsWith("nightshift-"));
-const logs = readFileSync(join(runsDir, logFile!), "utf-8");
+const logs = readFileSync(join(drillRunsDir, logFile!), "utf-8");
 const lines = logs.split("\n");
 const stepLines = lines.filter(l => l.includes("[STEP]"));
 
@@ -85,7 +89,14 @@ keys.forEach(k => console.log(`- ${k} count: ${counts[k]}`));
 console.log("- Exactly-once:", exactlyOnce);
 console.log("- Valid crash sequence:", validCrash);
 
+// Clean up drill scratch files on successful completion per choice (keeping journal/artifacts only if failed or as chosen)
+// Actually choice stated: "drill writes to runs/drill/ and cleans up after itself at successful completion (keeping the journal only on failure for debugging)."
 if (exactlyOnce && validCrash) {
+  try {
+    rmSync(drillRunsDir, { recursive: true, force: true });
+  } catch (e) {
+    // ignore cleanup errors
+  }
   process.exit(0);
 } else {
   process.exit(1);
