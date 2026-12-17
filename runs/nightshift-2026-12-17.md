@@ -2796,3 +2796,29 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-163 — 2026-12-17T22:08:29.474Z
+- Cycle cyc-20261217-163 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 1 — top:
+  - [CRITICAL] tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters
+- coverage: 83.6%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+
+
+- git log: 5127366 night-run: cycle cyc-20261217-162 | 3395b6d night-run: cycle cyc-20261217-161 | 0f8674b night-run: cycle cyc-20261217-160
+- triage: {"action":"idle","reason":"triage unavailable: Model provider google:gemini-3-flash-preview faile"}
+- model: google:gemini-3-flash-preview
+
+
+Built-with: Tirion
