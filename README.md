@@ -53,10 +53,11 @@ Product code authored by Tirion (headless coding agent) executing machine-writte
 The `runs/` folder contains cycle reports committed live during shifts (including failures) and morning reports (`runs/morning-report-*.md`). The log is the product's honesty surface.
 
 ## Status
-- **Working**: Pull-the-plug drill, night loop, omega triage, delegation plumbing, SonarQube integration (`sonar-project.properties`, live issue feed via `crew/sonar.ts`, and quality gate status in cycle reports).
-- **Closed loop**: Proven in cycle `cyc-20261217-087` — triage delegated `typescript:S7773`, Tirion fixed it in a worktree, verification passed, merged to `main`, and SonarQube recorded it as CLOSED/FIXED.
-- **Merge-guard**: `ops/merge-guard.ts` auto-merges verified small delegation branches safely.
-- **Current Gate State**: The quality gate is currently **RED** and the crew is actively fixing issues.
+- **Verified**: Full continuous operation loop. Automatic triage, delegation to headless workers, verified by SonarQube, and self-merged to `main`.
+- **Closed loop**: Proven in cycle `cyc-20261217-087` and repeated automatically (e.g., `cyc-20261217-124`) — triage delegated, Tirion fixed in a worktree, verification passed, and changes merged to `main`.
+- **Merge-guard**: `ops/merge-guard.ts` auto-merges verified delegation branches, having safely refused 14 invalid delegations during the night shift.
+- **Current Gate State**: The quality gate has been **GREEN/OK** since 2026-12-17 21:31 UTC+7. All six conditions (reliability, security, maintainability, coverage 80.6%, duplication 0.0%, and 100% security hotspots reviewed) are met; open issues dropped from 37 to 0 overnight.
+- **Performance**: Coverage rose from 49% to 80.6% during the night via agent-written tests. 6+ hours of continuous unattended operation (25+ cycles), all logged in `runs/nightshift-2026-12-17.md`.
 - **Night-1 degraded state**: Encountered incomplete seams in `ops/fixtures/sample-shift.md` and `ops/night-loop.ts`, triggering `needs-human` triage decisions as logged in `runs/nightshift-2026-12-17.md`.
 
 Built-with: Tirion
