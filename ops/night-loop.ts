@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { safeSpawnSync, safeSpawn } from "./spawn-helper.ts";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -10,9 +10,9 @@ const REPO_ROOT = process.cwd();
 export const STATE_DIR = () => process.env.NIGHT_STATE_DIR || join(REPO_ROOT, ".omega");
 export const STATE_FILE = () => join(STATE_DIR(), "night-state.json");
 export const RUNS_DIR = () => process.env.NIGHT_RUNS_DIR || join(REPO_ROOT, "runs");
-export const nightCycleMinutes = () => parseInt(process.env.NIGHT_CYCLE_MINUTES || "20");
-export const nightShiftHours = () => parseFloat(process.env.NIGHT_SHIFT_HOURS || "6.5");
-export const nightMaxDelegations = () => parseInt(process.env.NIGHT_MAX_DELEGATIONS || "3");
+export const nightCycleMinutes = () => Number.parseInt(process.env.NIGHT_CYCLE_MINUTES || "20");
+export const nightShiftHours = () => Number.parseFloat(process.env.NIGHT_SHIFT_HOURS || "6.5");
+export const nightMaxDelegations = () => Number.parseInt(process.env.NIGHT_MAX_DELEGATIONS || "3");
 const getModel = () => process.env.NIGHT_MODEL || "echo";
 
 const omega = createTeam(getModel());
@@ -91,8 +91,8 @@ function runDelegation(cycleId: string, task: string, state: State): string[] {
   state.delegationsUsed++;
   const worktreeDir = join(tmpdir(), `nightcrew-wt-${cycleId}`);
 
-  const exists = spawnSync("git", ["worktree", "add", worktreeDir, "-b", `night/${cycleId}`], { cwd: REPO_ROOT }).status === 0 ||
-               spawnSync("git", ["worktree", "add", worktreeDir, `night/${cycleId}`], { cwd: REPO_ROOT }).status === 0;
+  const exists = safeSpawnSync("git", ["worktree", "add", worktreeDir, "-b", `night/${cycleId}`], { cwd: REPO_ROOT }).status === 0 ||
+               safeSpawnSync("git", ["worktree", "add", worktreeDir, `night/${cycleId}`], { cwd: REPO_ROOT }).status === 0;
 
   if (!exists) return [`delegation: failed - cannot create worktree`];
 
@@ -104,13 +104,13 @@ function runDelegation(cycleId: string, task: string, state: State): string[] {
   // Replace placeholders in cliArgs
   const processedArgs = cliArgs.map((arg: string) => arg.replace("{{worktreeDir}}", worktreeDir).replace("{{task}}", delegationPrompt));
 
-  const cliResult = spawnSync(process.env.CODING_CLI, processedArgs, { cwd: worktreeDir, timeout: 600000, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
+  const cliResult = safeSpawnSync(process.env.CODING_CLI, processedArgs, { cwd: worktreeDir, timeout: 600000, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
 
   const hasNodeModules = existsSync(join(worktreeDir, "node_modules"));
-  const verifyResultCode = hasNodeModules ? spawnSync("npm", ["test"], { cwd: worktreeDir, timeout: 300000 }).status : 0;
+  const verifyResultCode = hasNodeModules ? safeSpawnSync("npm", ["test"], { cwd: worktreeDir, timeout: 300000 }).status : 0;
   const verifyResult = hasNodeModules ? (verifyResultCode ?? 0) : "verification deferred: worktree deps not installed";
 
-  const commitsVsMain = parseInt((spawnSync("git", ["rev-list", "--count", "main..night/" + cycleId], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "0").trim());
+  const commitsVsMain = Number.parseInt((safeSpawnSync("git", ["rev-list", "--count", "main..night/" + cycleId], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "0").trim());
 
   let mergeOutput = "- merge: skipped: verification failed or no commits";
   let outcome: "merged" | "verification-failed" | "cli-failed" | "no-commits" = "no-commits";
@@ -148,34 +148,34 @@ function runDelegation(cycleId: string, task: string, state: State): string[] {
 export async function scan(cycleId: string, runsDirOverride?: string, state?: State) {
   const runsDir = runsDirOverride || RUNS_DIR();
   mkdirSync(runsDir, { recursive: true });
-  const fullLog = spawnSync("git", ["log", "--oneline", "-10"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "No git output";
+  const fullLog = safeSpawnSync("git", ["log", "--oneline", "-10"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "No git output";
   const logLines = fullLog.trim().split("\n");
   const gitLogExcerpt = logLines.slice(0, 3).join(" | ");
 
   // 1. TODO/FIXME
-  const todos = spawnSync("grep", ["-rE", "TODO|FIXME", "core/", "crew/", "ops/", "--exclude-dir=node_modules", "--max-files=5"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "";
+  const todos = safeSpawnSync("grep", ["-rE", "TODO|FIXME", "core/", "crew/", "ops/", "--exclude-dir=node_modules", "--max-files=5"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "";
   const todoList = todos.trim().split("\n").slice(0, 5).map(l => `- todo: ${l}`).join("\n");
 
   // 2. Coverage
   let coverageStr = "coverage: missing";
   const lcovPath = join(REPO_ROOT, "coverage", "lcov.info");
   if (existsSync(lcovPath)) {
-    const stats = spawnSync("stat", ["-c", "%Y", lcovPath], { encoding: "utf-8" });
-    const mtime = parseInt(stats.stdout || "0") * 1000;
+    const stats = safeSpawnSync("stat", ["-c", "%Y", lcovPath], { encoding: "utf-8" });
+    const mtime = Number.parseInt(stats.stdout || "0") * 1000;
     const isFresh = (Date.now() - mtime) < 2 * 60 * 60 * 1000;
     const lcov = readFileSync(lcovPath, "utf-8");
-    const lfs = (lcov.match(/^LF:(\d+)/gm) || []).reduce((acc, m) => acc + parseInt(m.split(":")[1]), 0);
-    const lhs = (lcov.match(/^LH:(\d+)/gm) || []).reduce((acc, m) => acc + parseInt(m.split(":")[1]), 0);
+    const lfs = (lcov.match(/^LF:(\d+)/gm) || []).reduce((acc, m) => acc + Number.parseInt(m.split(":")[1]), 0);
+    const lhs = (lcov.match(/^LH:(\d+)/gm) || []).reduce((acc, m) => acc + Number.parseInt(m.split(":")[1]), 0);
     const pct = lfs > 0 ? Math.round((lhs / lfs) * 100) : 0;
     coverageStr = `coverage: ${pct}% (${isFresh ? "fresh" : "stale"})`;
   }
 
   // 3. Incomplete seams
-  const seams = spawnSync("grep", ["-rEl", "not yet wired|deferred", "core/", "crew/", "ops/", "--exclude-dir=node_modules"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "";
+  const seams = safeSpawnSync("grep", ["-rEl", "not yet wired|deferred", "core/", "crew/", "ops/", "--exclude-dir=node_modules"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "";
   const seamList = seams.trim().split("\n").slice(0, 5).join(", ") || "none";
 
   // 4. Hygiene
-  const tmpFiles = spawnSync("find", [tmpdir(), "-maxdepth", "1", "-name", "nightcrew-wt-*", "-mmin", "+1440"], { encoding: "utf-8" }).stdout || "";
+  const tmpFiles = safeSpawnSync("find", [tmpdir(), "-maxdepth", "1", "-name", "nightcrew-wt-*", "-mmin", "+1440"], { encoding: "utf-8" }).stdout || "";
   const staleCount = tmpFiles.trim().split("\n").filter(Boolean).length;
 
   let sonarSection = "\n## sonar\n- gate: unavailable — unconfigured";
@@ -259,8 +259,8 @@ function commit(cycleId: string, runsDirOverride?: string) {
     console.log(`commit skipped: isolated runs dir ${targetRuns}`);
     return;
   }
-  spawnSync("git", ["add", targetRuns]);
-  spawnSync("git", ["-c", "user.name=nightcrew-bot", "-c", "user.email=nightcrew-bot@localhost", "commit", "-m", `night-run: cycle ${cycleId}`, "-m", "Built-with: Tirion"], { cwd: REPO_ROOT });
+  safeSpawnSync("git", ["add", targetRuns]);
+  safeSpawnSync("git", ["-c", "user.name=nightcrew-bot", "-c", "user.email=nightcrew-bot@localhost", "commit", "-m", `night-run: cycle ${cycleId}`, "-m", "Built-with: Tirion"], { cwd: REPO_ROOT });
 }
 
 export async function runCycle(stateOverride?: any, stateFileOverride?: string, runsDirOverride?: string) {

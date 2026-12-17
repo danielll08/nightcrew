@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { safeSpawnSync } from "./spawn-helper.ts";
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createTeam } from "../crew/team.ts";
@@ -85,7 +85,7 @@ export function computeShiftStats(shiftReportPath: string, supervisorLogPath: st
   }
 
   // Git commit count since shift start or for date
-  const gitLog = spawnSync("git", ["log", "--oneline", `--since=${dateStr}T00:00:00Z`], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "";
+  const gitLog = safeSpawnSync("git", ["log", "--oneline", `--since=${dateStr}T00:00:00Z`], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "";
   const commitCount = gitLog.trim() ? gitLog.trim().split("\n").length : 0;
 
   let elapsedHours = 6.5;
