@@ -1227,3 +1227,27 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-103 — 2026-12-17T07:38:48.202Z
+- Cycle cyc-20261217-103 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 91% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 20 — top:
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:22 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:28 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MAJOR] typescript:S8786 ops/merge-guard.ts:33 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 59.1%
+
+
+- git log: e99686f night-run: cycle cyc-20261217-102 | 075e917 night-run: cycle cyc-20261217-101 | 6d1b2b1 night-run: cycle cyc-20261217-100
+- triage: {"action":"idle","reason":"triage unavailable: Model provider google:gemini-3.5-flash-lite failed"}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
