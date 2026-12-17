@@ -100,3 +100,22 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-075 — 2026-12-17T01:17:47.504Z
+- Cycle cyc-20261217-075 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 90% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: 224b6b5 night-run: cycle cyc-20261217-074 | 7343743 night-run: cycle cyc-20261217-073 | 5c838a8 night-run: cycle cyc-20261217-072
+- triage: {
+  "decision": "continue",
+  "reason": "Cycle cyc-20261217-075 scan shows good test coverage (90%) with 0 stale worktrees. Two incomplete seams identified (ops/fixtures/sample-shift.md and ops/night-loop.ts). Proceeding with routine operational review.",
+  "actions": []
+}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
