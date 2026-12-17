@@ -762,3 +762,25 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-085 — 2026-12-17T03:41:17.404Z
+- Cycle cyc-20261217-085 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 89% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: unavailable — Sonar API error: 400 
+
+
+- git log: 7096e5e feat: wire SonarQube quality gate and open issues into nightcrew night loop | 78b164c night-run: cycle cyc-20261217-084 | 81b200e fix(night-loop): enforce path isolation and de-recurse skip path
+- triage: {
+  "decision": "monitor",
+  "reason": "Sonar API gate is unavailable (400 error) and there are incomplete seams in ops/fixtures/sample-shift.md and ops/night-loop.ts. Coverage is at 89%. Continuing to monitor until the Sonar gate is accessible and safe mechanical fixes can be delegated."
+}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
