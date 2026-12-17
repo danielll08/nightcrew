@@ -1053,3 +1053,30 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-096 — 2026-12-17T05:53:29.071Z
+- Cycle cyc-20261217-096 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 91% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+## sonar
+- gate: ERROR
+- open-issues: 20 — top:
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:22 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MINOR] typescript:S4036 ops/merge-guard.ts:28 — Make sure the "PATH" variable only contains fixed, unwriteable directories.
+  - [MAJOR] typescript:S8786 ops/merge-guard.ts:33 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 59.1%
+
+
+- git log: 7fde4a1 night-run: cycle cyc-20261217-095 | 6730be3 night-run: cycle cyc-20261217-094 | f357bff evidence: restore night-1 opening shift report from git history
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix typescript:S4036 in ops/merge-guard.ts:22 by ensuring PATH variable contains only fixed unwriteable directories.", "reason": "The sonar section shows a safe, small, mechanical open issue that can be delegated to the fixer agent."}
+- model: google:gemini-3.5-flash-lite
+- delegation: spawned - cli exit 1, branch night/cyc-20261217-096, +0 commits vs main
+- verification: failed/exit verification deferred: worktree deps not installed
+- cli tail: : gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits. Please retry in 2h6m31.270492064s. · wait for Google's daily reset or ask Google for more quota","effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion
