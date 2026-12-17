@@ -65,7 +65,7 @@ export function computeShiftStats(shiftReportPath: string, supervisorLogPath: st
       if (gateMatch) sonarGateStatus = gateMatch[1].trim();
       const issuesMatch = c.match(/- open-issues:\s*(\d+)/);
       if (issuesMatch) {
-        sonarOpenIssuesCount = parseInt(issuesMatch[1], 10);
+        sonarOpenIssuesCount = Number.parseInt(issuesMatch[1], 10);
       }
       const topMatch = c.match(/top:\n([\s\S]*?)(?=\n-|\n##|$)/);
       if (topMatch) {
