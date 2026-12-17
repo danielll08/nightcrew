@@ -744,3 +744,21 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261217-084 — 2026-12-17T03:31:22.137Z
+- Cycle cyc-20261217-084 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 90% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+
+- git log: 81b200e fix(night-loop): enforce path isolation and de-recurse skip path | 99b19ed night-run: cycle cyc-20261217-083 | 5813c6e night-run: cycle cyc-20261217-024
+- triage: {
+  "decision": "needs-human",
+  "reason": "Cycle cyc-20261217-084 scan indicates incomplete seams in ops/fixtures/sample-shift.md and ops/night-loop.ts, with stale coverage (90%). As an overseer following the 'Never touch code; output structured JSON decisions; when uncertain mark needs-human' directive, human intervention is required to resolve these seams and update coverage before proceeding."
+}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
