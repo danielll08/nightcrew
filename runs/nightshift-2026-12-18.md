@@ -135,3 +135,32 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-171 — 2026-12-18T05:03:38.090Z
+- Cycle cyc-20261218-171 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: ERROR
+- open-issues: 1 — top:
+  - [CRITICAL] tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters
+- coverage: 84.6%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+- cyc-20261218-167: cli-failed — Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+
+
+- git log: f9f9f30 night-run: cycle cyc-20261218-170 | 0cc7ab9 night-run: cycle cyc-20261218-169 | 1301625 night-run: cycle cyc-20261218-168
+- triage: {"action":"idle","reason":"triage unavailable: Model provider google:gemini-3.5-flash-lite stream"}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
