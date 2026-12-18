@@ -42,3 +42,5 @@
 2026-12-17T15:49:08Z [SUPERVISOR] launching night-loop (attempt 1)
 2026-12-17T18:22:36Z [SUPERVISOR] start pid=1288269 tag=night-1
 2026-12-17T18:22:36Z [SUPERVISOR] launching night-loop (attempt 1)
+2026-12-17T23:08:34Z [SUPERVISOR] night-loop exited rc=0
+2026-12-17T23:08:34Z [SUPERVISOR] clean exit — shift complete
