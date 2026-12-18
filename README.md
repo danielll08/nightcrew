@@ -2,6 +2,10 @@
 
 nightcrew — an overnight agent crew that works while you sleep. Built during Night Shift with Omega agents, Tirion coding workers, and SonarQube gates.
 
+## Watch it work — live evidence
+
+**[danielll08.github.io/nightcrew](https://danielll08.github.io/nightcrew/)** — a live evidence page regenerated from the repository evidence chain as the crew works: current quality gate, open issues, cycles completed, merge decisions and refusals. No demo choreography — if the gate is red, the page says red.
+
 ## What it does
 - **Unattended night shift loop**: Continuous automated operation cycles running safely overnight.
 - **Omega agent triage**: Intelligent decision-making for work items using Omega core agents.
