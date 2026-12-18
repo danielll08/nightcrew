@@ -336,3 +336,40 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-177 — 2026-12-18T07:16:21.741Z
+- Cycle cyc-20261218-177 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: ERROR
+- open-issues: 0
+- coverage: 83.2%
+
+
+## delegation memory
+- cyc-20261218-167: cli-failed — Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-176: cli-failed — generate fresh coverage (coverage-gap)
+
+
+- git log: 929ffa9 merge(night-run): cyc-20261218-174 orphan recovery — human-review merge | 74a02b5 night-run: cycle cyc-20261218-176 | 6249f74 Merge Night Shift README evidence packaging
+- triage: {"action": "delegate", "risk": "safe", "task": "candidate: address oldest todo (todo-candidate)", "reason": "The system encountered repeated failures when attempting to regenerate coverage (cli-failed), so I am switching tasks to address the oldest todo candidate instead."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 1, branch night/cyc-20261218-177, +0 commits vs main
+- verification: failed/exit verification deferred: worktree deps not installed
+- cli tail: lse,"approval_bypass":false,"error":"provider request failed: OpenAI rejected request (upstream_error): Nguồn AI tạm thời không khả dụng. Vui lòng thử lại sau ít phút hoặc chọn model khác.; gave up after 16 reconnect attempts over 355s; try again","effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion
