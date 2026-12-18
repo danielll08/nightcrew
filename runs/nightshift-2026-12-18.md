@@ -875,3 +875,40 @@ Built-with: Tirion
 - merge: merged 60a8b517bf4d0c91a3182a906dafd13a73668906
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-192 — 2026-12-18T13:10:42.258Z
+- Cycle cyc-20261218-192 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.8%
+
+
+## delegation memory
+- cyc-20261218-187: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-188: merged — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-189: cli-failed — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-190: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-191: merged — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+
+
+- git log: e67c84d night-run: cycle cyc-20261218-191 | 60a8b51 merge(night-run): cyc-20261218-191 delegation — generate fresh coverage (coverage-gap): regenerate | 41ee39e chore(coverage): regenerate fresh lcov coverage artifact
+- triage: {"action": "delegate", "risk": "safe", "task": "generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.", "reason": "The coverage is reported as stale and the previous attempt (cyc-20261218-191) was successful, indicating this is a safe, mechanical task to perform."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261218-192, +1 commits vs main
+- verification: passed
+- cli tail: 1}},"provider":"openai","configured_model":"deepseek-v4.1-flash","effective_model":"deepseek-v4.1-flash","memory_extraction_route":{"provider":"openai","model":"deepseek-v4.1-flash"},"model_steps":8,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed: npm test exit 1
+
+Built-with: Tirion
