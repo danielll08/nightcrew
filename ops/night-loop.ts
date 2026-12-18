@@ -314,7 +314,12 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string, 
     console.log("shift complete");
     const { generateMorningReport } = await import("./morning-report.ts");
     try {
-      await generateMorningReport();
+      const reportPath = await generateMorningReport();
+      const runsDir = process.env.NIGHT_RUNS_DIR || RUNS_DIR();
+      if (reportPath.startsWith(REPO_ROOT)) {
+        safeSpawnSync("git", ["add", reportPath]);
+        safeSpawnSync("git", ["-c", "user.name=nightcrew-bot", "-c", "user.email=nightcrew-bot@localhost", "commit", "-m", `docs(night-run): morning report ${new Date().toISOString().split("T")[0]}`, "-m", "Built-with: Tirion"], { cwd: REPO_ROOT });
+      }
     } catch (e) {
       console.error("morning report generation failed:", e);
     }
