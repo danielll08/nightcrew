@@ -444,3 +444,40 @@ Built-with: Tirion
 - merge: skipped: oversized diff: 69 changed lines (limit 60)
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-180 — 2026-12-18T09:27:28.233Z
+- Cycle cyc-20261218-180 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 85.4%
+
+
+## delegation memory
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-176: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-177: cli-failed — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-179: verification-failed — generate fresh coverage (coverage-gap)
+
+
+- git log: 5a77e8e docs: refresh live evidence page | 330852e docs(night-run): morning report 2026-12-18 — echo-mode, corrections disclosed inline | 5aca1b5 docs: sync refusal count with live evidence ledger
+- triage: {"action": "delegate", "risk": "safe", "task": "address oldest todo (todo-candidate)", "reason": "Previous attempts at coverage generation failed, and there are no open sonar issues, so I am moving to the next candidate to make progress."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261218-180, +0 commits vs main
+- verification: passed
+- cli tail: }},"provider":"openai","configured_model":"deepseek-v4.1-flash","effective_model":"deepseek-v4.1-flash","memory_extraction_route":{"provider":"openai","model":"deepseek-v4.1-flash"},"model_steps":15,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion

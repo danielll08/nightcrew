@@ -57,3 +57,5 @@
 2026-12-18T05:56:27Z [SUPERVISOR] night-loop exited rc=137
 2026-12-18T05:56:27Z [SUPERVISOR] crash detected — restart 1/20 in 15s
 2026-12-18T05:56:42Z [SUPERVISOR] launching night-loop (attempt 2)
+2026-12-18T09:13:24Z [SUPERVISOR] start pid=125439 tag=night-1
+2026-12-18T09:13:24Z [SUPERVISOR] launching night-loop (attempt 1)

@@ -138,3 +138,6 @@ Orphan recovery: - recovery: deleted merged orphan night/cyc-20261218-177
 - recovery: deleted merged orphan night/cyc-20261218-176
 - recovery: deleted merged orphan night/cyc-20261218-170
 Cycle cyc-20261218-179 complete.
+Orphan recovery: - recovery: failed to merge night/cyc-20261218-179: oversized diff: 69 changed lines (limit 60)
+- recovery: deleted merged orphan night/cyc-20261218-177
+- recovery: deleted merged orphan night/cyc-20261218-176
