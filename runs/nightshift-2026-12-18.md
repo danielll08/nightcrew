@@ -299,3 +299,40 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-176 — 2026-12-18T06:54:42.768Z
+- Cycle cyc-20261218-176 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: ERROR
+- open-issues: 0
+- coverage: 83.2%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+- cyc-20261218-167: cli-failed — Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
+
+
+- git log: 6249f74 Merge Night Shift README evidence packaging | c1e1c20 night-run: cycle cyc-20261218-175 | 47a3cf2 Lead with Night Shift's self-maintenance evidence
+- triage: {"action": "delegate", "risk": "safe", "task": "generate fresh coverage (coverage-gap)", "reason": "The coverage report is stale, and re-running this generation task is necessary to maintain accurate metrics."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 1, branch night/cyc-20261218-176, +0 commits vs main
+- verification: failed/exit verification deferred: worktree deps not installed
+- cli tail: lse,"approval_bypass":false,"error":"provider request failed: OpenAI rejected request (upstream_error): Nguồn AI tạm thời không khả dụng. Vui lòng thử lại sau ít phút hoặc chọn model khác.; gave up after 20 reconnect attempts over 405s; try again","effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion
