@@ -187,8 +187,9 @@ export async function scan(cycleId: string, runsDirOverride?: string, state?: St
   const gitLogExcerpt = logLines.slice(0, 3).join(" | ");
 
   // 1. TODO/FIXME
-  const todos = safeSpawnSync("grep", ["-rE", "TODO|FIXME", "core/", "crew/", "ops/", "--exclude-dir=node_modules", "--max-files=5"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "";
-  const todoList = todos.trim().split("\n").slice(0, 5).map(l => `- todo: ${l}`).join("\n");
+  const todos = safeSpawnSync("grep", ["-rnE", "TODO|FIXME", "core/", "crew/", "ops/", "--exclude-dir=node_modules", "--exclude=night-loop.ts"], { cwd: REPO_ROOT, encoding: "utf-8" }).stdout || "";
+  const todoEntries = todos.trim().split("\n").filter(Boolean).slice(0, 5);
+  const todoList = todoEntries.map(l => `- todo: ${l}`).join("\n");
 
   // 2. Coverage
   let coverageStr = "coverage: missing";
@@ -222,7 +223,7 @@ export async function scan(cycleId: string, runsDirOverride?: string, state?: St
               selfDirectedCandidates.push("- candidate: generate fresh coverage (coverage-gap)");
           }
           // 2. todo/incomplete-seams (already gathered above)
-          if (todoList) selfDirectedCandidates.push("- candidate: address oldest todo (todo-candidate)");
+          if (todoEntries.length > 0) selfDirectedCandidates.push("- candidate: address oldest todo (todo-candidate)");
           if (seamList !== "none") selfDirectedCandidates.push("- candidate: address incomplete-seams (seams-candidate)");
           // 4. hygiene
           if (staleCount > 0) selfDirectedCandidates.push(`- candidate: cleanup ${staleCount} stale worktrees (hygiene-candidate)`);
