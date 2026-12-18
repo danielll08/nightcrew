@@ -554,3 +554,37 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-183 — 2026-12-18T10:12:41.586Z
+- Cycle cyc-20261218-183 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.8%
+
+
+## delegation memory
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-176: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-177: cli-failed — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-179: verification-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-180: no-commits — address oldest todo (todo-candidate)
+
+
+- git log: 2124cd6 night-run: cycle cyc-20261218-182 | 9786883 night-run: cycle cyc-20261218-181 | e722acc night-run: cycle cyc-20261218-180
+- triage: {"action": "delegate", "risk": "safe", "task": "generate fresh coverage (coverage-gap)", "reason": "Regenerate the coverage artifact and confirm it is no longer stale."}
+- model: google:gemini-3.1-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
