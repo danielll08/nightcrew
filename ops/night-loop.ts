@@ -1,5 +1,5 @@
 import { safeSpawnSync, safeSpawn } from "./spawn-helper.ts";
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createTeam } from "../crew/team.ts";
@@ -127,6 +127,16 @@ export async function runDelegation(cycleId: string, task: string, state: State)
   
   // Replace placeholders in cliArgs
   const processedArgs = finalCliArgs.map((arg: string) => arg.replace("{{worktreeDir}}", worktreeDir).replace("{{task}}", delegationPrompt));
+
+  // The delegation prompt promises an isolated worktree on an existing branch, and a
+  // spawn into a missing cwd dies with ENOENT, so set both up before spawning.
+  safeSpawnSync("git", ["worktree", "remove", "--force", worktreeDir], { cwd: REPO_ROOT, encoding: "utf-8" });
+  if (existsSync(worktreeDir)) rmSync(worktreeDir, { recursive: true, force: true });
+  const wtAddNew = safeSpawnSync("git", ["worktree", "add", worktreeDir, "-b", `night/${cycleId}`, "main"], { cwd: REPO_ROOT, encoding: "utf-8" });
+  const wtAddExisting = wtAddNew.status === 0 ? null : safeSpawnSync("git", ["worktree", "add", worktreeDir, `night/${cycleId}`], { cwd: REPO_ROOT, encoding: "utf-8" });
+  if (wtAddNew.status !== 0 && (wtAddExisting === null || wtAddExisting.status !== 0)) {
+    return ["- delegation aborted: worktree setup failed"];
+  }
 
   const cliResult = safeSpawnSync(process.env.CODING_CLI, processedArgs, { cwd: worktreeDir, timeout: 600000, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
 
