@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { TRIAGER_INSTRUCTIONS } from "./agents.ts";
+
+// Imported dynamically so the `tsc --noEmit` program does not flag the `.ts` specifier
+// that Node's type stripping requires for the runtime import.
+const { TRIAGER_INSTRUCTIONS } = (await import(new URL("./agents.ts", import.meta.url).href)) as {
+  TRIAGER_INSTRUCTIONS: string;
+};
 
 test("triager instructions: exported and treat cli-failed and verification-failed distinctly", () => {
   assert.equal(typeof TRIAGER_INSTRUCTIONS, "string");
