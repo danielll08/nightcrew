@@ -13,17 +13,32 @@ describe("spawn-helper", () => {
   });
 
   it("sanitizes environment variables", () => {
-    process.env.TMPDIR = "/tmp/should-not-be-there";
-    process.env.UNWANTED = "unwanted-value";
-    process.env.NIGHT_SHIFT_HOURS = "12";
+    // save and restore every variable this test mutates — leaking TMPDIR
+    // breaks later tests because os.tmpdir() then returns a nonexistent
+    // directory and any spawn with cwd=tmpdir() fails with ENOENT
+    const saved = {
+      TMPDIR: process.env.TMPDIR,
+      UNWANTED: process.env.UNWANTED,
+      NIGHT_SHIFT_HOURS: process.env.NIGHT_SHIFT_HOURS,
+    };
+    try {
+      process.env.TMPDIR = "/tmp/should-not-be-there";
+      process.env.UNWANTED = "unwanted-value";
+      process.env.NIGHT_SHIFT_HOURS = "12";
 
-    const result = safeSpawnSync("env", [], { encoding: "utf-8" });
-    const output = result.stdout as string;
+      const result = safeSpawnSync("env", [], { encoding: "utf-8" });
+      const output = result.stdout as string;
 
-    assert.ok(output.includes("PATH=/usr/local/bin:/usr/bin:/bin"), `PATH is ${output.match(/PATH=([^\n]+)/)?.[1]}`);
-    assert.ok(!output.includes("TMPDIR="), "TMPDIR should not be passed through");
-    assert.ok(!output.includes("UNWANTED="), "UNWANTED should not be passed through");
-    assert.ok(output.includes("NIGHT_SHIFT_HOURS=12"), "NIGHT_SHIFT_HOURS should be present");
+      assert.ok(output.includes("PATH=/usr/local/bin:/usr/bin:/bin"), `PATH is ${output.match(/PATH=([^\n]+)/)?.[1]}`);
+      assert.ok(!output.includes("TMPDIR="), "TMPDIR should not be passed through");
+      assert.ok(!output.includes("UNWANTED="), "UNWANTED should not be passed through");
+      assert.ok(output.includes("NIGHT_SHIFT_HOURS=12"), "NIGHT_SHIFT_HOURS should be present");
+    } finally {
+      for (const [key, value] of Object.entries(saved)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
   });
 
   it("passes the chosen working directory and explicit overrides to an async worker", async () => {
