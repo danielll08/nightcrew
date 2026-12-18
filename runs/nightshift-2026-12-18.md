@@ -196,3 +196,36 @@ Built-with: Tirion
 - merge: merged 76c0a2b8cc7f2844f7d13ed6ba3eebbc082dbbd6
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-173 — 2026-12-18T05:39:18.225Z
+- Cycle cyc-20261218-173 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: ERROR
+- open-issues: 0
+- coverage: 83.2%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+- cyc-20261218-167: cli-failed — Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+
+
+- git log: 10d176a night-run: cycle cyc-20261218-172 | 76c0a2b merge(night-run): cyc-20261218-172 delegation — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensit | bb65637 fix(night-loop): send Gemini probe key in header instead of URL query
+- triage: {"action":"idle","reason":"triage unavailable: Model provider google:gemini-3.5-flash-lite failed"}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
