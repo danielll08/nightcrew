@@ -1,6 +1,8 @@
 import { describe, it } from "node:test";
+import { once } from "node:events";
+import { tmpdir } from "node:os";
 import { strict as assert } from "node:assert";
-import { safeSpawnSync } from "./spawn-helper.ts";
+import { safeSpawn, safeSpawnSync } from "./spawn-helper.ts";
 
 describe("spawn-helper", () => {
   it("executes echo command and returns output", () => {
@@ -21,5 +23,20 @@ describe("spawn-helper", () => {
     assert.ok(!output.includes("TMPDIR="), "TMPDIR should not be passed through");
     assert.ok(!output.includes("UNWANTED="), "UNWANTED should not be passed through");
     assert.ok(output.includes("NIGHT_SHIFT_HOURS=12"), "NIGHT_SHIFT_HOURS should be present");
+  });
+
+  it("passes the chosen working directory and explicit overrides to an async worker", async () => {
+    const cwd = tmpdir();
+    const child = safeSpawn(process.execPath, [
+      "-p",
+      "JSON.stringify({ pwd: process.env.PWD, marker: process.env.NIGHTCREW_TEST_MARKER })",
+    ], { cwd, stdio: ["ignore", "pipe", "pipe"], env: { NIGHTCREW_TEST_MARKER: "worker" } });
+
+    let stdout = "";
+    child.stdout!.setEncoding("utf8").on("data", (chunk: string) => { stdout += chunk; });
+    const [code, signal] = await once(child, "close");
+    assert.equal(code, 0);
+    assert.equal(signal, null);
+    assert.deepEqual(JSON.parse(stdout), { pwd: cwd, marker: "worker" });
   });
 });
