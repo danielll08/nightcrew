@@ -912,3 +912,40 @@ Built-with: Tirion
 - merge: skipped: verification failed: npm test exit 1
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-193 — 2026-12-18T13:40:58.270Z
+- Cycle cyc-20261218-193 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.8%
+
+
+## delegation memory
+- cyc-20261218-188: merged — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-189: cli-failed — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-190: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-191: merged — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-192: verification-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+
+
+- git log: 82b801a merge(night-run): cyc-20261218-192 delegation — Recovered orphaned delegation cyc-20261218-192 | eab5e96 docs: refresh live evidence page | 69a8858 night-run: cycle cyc-20261218-192
+- triage: {"action": "delegate", "risk": "safe", "task": "candidate: address oldest todo (todo-candidate)", "reason": "No open issues in sonar, so addressing the oldest todo candidate is the next logical step; previous cli-failed for this task does not imply it is risky."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261218-193, +1 commits vs main
+- verification: passed
+- cli tail: }},"provider":"openai","configured_model":"deepseek-v4.1-flash","effective_model":"deepseek-v4.1-flash","memory_extraction_route":{"provider":"openai","model":"deepseek-v4.1-flash"},"model_steps":16,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: merged bc8765d49377c339aab7c1c02caf7391def9a17f
+
+Built-with: Tirion
