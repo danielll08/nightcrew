@@ -727,3 +727,40 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-188 — 2026-12-18T11:37:50.460Z
+- Cycle cyc-20261218-188 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.8%
+
+
+## delegation memory
+- cyc-20261218-176: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-177: cli-failed — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-179: verification-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-180: no-commits — address oldest todo (todo-candidate)
+- cyc-20261218-187: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+
+
+- git log: 3eea57b docs: refresh live evidence page | 21db2fd night-run: cycle cyc-20261218-187 | f60c11d night-run: cycle cyc-20261218-186
+- triage: {"action": "delegate", "risk": "safe", "task": "generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.", "reason": "The system has zero open issues and the coverage is stale, so we should attempt to regenerate the coverage artifact as requested by the self-directed candidate list."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261218-188, +1 commits vs main
+- verification: passed
+- cli tail: }},"provider":"openai","configured_model":"deepseek-v4.1-flash","effective_model":"deepseek-v4.1-flash","memory_extraction_route":{"provider":"openai","model":"deepseek-v4.1-flash"},"model_steps":11,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: merged 70072b181d3e2060bc0ff48158f778ba74828ede
+
+Built-with: Tirion
