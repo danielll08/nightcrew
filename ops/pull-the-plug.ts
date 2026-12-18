@@ -24,9 +24,28 @@ export async function runDrill(workerScriptPath: string) {
   // Ensure we use the correct node path and pass the script
   const child = spawn(process.execPath, [workerPath], { stdio: "inherit", env: { ...process.env, NIGHT_RUNS_DIR: drillRunsDir } });
 
-  // Wait for step 2 (update) to complete
+  // Wait for step 2 (update) to complete — with early-exit and timeout guards,
+  // so a broken setup fails fast with a clear message instead of hanging forever
   let completed = false;
+  let childExited = false;
+  let childExitCode: number | null = null;
+  child.on('exit', (code) => { childExited = true; childExitCode = code; });
+  const waitStart = Date.now();
+  const WAIT_TIMEOUT_MS = 60000;
   while (!completed) {
+    if (childExited) {
+      throw new Error(
+        `DRILL SETUP FAILURE: worker exited (code ${childExitCode}) before step k2 — ` +
+        `dependencies are probably missing. Run "npm install" first, then retry.`
+      );
+    }
+    if (Date.now() - waitStart > WAIT_TIMEOUT_MS) {
+      try { process.kill(child.pid!, "SIGKILL"); } catch { /* already gone */ }
+      throw new Error(
+        `DRILL TIMEOUT: step k2 did not complete within ${WAIT_TIMEOUT_MS / 1000}s — ` +
+        `the worker may be stuck. Check that "npm install" completed and omega packages resolve.`
+      );
+    }
     await new Promise(r => setTimeout(r, 20));
     // Look for the log file in drillRunsDir
     if (existsSync(drillRunsDir)) {

@@ -6,3 +6,7 @@ dist/
 runs/local-only/
 *.log
 .omega/
+# drill scratch — never evidence, never committed
+runs/drill/
+runs/drill-state.json
+runs/drill-test*
