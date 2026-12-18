@@ -764,3 +764,40 @@ Built-with: Tirion
 - merge: merged 70072b181d3e2060bc0ff48158f778ba74828ede
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-189 — 2026-12-18T11:58:39.300Z
+- Cycle cyc-20261218-189 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.8%
+
+
+## delegation memory
+- cyc-20261218-177: cli-failed — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-179: verification-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-180: no-commits — address oldest todo (todo-candidate)
+- cyc-20261218-187: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-188: merged — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+
+
+- git log: 07fcd36 night-run: cycle cyc-20261218-188 | 70072b1 merge(night-run): cyc-20261218-188 delegation — generate fresh coverage (coverage-gap): regenerate | 6c35145 chore(coverage): regenerate fresh lcov coverage artifact
+- triage: {"action": "delegate", "risk": "safe", "task": "candidate: address oldest todo (todo-candidate)", "reason": "No open issues in sonar, so I am selecting a self-directed candidate, and I am choosing to address the oldest todo because the coverage-gap has been attempted several times recently."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 1, branch night/cyc-20261218-189, +0 commits vs main
+- verification: failed/exit 1
+- cli tail: :"openai","model":"deepseek-v4.1-flash"},"model_steps":9,"sandbox_degraded":false,"approval_bypass":false,"error":"provider request failed: previous_response_not_found: OpenAI rejected request (invalid_request_error): Previous response not found.","effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion
