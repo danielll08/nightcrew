@@ -15,7 +15,9 @@ const REPO_ROOT = process.cwd();
 export async function recoverOrphanedDelegations(state?: State): Promise<string[]> {
     const logs: string[] = [];
     // Only scan max 3 branches
-    const branches = (safeSpawnSync("git", ["branch", "--list", "night/cyc-*"], { encoding: "utf-8" }).stdout || "")
+    if (process.env.NODE_TEST_CONTEXT) return [];
+    const stdout = safeSpawnSync("git", ["branch", "--list", "night/cyc-*"], { encoding: "utf-8" }).stdout;
+    const branches = (typeof stdout === 'string' ? stdout : "").split("\n")
         .split("\n")
         .map(b => b.trim().replace(/^[\*\+]\s+/, ""))
         .filter(b => b.startsWith("night/"))

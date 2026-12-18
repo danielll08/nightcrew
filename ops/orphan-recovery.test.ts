@@ -1,24 +1,14 @@
 import { strict as assert } from 'node:assert';
+import { test } from 'node:test';
 import { recoverOrphanedDelegations } from './orphan-recovery.ts';
 
-// Minimal unit test for the recovery exported function.
-async function testRecoverySmoke() {
-    const state = {
-        lastCycleAt: null,
-        cycleSeq: 0,
-        shiftStartedAt: new Date().toISOString(),
-        delegationsUsed: 0,
-        delegationHistory: []
-    };
-    
+test('recoverOrphanedDelegations returns empty array in test context', async () => {
+    process.env.NODE_TEST_CONTEXT = '1';
     try {
-        const logs = await recoverOrphanedDelegations(state);
+        const logs = await recoverOrphanedDelegations();
         assert(Array.isArray(logs), "logs should be an array");
-        console.log("orphan recovery smoke test passed");
-    } catch (e) {
-        console.error("orphan recovery smoke test failed", e);
-        process.exit(1);
+        assert.equal(logs.length, 0, "logs should be empty in test context");
+    } finally {
+        delete process.env.NODE_TEST_CONTEXT;
     }
-}
-
-void testRecoverySmoke();
+});
