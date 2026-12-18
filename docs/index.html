@@ -147,7 +147,7 @@ footer strong { color: var(--text); }
       <p class="eyebrow">nightcrew — live evidence — this page regenerates as the crew works</p>
       <h1>Don't trust our video.<br><span class="accent">Watch it work right now.</span></h1>
       <p class="lede">The crew's cycle log, quality gate, merge decisions and failures are rendered directly from the repository evidence chain. <strong>No demo choreography.</strong></p>
-      <p class="generated">generated <strong>2026-12-18 13:35:08 UTC+7</strong> · 2026-12-18 06:35:08 UTC · sonar mode: <strong>fallback</strong></p>
+      <p class="generated">generated <strong>2026-12-18 14:15:37 UTC+7</strong> · 2026-12-18 07:15:37 UTC · sonar mode: <strong>live</strong></p>
     </div>
   </header>
 
@@ -160,31 +160,31 @@ footer strong { color: var(--text); }
       <article class="metric bad">
         <div class="label">quality gate</div>
         <div class="value">ERROR</div>
-        <div class="sub">log · project danielll08_nightcrew</div>
+        <div class="sub">live · project danielll08_nightcrew</div>
       </article>
-      <article class="metric bad">
+      <article class="metric good">
         <div class="label">open issues</div>
-        <div class="value">1</div>
-        <div class="sub">log</div>
+        <div class="value">0</div>
+        <div class="sub">live</div>
       </article>
       <article class="metric blue">
         <div class="label">coverage</div>
-        <div class="value">84.6%</div>
-        <div class="sub">log · Sonar measured coverage</div>
+        <div class="value">83.2%</div>
+        <div class="sub">live · Sonar measured coverage</div>
       </article>
       <article class="metric blue">
         <div class="label">cycles completed total</div>
-        <div class="value">196</div>
+        <div class="value">200</div>
         <div class="sub">3 nightshift logs · morning-report total 190 — inspect honestly</div>
       </article>
       <article class="metric blue">
         <div class="label">last cycle</div>
-        <div class="value">cyc-20261218-172</div>
-        <div class="sub">2026-12-18T05:24:14.314Z · nightshift-2026-12-18.md</div>
+        <div class="value">cyc-20261218-176</div>
+        <div class="sub">2026-12-18T06:54:42.768Z · nightshift-2026-12-18.md</div>
       </article>
       <article class="metric good">
         <div class="label">delegations merged / refused</div>
-        <div class="value">3 / 21</div>
+        <div class="value">4 / 23</div>
         <div class="sub">unique cycle outcomes · refusal = verification failed or merge skipped</div>
       </article>
     </div>
@@ -202,7 +202,7 @@ footer strong { color: var(--text); }
           <li><strong>3</strong> nightshift logs: nightshift-2026-12-16.md, nightshift-2026-12-17.md, nightshift-2026-12-18.md</li>
           <li><strong>2</strong> morning reports: morning-report-2026-12-16.md, morning-report-2026-12-17.md</li>
           <li>latest cycle log in git: <a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-18.md">nightshift-2026-12-18.md</a></li>
-          <li>last logged Sonar scan from <strong>cyc-20261218-172</strong> · API note: SONAR_TOKEN missing from generator environment</li>
+          <li>last logged Sonar scan from <strong>cyc-20261218-176</strong></li>
         </ul>
       </div>
       <div>
@@ -218,50 +218,55 @@ footer strong { color: var(--text); }
   <section aria-labelledby="cycles-title">
     <div class="section-title" style="margin-top: 24px;">
       <h2 id="cycles-title">latest cycle — verbatim</h2>
-      <p>markdown copied from nightshift-2026-12-18.md; indentation and failure wording preserved</p>
+      <p>markdown copied from nightshift-2026-12-18.md; whitespace and failure wording preserved</p>
     </div>
     <div class="cycle-list">
-      <article class="cycle-card" id="cycle-cyc-20261218-172">
-        <div class="cycle-meta"><span>latest cycle</span><strong>cyc-20261218-172</strong><time>2026-12-18T05:24:14.314Z</time></div>
-        <pre>## Cycle cyc-20261218-172 — 2026-12-18T05:24:14.314Z
-- Cycle cyc-20261218-172 scan: 10 recent commits, crew: 5 files, ops: 7 files
+<article class="cycle-card" id="cycle-cyc-20261218-176">
+      <div class="cycle-meta"><span>latest cycle entry — verbatim</span><strong>cyc-20261218-176</strong><time>2026-12-18T06:54:42.768Z</time></div>
+      <pre>## Cycle cyc-20261218-176 — 2026-12-18T06:54:42.768Z
+- Cycle cyc-20261218-176 scan: 10 recent commits, crew: 5 files, ops: 7 files
 ## candidates
-- todo:
+- todo: 
 - coverage: 86% (stale)
 - incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
 - stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
 
 
 ## sonar
 - gate: ERROR
-- open-issues: 1 — top:
-  - [CRITICAL] tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters
-- coverage: 84.6%
+- open-issues: 0
+- coverage: 83.2%
 
 
 ## delegation memory
 - cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
 - cyc-20261218-167: cli-failed — Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.
 - cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
 
 
-- git log: d5f8027 docs: refresh live evidence page | 2898d5c triager: replace deadlocking monitor-on-cli-failed rule | aa59f9e night-run: cycle cyc-20261218-171
-- triage: {&quot;action&quot;: &quot;delegate&quot;, &quot;risk&quot;: &quot;safe&quot;, &quot;task&quot;: &quot;Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive data from URL query parameters.&quot;, &quot;reason&quot;: &quot;The issue is a safe, small, mechanical fix with rule+file+line, and prior delegations failed due to infrastructure cli-failed rather than code verification failure.&quot;}
-- model: google:gemini-3.5-flash-lite
-- delegation: spawned - cli exit 0, branch night/cyc-20261218-172, +1 commits vs main
-- verification: passed
-- cli tail: 1}},&quot;provider&quot;:&quot;openai&quot;,&quot;configured_model&quot;:&quot;deepseek-v4.1-flash&quot;,&quot;effective_model&quot;:&quot;deepseek-v4.1-flash&quot;,&quot;memory_extraction_route&quot;:{&quot;provider&quot;:&quot;openai&quot;,&quot;model&quot;:&quot;deepseek-v4.1-flash&quot;},&quot;model_steps&quot;:9,&quot;sandbox_degraded&quot;:false,&quot;approval_bypass&quot;:false,&quot;effective_restrictions&quot;:{&quot;max_model_requests&quot;:40}}
-- merge: merged 76c0a2b8cc7f2844f7d13ed6ba3eebbc082dbbd6
+- git log: 6249f74 Merge Night Shift README evidence packaging | c1e1c20 night-run: cycle cyc-20261218-175 | 47a3cf2 Lead with Night Shift&#39;s self-maintenance evidence
+- triage: {&quot;action&quot;: &quot;delegate&quot;, &quot;risk&quot;: &quot;safe&quot;, &quot;task&quot;: &quot;generate fresh coverage (coverage-gap)&quot;, &quot;reason&quot;: &quot;The coverage report is stale, and re-running this generation task is necessary to maintain accurate metrics.&quot;}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 1, branch night/cyc-20261218-176, +0 commits vs main
+- verification: failed/exit verification deferred: worktree deps not installed
+- cli tail: lse,&quot;approval_bypass&quot;:false,&quot;error&quot;:&quot;provider request failed: OpenAI rejected request (upstream_error): Nguồn AI tạm thời không khả dụng. Vui lòng thử lại sau ít phút hoặc chọn model khác.; gave up after 20 reconnect attempts over 405s; try again&quot;,&quot;effective_restrictions&quot;:{&quot;max_model_requests&quot;:40}} 
+- merge: skipped: verification failed or no commits
 
 Built-with: Tirion</pre>
-      </article>
+    </article>
     </div>
     <h3>Earlier cycles in the public ledger</h3>
     <ul class="fact-list">
-        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-18.md#cycle-cyc-20261218-171--2026-12-18t050338090z">cyc-20261218-171</a> · 2026-12-18T05:03:38.090Z</li>
-        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-18.md#cycle-cyc-20261218-170--2026-12-18t044831880z">cyc-20261218-170</a> · 2026-12-18T04:48:31.880Z</li>
-        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-18.md#cycle-cyc-20261218-169--2026-12-18t042800706z">cyc-20261218-169</a> · 2026-12-18T04:28:00.706Z</li>
-        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-18.md#cycle-cyc-20261218-168--2026-12-18t042032334z">cyc-20261218-168</a> · 2026-12-18T04:20:32.334Z</li>
+        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-18.md#cycle-cyc-20261218-175-2026-12-18t062755412z">cyc-20261218-175</a> · 2026-12-18T06:27:55.412Z</li>
+        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-18.md#cycle-cyc-20261218-174-2026-12-18t060840287z">cyc-20261218-174</a> · 2026-12-18T06:08:40.287Z</li>
+        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-18.md#cycle-cyc-20261218-173-2026-12-18t053918225z">cyc-20261218-173</a> · 2026-12-18T05:39:18.225Z</li>
+        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-18.md#cycle-cyc-20261218-172-2026-12-18t052414314z">cyc-20261218-172</a> · 2026-12-18T05:24:14.314Z</li>
     </ul>
   </section>
 
@@ -273,7 +278,7 @@ Built-with: Tirion</pre>
     <div class="link-grid">
       <a class="link-card" href="https://github.com/danielll08/nightcrew"><strong>repository</strong><span>git history, cycle logs, morning reports, and the crew's actual commits</span></a>
       <a class="link-card" href="https://sonarcloud.io/project/overview?id=danielll08_nightcrew"><strong>sonar project</strong><span>quality gate, coverage and issue history for danielll08_nightcrew</span></a>
-      <a class="link-card" href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-18.md"><strong>raw cycle log</strong><span>the source markdown behind the excerpt and prior cycles</span></a>
+      <a class="link-card" href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-18.md"><strong>raw cycle log</strong><span>the source markdown behind the verbatim blocks above</span></a>
     </div>
     <div class="repro">
       <span class="label">pull-the-plug reproduction</span>

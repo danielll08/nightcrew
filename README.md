@@ -1,10 +1,12 @@
 # nightcrew
 
-nightcrew — an overnight agent crew that works while you sleep. Built during Night Shift with Omega agents, Tirion coding workers, and SonarQube gates.
+nightcrew fixes tech debt in its own codebase while the team is away. Omega agents triage SonarQube findings and hand safe fixes to Tirion in isolated git worktrees. Worktree tests and merge checks can refuse a change. SonarQube reports the quality gate separately on the scanned commit.
 
-## Watch it work — live evidence
+[Live evidence](https://danielll08.github.io/nightcrew/) · [Six-hour run log](https://github.com/danielll08/nightcrew/blob/8b12fc5/runs/nightshift-2026-12-17.md#cycle-cyc-20261217-092--2026-12-17t045308156z) · [SonarQube Cloud](https://sonarcloud.io/summary/new_code?id=danielll08_nightcrew&branch=main) · [Morning report](runs/morning-report-2026-12-17.md)
 
-**[danielll08.github.io/nightcrew](https://danielll08.github.io/nightcrew/)** — a live evidence page regenerated from the repository evidence chain as the crew works: current quality gate, open issues, cycles completed, merge decisions and refusals. No demo choreography — if the gate is red, the page says red.
+[![Archived cycle 124: verification passed and merge commit 3cb1a46 recorded](docs/cycle-124-receipt.png)](https://github.com/danielll08/nightcrew/commit/3cb1a46f8ea739856acf74a84a242985774e65bc)
+
+*Selected log lines from cycle 124, typeset for readability. Open the live evidence page and SonarQube Cloud for the latest status.*
 
 ## What it does
 - **Unattended night shift loop**: Continuous automated operation cycles running safely overnight.
@@ -56,12 +58,10 @@ Product code authored by Tirion (headless coding agent) executing machine-writte
 ## The evidence chain
 The `runs/` folder contains cycle reports committed live during shifts (including failures) and morning reports (`runs/morning-report-*.md`). The log is the product's honesty surface.
 
-## Status
-- **Verified**: Full continuous operation loop. Automatic triage, delegation to headless workers, verified by SonarQube, and self-merged to `main`.
-- **Closed loop**: Proven in cycle `cyc-20261217-087` and repeated automatically (e.g., `cyc-20261217-124`) — triage delegated, Tirion fixed in a worktree, verification passed, and changes merged to `main`.
-- **Merge-guard**: `ops/merge-guard.ts` auto-merges verified delegation branches, having safely refused 14 invalid delegations during the night shift.
-- **Current Gate State**: The quality gate has been **GREEN/OK** since 2026-12-17 21:31 UTC+7. All six conditions (reliability, security, maintainability, coverage 80.6%, duplication 0.0%, and 100% security hotspots reviewed) are met; open issues dropped from 37 to 0 overnight.
-- **Performance**: Coverage rose from 49% to 80.6% during the night via agent-written tests. 6+ hours of continuous unattended operation (25+ cycles), all logged in `runs/nightshift-2026-12-17.md`.
-- **Night-1 degraded state**: Encountered incomplete seams in `ops/fixtures/sample-shift.md` and `ops/night-loop.ts`, triggering `needs-human` triage decisions as logged in `runs/nightshift-2026-12-17.md`.
+## Recorded outcomes
+
+- **Self-maintenance:** In [cycle 124](https://github.com/danielll08/nightcrew/blob/8b12fc5/runs/nightshift-2026-12-17.md#cycle-cyc-20261217-124--2026-12-17t130006845z), Tirion changed `ops/morning-report.ts` in the repository that runs the crew. The cycle records successful verification and [merge commit `3cb1a46`](https://github.com/danielll08/nightcrew/commit/3cb1a46f8ea739856acf74a84a242985774e65bc).
+- **Unattended run:** Cycles 92–116 record 25 cycles over six hours. The run log includes failures and refusals alongside successful work.
+- **Current eligibility evidence:** Use the SonarQube Cloud link above for the current main-branch gate. Historical passes describe their scanned revisions.
 
 Built-with: Tirion

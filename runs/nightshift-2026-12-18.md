@@ -196,3 +196,251 @@ Built-with: Tirion
 - merge: merged 76c0a2b8cc7f2844f7d13ed6ba3eebbc082dbbd6
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-173 — 2026-12-18T05:39:18.225Z
+- Cycle cyc-20261218-173 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: ERROR
+- open-issues: 0
+- coverage: 83.2%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+- cyc-20261218-167: cli-failed — Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+
+
+- git log: 10d176a night-run: cycle cyc-20261218-172 | 76c0a2b merge(night-run): cyc-20261218-172 delegation — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensit | bb65637 fix(night-loop): send Gemini probe key in header instead of URL query
+- triage: {"action":"idle","reason":"triage unavailable: Model provider google:gemini-3.5-flash-lite failed"}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
+
+## Cycle cyc-20261218-174 — 2026-12-18T06:08:40.287Z
+- Cycle cyc-20261218-174 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: ERROR
+- open-issues: 0
+- coverage: 83.2%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+- cyc-20261218-167: cli-failed — Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+
+
+- git log: 56271d4 night-run: cycle cyc-20261218-173 | 10d176a night-run: cycle cyc-20261218-172 | 76c0a2b merge(night-run): cyc-20261218-172 delegation — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensit
+- triage: {"action": "delegate", "risk": "safe", "task": "generate fresh coverage (coverage-gap)", "reason": "The coverage report is currently stale and needs regeneration to accurately reflect the current project state."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 1, branch night/cyc-20261218-174, +1 commits vs main
+- verification: failed/exit verification deferred: worktree deps not installed
+- cli tail: lse,"approval_bypass":false,"error":"provider request failed: OpenAI rejected request (upstream_error): Nguồn AI tạm thời không khả dụng. Vui lòng thử lại sau ít phút hoặc chọn model khác.; gave up after 20 reconnect attempts over 419s; try again","effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion
+
+## Cycle cyc-20261218-175 — 2026-12-18T06:27:55.412Z
+- Cycle cyc-20261218-175 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: ERROR
+- open-issues: 0
+- coverage: 83.2%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+- cyc-20261218-167: cli-failed — Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
+
+
+- git log: b03bfcf night-run: cycle cyc-20261218-174 | 56271d4 night-run: cycle cyc-20261218-173 | 10d176a night-run: cycle cyc-20261218-172
+- triage: {"action":"idle","reason":"triage unavailable: Model provider google:gemini-3.1-flash-lite failed"}
+- model: google:gemini-3.1-flash-lite
+
+
+Built-with: Tirion
+
+## Cycle cyc-20261218-176 — 2026-12-18T06:54:42.768Z
+- Cycle cyc-20261218-176 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: ERROR
+- open-issues: 0
+- coverage: 83.2%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+- cyc-20261218-167: cli-failed — Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
+
+
+- git log: 6249f74 Merge Night Shift README evidence packaging | c1e1c20 night-run: cycle cyc-20261218-175 | 47a3cf2 Lead with Night Shift's self-maintenance evidence
+- triage: {"action": "delegate", "risk": "safe", "task": "generate fresh coverage (coverage-gap)", "reason": "The coverage report is stale, and re-running this generation task is necessary to maintain accurate metrics."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 1, branch night/cyc-20261218-176, +0 commits vs main
+- verification: failed/exit verification deferred: worktree deps not installed
+- cli tail: lse,"approval_bypass":false,"error":"provider request failed: OpenAI rejected request (upstream_error): Nguồn AI tạm thời không khả dụng. Vui lòng thử lại sau ít phút hoặc chọn model khác.; gave up after 20 reconnect attempts over 405s; try again","effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion
+
+## Cycle cyc-20261218-177 — 2026-12-18T07:16:21.741Z
+- Cycle cyc-20261218-177 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: ERROR
+- open-issues: 0
+- coverage: 83.2%
+
+
+## delegation memory
+- cyc-20261218-167: cli-failed — Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-176: cli-failed — generate fresh coverage (coverage-gap)
+
+
+- git log: 929ffa9 merge(night-run): cyc-20261218-174 orphan recovery — human-review merge | 74a02b5 night-run: cycle cyc-20261218-176 | 6249f74 Merge Night Shift README evidence packaging
+- triage: {"action": "delegate", "risk": "safe", "task": "candidate: address oldest todo (todo-candidate)", "reason": "The system encountered repeated failures when attempting to regenerate coverage (cli-failed), so I am switching tasks to address the oldest todo candidate instead."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 1, branch night/cyc-20261218-177, +0 commits vs main
+- verification: failed/exit verification deferred: worktree deps not installed
+- cli tail: lse,"approval_bypass":false,"error":"provider request failed: OpenAI rejected request (upstream_error): Nguồn AI tạm thời không khả dụng. Vui lòng thử lại sau ít phút hoặc chọn model khác.; gave up after 16 reconnect attempts over 355s; try again","effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion
+
+## Cycle cyc-20261218-178 — 2026-12-18T07:31:24.378Z
+- Cycle cyc-20261218-178 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.8%
+
+
+## delegation memory
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-176: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-177: cli-failed — candidate: address oldest todo (todo-candidate)
+
+
+- git log: b398cba night-run: cycle cyc-20261218-177 | 3119b17 docs: refresh live evidence page | 929ffa9 merge(night-run): cyc-20261218-174 orphan recovery — human-review merge
+- triage: {"action":"idle","reason":"triage unavailable: Model provider google:gemini-3.1-flash-lite failed"}
+- model: google:gemini-3.1-flash-lite
+
+
+Built-with: Tirion
+
+## Cycle cyc-20261218-179 — 2026-12-18T07:59:15.427Z
+- Cycle cyc-20261218-179 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.8%
+
+
+## delegation memory
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-176: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-177: cli-failed — candidate: address oldest todo (todo-candidate)
+
+
+- git log: a872507 night-run: cycle cyc-20261218-178 | b398cba night-run: cycle cyc-20261218-177 | 3119b17 docs: refresh live evidence page
+- triage: {"action": "delegate", "risk": "safe", "task": "generate fresh coverage (coverage-gap)", "reason": "The coverage artifact is stale (86% vs 84.8% reported by sonar) and I need to address this to maintain accurate metrics."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261218-179, +1 commits vs main
+- verification: passed
+- cli tail: }},"provider":"openai","configured_model":"deepseek-v4.1-flash","effective_model":"deepseek-v4.1-flash","memory_extraction_route":{"provider":"openai","model":"deepseek-v4.1-flash"},"model_steps":15,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: oversized diff: 69 changed lines (limit 60)
+
+Built-with: Tirion
