@@ -1054,3 +1054,37 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-197 — 2026-12-18T14:48:19.292Z
+- Cycle cyc-20261218-197 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.4%
+
+
+## delegation memory
+- cyc-20261218-190: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-191: merged — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-192: verification-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-193: merged — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-194: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+
+
+- git log: a27b53a night-run: cycle cyc-20261218-196 | 694778a fix(drill): fail fast with actionable error instead of hanging on broken setup | 9ec3eaf night-run: cycle cyc-20261218-195
+- triage: {"action": "delegate", "risk": "safe", "task": "generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.", "reason": "The coverage is reported as stale and this is a self-directed candidate, repeating the task is appropriate as previous failures were cli-related rather than verification-related."}
+- model: google:gemini-3.1-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
