@@ -5,8 +5,6 @@ import { existsSync, rmSync, mkdirSync } from "node:fs";
 import type { State } from "./night-loop.ts";
 import { attemptMerge } from "./merge-guard.ts";
 
-const REPO_ROOT = process.cwd();
-
 /**
  * Minimal orphan recovery implementation.
  * Branches are merged if ancestor of main, discarded if tests fail,
@@ -16,6 +14,8 @@ export async function recoverOrphanedDelegations(state?: State): Promise<string[
     const logs: string[] = [];
     // Only scan max 3 branches
     if (process.env.NODE_TEST_CONTEXT) return [];
+    // Resolved per call, not at import time, so hermetic tests can chdir into a fixture repo.
+    const REPO_ROOT = process.cwd();
     const stdout = safeSpawnSync("git", ["branch", "--list", "night/cyc-*"], { encoding: "utf-8" }).stdout;
     const branches = (typeof stdout === 'string' ? stdout : "").split("\n")
         .map(b => b.trim().replace(/^[\*\+]\s+/, ""))
@@ -45,6 +45,21 @@ export async function recoverOrphanedDelegations(state?: State): Promise<string[
         // 3. Try to recover
         const worktreeDir = join(tmpdir(), `nightcrew-wt-recover-${branchName}`);
         try {
+            const listRes = safeSpawnSync("git", ["worktree", "list", "--porcelain"], { cwd: REPO_ROOT, encoding: "utf-8" });
+            if (listRes.status === 0 && listRes.stdout) {
+                const worktrees = listRes.stdout.split("\n\n");
+                for (const wt of worktrees) {
+                    const pathLine = wt.split("\n").find(l => l.startsWith("worktree "));
+                    const branchLine = wt.split("\n").find(l => l.startsWith("branch refs/heads/"));
+                    // Exact equality: `branch` is already the full name (night/cyc-X). A
+                    // substring match would also let night/cyc-1 hit night/cyc-11's worktree.
+                    if (pathLine && branchLine && branchLine.trim() === `branch refs/heads/${branch}`) {
+                        const path = pathLine.replace("worktree ", "");
+                        safeSpawnSync("git", ["worktree", "remove", "--force", path], { cwd: REPO_ROOT });
+                    }
+                }
+            }
+
             safeSpawnSync("git", ["worktree", "prune"], { cwd: REPO_ROOT });
             if (existsSync(worktreeDir)) rmSync(worktreeDir, { recursive: true, force: true });
             mkdirSync(worktreeDir, { recursive: true });
