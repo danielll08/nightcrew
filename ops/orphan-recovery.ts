@@ -18,7 +18,6 @@ export async function recoverOrphanedDelegations(state?: State): Promise<string[
     if (process.env.NODE_TEST_CONTEXT) return [];
     const stdout = safeSpawnSync("git", ["branch", "--list", "night/cyc-*"], { encoding: "utf-8" }).stdout;
     const branches = (typeof stdout === 'string' ? stdout : "").split("\n")
-        .split("\n")
         .map(b => b.trim().replace(/^[\*\+]\s+/, ""))
         .filter(b => b.startsWith("night/"))
         .slice(0, 3);
