@@ -588,3 +588,37 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-184 — 2026-12-18T10:27:45.402Z
+- Cycle cyc-20261218-184 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.8%
+
+
+## delegation memory
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-176: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-177: cli-failed — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-179: verification-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-180: no-commits — address oldest todo (todo-candidate)
+
+
+- git log: c28193a night-run: cycle cyc-20261218-183 | 2124cd6 night-run: cycle cyc-20261218-182 | 9786883 night-run: cycle cyc-20261218-181
+- triage: {"action": "delegate", "risk": "safe", "task": "generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.", "reason": "The sonar section shows no open issues and there is a self-directed candidate for coverage; I am re-attempting the coverage generation as the previous cli-failed/verification-failed outcomes do not indicate a flaw in the task itself."}
+- model: google:gemini-3.1-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
