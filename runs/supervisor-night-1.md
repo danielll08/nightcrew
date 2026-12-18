@@ -49,3 +49,6 @@
 2026-12-18T04:27:40Z [SUPERVISOR] night-loop exited rc=143
 2026-12-18T04:27:40Z [SUPERVISOR] crash detected — restart 1/20 in 15s
 2026-12-18T04:27:55Z [SUPERVISOR] launching night-loop (attempt 2)
+2026-12-18T05:15:41Z [SUPERVISOR] night-loop exited rc=143
+2026-12-18T05:15:41Z [SUPERVISOR] crash detected — restart 2/20 in 15s
+2026-12-18T05:15:56Z [SUPERVISOR] launching night-loop (attempt 3)

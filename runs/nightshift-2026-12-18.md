@@ -164,3 +164,35 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-172 — 2026-12-18T05:24:14.314Z
+- Cycle cyc-20261218-172 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: ERROR
+- open-issues: 1 — top:
+  - [CRITICAL] tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters
+- coverage: 84.6%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+- cyc-20261218-167: cli-failed — Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+
+
+- git log: d5f8027 docs: refresh live evidence page | 2898d5c triager: replace deadlocking monitor-on-cli-failed rule | aa59f9e night-run: cycle cyc-20261218-171
+- triage: {"action": "delegate", "risk": "safe", "task": "Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive data from URL query parameters.", "reason": "The issue is a safe, small, mechanical fix with rule+file+line, and prior delegations failed due to infrastructure cli-failed rather than code verification failure."}
+- model: google:gemini-3.5-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261218-172, +1 commits vs main
+- verification: passed
+- cli tail: 1}},"provider":"openai","configured_model":"deepseek-v4.1-flash","effective_model":"deepseek-v4.1-flash","memory_extraction_route":{"provider":"openai","model":"deepseek-v4.1-flash"},"model_steps":9,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: merged 76c0a2b8cc7f2844f7d13ed6ba3eebbc082dbbd6
+
+Built-with: Tirion

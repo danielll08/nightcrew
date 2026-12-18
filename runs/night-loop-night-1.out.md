@@ -102,3 +102,7 @@ Cycle cyc-20261218-170 complete.
 Orphan recovery: - recovery: deleted merged orphan night/cyc-20261218-170
 - recovery: deleted merged orphan night/cyc-20261218-001
 - recovery: deleted merged orphan night/cyc-20261218-002
+Cycle cyc-20261218-171 complete.
+Orphan recovery: - recovery: deleted merged orphan night/cyc-20261218-170
+- recovery: deleted merged orphan night/cyc-20261218-001
+- recovery: deleted merged orphan night/cyc-20261218-002
