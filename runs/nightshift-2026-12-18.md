@@ -373,3 +373,37 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-178 — 2026-12-18T07:31:24.378Z
+- Cycle cyc-20261218-178 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.8%
+
+
+## delegation memory
+- cyc-20261218-170: cli-failed — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-172: merged — Fix tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters by removing sensitive ...
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-176: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-177: cli-failed — candidate: address oldest todo (todo-candidate)
+
+
+- git log: b398cba night-run: cycle cyc-20261218-177 | 3119b17 docs: refresh live evidence page | 929ffa9 merge(night-run): cyc-20261218-174 orphan recovery — human-review merge
+- triage: {"action":"idle","reason":"triage unavailable: Model provider google:gemini-3.1-flash-lite failed"}
+- model: google:gemini-3.1-flash-lite
+
+
+Built-with: Tirion
