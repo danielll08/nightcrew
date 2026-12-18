@@ -1,44 +1,39 @@
-this report was composed without model assistance because: model unavailable or echo response
-this report was generated post-shift by the operator with the same generator (echo mode), because the capture shift ended in a manual stop before the auto-report ran. stats below are computed from the real shift log; two template claims were corrected for accuracy and are marked [corrected].
+# Morning Report: Nightshift 2026-12-18
 
-# Morning Report — Shift 2026-12-18
+**Shift Date:** 2026-12-18  
+**Elapsed Hours:** 18.75  
+**Cycles Completed:** 63  
 
-- **Shift Date:** 2026-12-18
-- **Elapsed Hours:** 3.9
-- **Cycles Completed:** 13
+---
 
-## what happened overnight — the narrative
-Over 3.9 hours of continuous nightshift operations across 13 completed cycles, the crew maintained full autonomous vigilance. The night loop performed deterministic and agentic scans, evaluated test coverage at 86% (stale), and committed 45 changes to the repository. [corrected] the day's defining events are in the cycle entries: the crew self-healed security hotspot S8690 in its own ops code (merge 76c0a2b), and the live pull-the-plug capture orphaned delegation cyc-20261218-174, which the merge guard refused three times before human-review merge 929ffa9.
+## What happened overnight
+The shift was defined by a persistent struggle against quota limitations and stale artifacts. Over 18.75 hours, the system hammered away at 63 cycles, but performance was marred by a 100% error/degradation rate across those cycles. Despite 119 commits intended to drive progress, we remain stuck in a loop of attempting to refresh stale coverage data.
 
-## crashes and recoveries — honest count + what the log shows
-- **Restart Events:** 22 supervisor start logs recorded.
-- **What the log shows:** The supervisor recorded 22 initialization or restart events. [corrected] this was the capture shift: several restarts were deliberate human operations — including the filmed SIGKILL at 05:56:27Z mid-delegation — not unattended failures. the unattended recovery paths (orphan detection, merge-guard refusal, cleanup) did execute without human intervention; the oversized-orphan merge itself was escalated to a human by design.
+The agents were clearly eager to address technical debt—specifically, a series of `typescript:S8786` (regular expression performance) issues in `ops/event-stream.ts`—but were repeatedly throttled. Every attempt to delegate these fixes was blocked by "delegation skipped: quota reached," creating a repetitive cycle of triage followed by immediate paralysis.
 
-## delegations — attempts, outcomes, branches
-- **Delegation Attempts:** 7
-- **Successful Delegations:** 3
-- **Branches / Outcomes:** Subagent tasks and git worktree branch integrations executed in isolated branches.
+## Crashes and recoveries
+We experienced 24 distinct restart events. The logs indicate a pattern of high-frequency cycle execution combined with systemic failures in generating updated coverage reports. The system consistently attempted to move forward, only to trigger a restart or a CLI failure, effectively spinning in place for the duration of the shift.
 
-## what did NOT work — mandatory section, honest failures/degradations
-- **Error Count & Degradations:** 13 cycle events encountered unparseable triage outputs, delegation exceptions, or fallback states. Transparency in failure tracking is maintained across all cycles.
+## Delegations
+*   **Attempts:** 57
+*   **Successes:** 10
+*   **Summary:** Most attempts to delegate tasks, particularly those focused on resolving the `coverage-gap`, ended in `cli-failed` or `verification-failed` states. The agents were consistently blocked by quota limits, preventing them from pushing through the required mechanical fixes for the Sonar major issues.
 
-## needs your attention — actionable triage & quality gate status
-- **Sonar Quality Gate:** OK
-- **Open Issues Count:** 0
-- **Top Open Issues:**
-  - none recorded
-- **Action Required:** Review open Sonar issues and gate status to ensure high code quality before merging upcoming pull requests.
+## What did NOT work
+The most significant failure of the night was our inability to resolve the stale coverage status (stuck at 86%). Despite multiple attempts to trigger a fresh coverage artifact, the system hit a wall. Every cycle logged the same list of incomplete seams (`ops/fixtures/sample-shift.md` and `ops/night-loop.ts`), indicating that we made zero progress on clearing these items despite the high volume of total commits. 
 
-## stats appendix — the raw numbers
-- Cycles completed: 13
-- Errors / Degradations: 13
-- Delegation attempts: 7
-- Delegation successes: 3
-- Restart events: 22
-- Commits: 45
-- Elapsed hours: 3.9
-- Sonar gate status: OK
-- Open issues count: 0
-- Coverage: 86% (stale)
+## Needs your attention
+*   **Sonar Status:** Gate is **OK**, but we have **20 open issues**.
+*   **Critical Debt:** We have three [MAJOR] performance issues in `ops/event-stream.ts` (lines 280, 288, and 302). These involve inefficient regular expressions prone to super-linear backtracking.
+*   **Operational Handover:** The automated delegation is currently hitting a hard quota wall. Please review the delegation limit settings or manually trigger a cleanup of the `coverage-gap` so the system can move past the current state of "stale" reporting.
+
+## Stats Appendix
+*   **Cycles completed:** 63
+*   **Errors / Degradations:** 63
+*   **Delegation attempts:** 57 (successes: 10)
+*   **Restart events:** 24
+*   **Commits:** 119
+*   **Sonar Open Issues:** 20
+*   **Sonar Coverage:** 86% (stale)
 
 Built-with: Tirion
