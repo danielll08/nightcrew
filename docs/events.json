@@ -1,0 +1,288 @@
+{
+ "generated": "2026-12-18T16:24:19Z",
+ "window": "2026-12-18T05:15:56Z/2026-12-18T07:00:30Z",
+ "compression": "piecewise \u2014 quiet stretches compressed harder",
+ "duration": 30,
+ "events": [
+  {
+   "t": 0,
+   "type": "restart",
+   "site": 0,
+   "detail": "supervisor launching night-loop (attempt 3)",
+   "iso": "2026-12-18T05:15:56.000Z"
+  },
+  {
+   "t": 0.077,
+   "type": "memread",
+   "site": 1,
+   "detail": "cyc-20261218-172 delegation memory visible in scan digest (artifact-time proxy)",
+   "iso": "2026-12-18T05:16:00.257Z"
+  },
+  {
+   "t": 0.104,
+   "type": "delegate",
+   "site": 0,
+   "detail": "spawned; cli exit 0, +1 commits vs main; Tirion workspace initialized; exact process spawn",
+   "iso": "2026-12-18T05:16:01.764Z"
+  },
+  {
+   "t": 2.711,
+   "type": "commit",
+   "site": 0,
+   "detail": "triager test: load TRIAGER_INSTRUCTIONS without a literal .ts specifier",
+   "iso": "2026-12-18T05:18:26.000Z"
+  },
+  {
+   "t": 4.03,
+   "type": "commit",
+   "site": 0,
+   "detail": "fix(night-loop): send Gemini probe key in header instead of URL query",
+   "iso": "2026-12-18T05:19:39.000Z"
+  },
+  {
+   "t": 9,
+   "type": "commit",
+   "site": 1,
+   "detail": "night-run: cycle cyc-20261218-172",
+   "iso": "2026-12-18T05:24:14.000Z"
+  },
+  {
+   "t": 9,
+   "type": "commit",
+   "site": 1,
+   "detail": "merge(night-run): cyc-20261218-172 delegation \u2014 Fix tssecurity:S8690 ops/night-loop.ts:95 ",
+   "iso": "2026-12-18T05:24:14.000Z"
+  },
+  {
+   "t": 9,
+   "type": "memwrite",
+   "site": 1,
+   "detail": "cyc-20261218-172 outcome \"merged\" recorded in memory; write time inferred at cycle end",
+   "iso": "2026-12-18T05:24:14.000Z"
+  },
+  {
+   "t": 9,
+   "type": "merge",
+   "site": 1,
+   "detail": "git merge commit: merge(night-run): cyc-20261218-172 delegation \u2014 Fix tssecurity:S8690 ops",
+   "iso": "2026-12-18T05:24:14.000Z"
+  },
+  {
+   "t": 9,
+   "type": "workpulse",
+   "site": 1,
+   "detail": "cyc-20261218-172 verification: passed (cycle report time)",
+   "iso": "2026-12-18T05:24:14.314Z"
+  },
+  {
+   "t": 10.289,
+   "type": "memread",
+   "site": 2,
+   "detail": "cyc-20261218-173 delegation memory visible in scan digest (artifact-time proxy)",
+   "iso": "2026-12-18T05:39:17.649Z"
+  },
+  {
+   "t": 10.29,
+   "type": "commit",
+   "site": 2,
+   "detail": "night-run: cycle cyc-20261218-173",
+   "iso": "2026-12-18T05:39:18.000Z"
+  },
+  {
+   "t": 11,
+   "type": "restart",
+   "site": 0,
+   "detail": "supervisor launching night-loop (attempt 1)",
+   "iso": "2026-12-18T05:47:36.000Z"
+  },
+  {
+   "t": 11.06,
+   "type": "memread",
+   "site": 0,
+   "detail": "cyc-20261218-174 delegation memory visible in scan digest (artifact-time proxy)",
+   "iso": "2026-12-18T05:47:41.268Z"
+  },
+  {
+   "t": 11.077,
+   "type": "delegate",
+   "site": 0,
+   "detail": "spawned; cli exit 1, +1 commits vs main; Tirion workspace initialized; exact process spawn",
+   "iso": "2026-12-18T05:47:42.823Z"
+  },
+  {
+   "t": 16.718,
+   "type": "commit",
+   "site": 0,
+   "detail": "test(ops): cover self-directed scan candidates, sonar digest, and corrupt state fallback",
+   "iso": "2026-12-18T05:56:02.000Z"
+  },
+  {
+   "t": 17,
+   "type": "kill",
+   "site": 0,
+   "detail": "night-loop exited rc=137 (SIGKILL)",
+   "iso": "2026-12-18T05:56:27.000Z"
+  },
+  {
+   "t": 19,
+   "type": "restart",
+   "site": 0,
+   "detail": "supervisor launching night-loop (attempt 2)",
+   "iso": "2026-12-18T05:56:42.000Z"
+  },
+  {
+   "t": 19,
+   "type": "orphan",
+   "site": 0,
+   "detail": "first recovery mention of night/cyc-20261218-174: failed to merge night/cyc-20261218-174: ",
+   "iso": "2026-12-18T05:56:42.000Z"
+  },
+  {
+   "t": 22,
+   "type": "refuse",
+   "site": 0,
+   "detail": "orphan recovery refused merge: oversized diff: 87 changed lines (limit 60) [untimed; scan-",
+   "iso": "2026-12-18T06:00:58.258Z"
+  },
+  {
+   "t": 22.571,
+   "type": "commit",
+   "site": 0,
+   "detail": "night-run: cycle cyc-20261218-174",
+   "iso": "2026-12-18T06:08:40.000Z"
+  },
+  {
+   "t": 22.571,
+   "type": "memwrite",
+   "site": 0,
+   "detail": "cyc-20261218-174 outcome \"cli-failed\" recorded in memory; write time inferred at cycle end",
+   "iso": "2026-12-18T06:08:40.000Z"
+  },
+  {
+   "t": 22.572,
+   "type": "workpulse",
+   "site": 0,
+   "detail": "cyc-20261218-174 verification: failed/exit verification deferred: worktree deps not instal",
+   "iso": "2026-12-18T06:08:40.287Z"
+  },
+  {
+   "t": 22.572,
+   "type": "refuse",
+   "site": 0,
+   "detail": "cyc-20261218-174 merge skipped: verification failed or no commits",
+   "iso": "2026-12-18T06:08:40.287Z"
+  },
+  {
+   "t": 22.773,
+   "type": "commit",
+   "site": 0,
+   "detail": "Lead with Night Shift's self-maintenance evidence",
+   "iso": "2026-12-18T06:11:23.000Z"
+  },
+  {
+   "t": 24,
+   "type": "commit",
+   "site": 1,
+   "detail": "night-run: cycle cyc-20261218-175",
+   "iso": "2026-12-18T06:27:55.000Z"
+  },
+  {
+   "t": 24,
+   "type": "memread",
+   "site": 1,
+   "detail": "cyc-20261218-175 delegation memory visible in scan digest (artifact-time proxy)",
+   "iso": "2026-12-18T06:27:55.135Z"
+  },
+  {
+   "t": 24,
+   "type": "refuse",
+   "site": 0,
+   "detail": "orphan recovery refused merge: oversized diff: 87 changed lines (limit 60) [untimed; scan-",
+   "iso": "2026-12-18T06:27:55.135Z"
+  },
+  {
+   "t": 24.698,
+   "type": "commit",
+   "site": 0,
+   "detail": "Keep evidence concise and cover async worker execution",
+   "iso": "2026-12-18T06:35:08.000Z"
+  },
+  {
+   "t": 24.865,
+   "type": "commit",
+   "site": 0,
+   "detail": "Verify the worker process working directory",
+   "iso": "2026-12-18T06:36:52.000Z"
+  },
+  {
+   "t": 24.91,
+   "type": "commit",
+   "site": 0,
+   "detail": "Merge Night Shift README evidence packaging",
+   "iso": "2026-12-18T06:37:20.000Z"
+  },
+  {
+   "t": 25.87,
+   "type": "memread",
+   "site": 2,
+   "detail": "cyc-20261218-176 delegation memory visible in scan digest (artifact-time proxy)",
+   "iso": "2026-12-18T06:47:15.520Z"
+  },
+  {
+   "t": 25.87,
+   "type": "refuse",
+   "site": 0,
+   "detail": "orphan recovery refused merge: oversized diff: 87 changed lines (limit 60) [untimed; scan-",
+   "iso": "2026-12-18T06:47:15.520Z"
+  },
+  {
+   "t": 25.874,
+   "type": "delegate",
+   "site": 0,
+   "detail": "spawned; cli exit 1, +0 commits vs main; Tirion workspace initialized; exact process spawn",
+   "iso": "2026-12-18T06:47:17.849Z"
+  },
+  {
+   "t": 26.589,
+   "type": "commit",
+   "site": 2,
+   "detail": "night-run: cycle cyc-20261218-176",
+   "iso": "2026-12-18T06:54:42.000Z"
+  },
+  {
+   "t": 26.589,
+   "type": "memwrite",
+   "site": 2,
+   "detail": "cyc-20261218-176 outcome \"cli-failed\" recorded in memory; write time inferred at cycle end",
+   "iso": "2026-12-18T06:54:42.000Z"
+  },
+  {
+   "t": 26.59,
+   "type": "workpulse",
+   "site": 2,
+   "detail": "cyc-20261218-176 verification: failed/exit verification deferred: worktree deps not instal",
+   "iso": "2026-12-18T06:54:42.768Z"
+  },
+  {
+   "t": 26.59,
+   "type": "refuse",
+   "site": 2,
+   "detail": "cyc-20261218-176 merge skipped: verification failed or no commits",
+   "iso": "2026-12-18T06:54:42.768Z"
+  },
+  {
+   "t": 27,
+   "type": "commit",
+   "site": 0,
+   "detail": "merge(night-run): cyc-20261218-174 orphan recovery \u2014 human-review merge",
+   "iso": "2026-12-18T06:58:57.000Z"
+  },
+  {
+   "t": 27,
+   "type": "merge",
+   "site": 0,
+   "detail": "git merge commit: merge(night-run): cyc-20261218-174 orphan recovery \u2014 human-review merge",
+   "iso": "2026-12-18T06:58:57.000Z"
+  }
+ ]
+}
