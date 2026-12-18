@@ -1,8 +1,13 @@
 # nightcrew
 
-nightcrew fixes tech debt in its own codebase while the team is away. Omega agents triage SonarQube findings and hand safe fixes to Tirion in isolated git worktrees. Worktree tests and merge checks can refuse a change. SonarQube reports the quality gate separately on the scanned commit.
+nightcrew fixes tech debt in its own codebase while the team is away — the same repository that operates the crew. Omega agents triage SonarQube findings and hand safe fixes to Tirion workers in isolated git worktrees. Nothing merges unless verification passes: the merge guard has refused 23 delegations so far, and the refusals are public. SonarQube reports the quality gate independently on the scanned commit.
 
-[Live evidence](https://danielll08.github.io/nightcrew/) · [Six-hour run log](https://github.com/danielll08/nightcrew/blob/8b12fc5/runs/nightshift-2026-12-17.md#cycle-cyc-20261217-092--2026-12-17t045308156z) · [SonarQube Cloud](https://sonarcloud.io/summary/new_code?id=danielll08_nightcrew&branch=main) · [Morning report](runs/morning-report-2026-12-17.md)
+**Proof in one glance** — all links are real git objects, not screenshots of demos:
+- **Self-healing**: the crew triaged a security hotspot in its own operations code, reasoned that earlier failures were *infrastructure, not the task*, retried, and merged the fix itself — [`76c0a2b`](https://github.com/danielll08/nightcrew/commit/76c0a2b8cc7f2844f7d13ed6ba3eebbc082dbbd6)
+- **Pull-the-plug, live**: SIGKILL mid-delegation → supervisor restart in 15s → orphaned work recovered → merge guard *refused* the oversized diff three cycles in a row → human review merged after independent verification — [`929ffa9`](https://github.com/danielll08/nightcrew/commit/929ffa9)
+- **The memory quote**, verbatim from the shift log: *"prior delegations failed due to infrastructure cli-failed rather than code verification failure"* — memory with semantics, not a log file
+
+[Live evidence](https://danielll08.github.io/nightcrew/) · [Night-one run log](https://github.com/danielll08/nightcrew/blob/8b12fc5/runs/nightshift-2026-12-17.md#cycle-cyc-20261217-092--2026-12-17t045308156z) · [SonarQube Cloud](https://sonarcloud.io/summary/new_code?id=danielll08_nightcrew&branch=main) · [Morning report](runs/morning-report-2026-12-17.md)
 
 [![Archived cycle 124: verification passed and merge commit 3cb1a46 recorded](docs/cycle-124-receipt.png)](https://github.com/danielll08/nightcrew/commit/3cb1a46f8ea739856acf74a84a242985774e65bc)
 
