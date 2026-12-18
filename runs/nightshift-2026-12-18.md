@@ -1,0 +1,35 @@
+
+## Cycle cyc-20261218-167 — 2026-12-18T04:05:23.377Z
+- Cycle cyc-20261218-167 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: ERROR
+- open-issues: 1 — top:
+  - [CRITICAL] tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters
+- coverage: 84.6%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+
+
+- git log: 6343efe fix(ops): exact-match stale worktree removal in orphan recovery (s35b) | 3c482c4 crew: teach triager to delegate self-directed candidates when no sonar issues are open | f0788fe docs: refresh live evidence page
+- triage: {
+  "action": "delegate",
+  "risk": "safe",
+  "task": "Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.",
+  "reason": "Sonar reports a critical security issue in ops/night-loop.ts which is safe and straightforward to address."
+}
+- model: google:gemini-3.5-flash-lite
+- delegation: spawned - cli exit null, branch night/cyc-20261218-167, +0 commits vs main
+- verification: failed/exit verification deferred: worktree deps not installed
+- cli tail: none
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion
