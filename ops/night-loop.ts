@@ -92,9 +92,9 @@ async function probeDelegationModel(modelId: string): Promise<{ ok: boolean; det
     return { ok: true, detail: "skipped" };
   }
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`, {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
         contents: [{ parts: [{ text: "ping" }] }],
         generationConfig: { maxOutputTokens: 1 },
