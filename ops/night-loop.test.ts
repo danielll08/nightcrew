@@ -301,6 +301,41 @@ describe("night-loop tests", () => {
     }
   });
 
+  it("detects todo markers and does not emit an empty todo candidate", async () => {
+    const tmpRunDir = join(tmpdir(), `night-test-runs-todo-${Date.now()}`);
+    mkdirSync(tmpRunDir, { recursive: true });
+    const todoFixture = join(process.cwd(), "ops", `todo-scan-fixture-${process.pid}.ts`);
+    process.env.NIGHT_RUNS_DIR = tmpRunDir;
+    process.env.SONAR_TOKEN = "fake-token";
+    const originalFetch = globalThis.fetch;
+    //@ts-ignore
+    globalThis.fetch = mock.fn(async (url: any) => {
+      const u = String(url);
+      const body = u.includes("issues/search")
+        ? { issues: [] }
+        : u.includes("qualitygates")
+          ? { projectStatus: { status: "OK", conditions: [] } }
+          : { component: { measures: [{ metric: "coverage", value: "80.6" }] } };
+      return { ok: true, status: 200, statusText: "OK", json: async () => body };
+    });
+    try {
+      const { scan } = await import("./night-loop.ts");
+      const resBefore = await scan("cyc-20261218-997", tmpRunDir);
+      ok(!resBefore.digest.split("\n").some(line => line.trim() === "- todo:"), "empty todo line must not be emitted");
+
+      writeFileSync(todoFixture, "// " + "TO" + "DO" + ": fixture marker for scan test\n");
+      const res = await scan("cyc-20261218-996", tmpRunDir);
+      ok(res.digest.includes("todo-candidate"), "real todo marker must yield the todo candidate");
+      ok(res.digest.includes("todo-scan-fixture-"), "todo entry must cite the file containing the marker");
+    } finally {
+      if (existsSync(todoFixture)) rmSync(todoFixture, { force: true });
+      globalThis.fetch = originalFetch;
+      rmSync(tmpRunDir, { recursive: true, force: true });
+      delete process.env.NIGHT_RUNS_DIR;
+      delete process.env.SONAR_TOKEN;
+    }
+  });
+
   it("degrades gracefully when the sonar API is unavailable", async () => {
     const tmpRunDir = join(tmpdir(), `night-test-runs-nosonar-${Date.now()}`);
     mkdirSync(tmpRunDir, { recursive: true });
