@@ -7,7 +7,7 @@ nightcrew fixes tech debt in its own codebase while the team is away — the sam
 - **Pull-the-plug, live**: SIGKILL mid-delegation → supervisor restart in 15s → orphaned work recovered → merge guard *refused* the oversized diff three cycles in a row → human review merged after independent verification — [`929ffa9`](https://github.com/danielll08/nightcrew/commit/929ffa9)
 - **The memory quote**, verbatim from the shift log: *"prior delegations failed due to infrastructure cli-failed rather than code verification failure"* — memory with semantics, not a log file
 
-[Live evidence](https://danielll08.github.io/nightcrew/) · [Night-one run log](https://github.com/danielll08/nightcrew/blob/8b12fc5/runs/nightshift-2026-12-17.md#cycle-cyc-20261217-092--2026-12-17t045308156z) · [SonarQube Cloud](https://sonarcloud.io/summary/new_code?id=danielll08_nightcrew&branch=main) · [Morning report](runs/morning-report-2026-12-17.md)
+[Live evidence](https://danielll08.github.io/nightcrew/) — including **the organism**: a living replay of the SIGKILL night where every light is a real logged event (heartbeat loop, delegation motes, memory crystal, refusals bouncing at the merge membrane) · [Night-one run log](https://github.com/danielll08/nightcrew/blob/8b12fc5/runs/nightshift-2026-12-17.md#cycle-cyc-20261217-092--2026-12-17t045308156z) · [SonarQube Cloud](https://sonarcloud.io/summary/new_code?id=danielll08_nightcrew&branch=main) · [Morning report](runs/morning-report-2026-12-17.md)
 
 [![Archived cycle 124: verification passed and merge commit 3cb1a46 recorded](docs/cycle-124-receipt.png)](https://github.com/danielll08/nightcrew/commit/3cb1a46f8ea739856acf74a84a242985774e65bc)
 
@@ -19,6 +19,7 @@ nightcrew fixes tech debt in its own codebase while the team is away — the sam
 - **Delegation seam**: Safe delegation to headless coding CLI workers operating in isolated git worktrees.
 - **Crash-safe design**: Exactly-once journal execution with robust crash recovery.
 - **Honest morning reports**: Automated transparent reporting committed directly to the repo.
+- **Observable autonomy**: `docs/organism.js` is a reusable, zero-dependency module that renders any agentic crew's event stream as a living ecosystem — reuse it for your own agents with a JSON list of typed events.
 
 ## Architecture
 ```
