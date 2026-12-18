@@ -481,3 +481,37 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-181 — 2026-12-18T09:42:34.082Z
+- Cycle cyc-20261218-181 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.8%
+
+
+## delegation memory
+- cyc-20261218-174: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-176: cli-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-177: cli-failed — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-179: verification-failed — generate fresh coverage (coverage-gap)
+- cyc-20261218-180: no-commits — address oldest todo (todo-candidate)
+
+
+- git log: e722acc night-run: cycle cyc-20261218-180 | bd244ed merge(night-run): cyc-20261218-179 orphan recovery — human-review merge | 5a77e8e docs: refresh live evidence page
+- triage: {"action": "delegate", "risk": "safe", "task": "generate fresh coverage (coverage-gap)", "reason": "The coverage report is stale and needs to be regenerated; while previous attempts failed due to infrastructure or verification issues, this is the remaining mechanical task to improve repository health."}
+- model: google:gemini-3.1-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
