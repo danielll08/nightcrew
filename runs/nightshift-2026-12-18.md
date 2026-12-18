@@ -66,3 +66,36 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-169 — 2026-12-18T04:28:00.706Z
+- Cycle cyc-20261218-169 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: ERROR
+- open-issues: 1 — top:
+  - [CRITICAL] tssecurity:S8690 ops/night-loop.ts:95 — Sensitive Data Disclosure via URL query parameters
+- coverage: 84.6%
+
+
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.
+- cyc-20261218-167: cli-failed — Fix tssecurity:S8690 in ops/night-loop.ts:95 by removing sensitive data from URL query parameters.
+
+
+- git log: 1301625 night-run: cycle cyc-20261218-168 | 266f116 fix(night-loop): create the delegation worktree before spawning the CLI | 2604f40 night-run: cycle cyc-20261218-167
+- triage: {
+  "action": "needs-human",
+  "risk": "risky",
+  "task": "Review security issue tssecurity:S8690 in ops/night-loop.ts:95 regarding Sensitive Data Disclosure via URL query parameters, which previously failed automatic fixing.",
+  "reason": "The delegation memory shows that fixing this exact issue (tssecurity:S8690 in ops/night-loop.ts:95) failed previously in cyc-20261218-167, and security-related URL parameter sanitization requires human architectural review."
+}
+- model: google:gemini-3.5-flash-lite
+
+
+Built-with: Tirion
