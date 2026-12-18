@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import { once } from "node:events";
 import { tmpdir } from "node:os";
+import { realpathSync } from "node:fs";
 import { strict as assert } from "node:assert";
 import { safeSpawn, safeSpawnSync } from "./spawn-helper.ts";
 
@@ -29,7 +30,7 @@ describe("spawn-helper", () => {
     const cwd = tmpdir();
     const child = safeSpawn(process.execPath, [
       "-p",
-      "JSON.stringify({ pwd: process.env.PWD, marker: process.env.NIGHTCREW_TEST_MARKER })",
+      "JSON.stringify({ cwd: process.cwd(), pwd: process.env.PWD, marker: process.env.NIGHTCREW_TEST_MARKER })",
     ], { cwd, stdio: ["ignore", "pipe", "pipe"], env: { NIGHTCREW_TEST_MARKER: "worker" } });
 
     let stdout = "";
@@ -37,6 +38,6 @@ describe("spawn-helper", () => {
     const [code, signal] = await once(child, "close");
     assert.equal(code, 0);
     assert.equal(signal, null);
-    assert.deepEqual(JSON.parse(stdout), { pwd: cwd, marker: "worker" });
+    assert.deepEqual(JSON.parse(stdout), { cwd: realpathSync(cwd), pwd: cwd, marker: "worker" });
   });
 });
