@@ -19,7 +19,7 @@ nightcrew fixes tech debt in its own codebase while the team is away — the sam
 - **Delegation seam**: Safe delegation to headless coding CLI workers operating in isolated git worktrees.
 - **Crash-safe design**: Exactly-once journal execution with robust crash recovery.
 - **Honest morning reports**: Automated transparent reporting committed directly to the repo.
-- **Observable autonomy**: `docs/organism.js` is a reusable, zero-dependency module that renders any agentic crew's event stream as a living ecosystem — reuse it for your own agents with a JSON list of typed events.
+- **Observable autonomy**: `ops/event-stream.ts` parses the crew's logs into a typed event stream (delegations, memory reads/writes, merges, refusals, crashes, restarts — 1,206 events across three nights) with 100% line coverage, and `docs/organism.js` renders that stream as a living ecosystem — the creature on the evidence page. Both are zero-dependency and reusable for your own agents: `node ops/event-stream.ts your-shift-log.md --out events.jsonl`.
 
 ## Architecture
 ```
