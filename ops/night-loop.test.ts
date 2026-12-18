@@ -1,6 +1,6 @@
-import { describe, it, beforeEach, afterEach } from "node:test";
+import { describe, it, beforeEach, afterEach, mock } from "node:test";
 import { strictEqual, ok } from "node:assert";
-import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, statSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -237,6 +237,89 @@ describe("night-loop tests", () => {
     delete process.env.NIGHT_RUNS_DIR;
     delete process.env.NIGHT_STATE_DIR;
     delete process.env.USE_FIXTURE_TRIAGE;
+  });
+
+  it("loads default state when the state file is corrupt", () => {
+    const tmpStateDir = join(tmpdir(), `night-test-state-corrupt-${Date.now()}`);
+    mkdirSync(tmpStateDir, { recursive: true });
+    process.env.NIGHT_STATE_DIR = tmpStateDir;
+    const stateFile = join(tmpStateDir, "night-state.json");
+    writeFileSync(stateFile, "{ not json");
+    const state = loadState(stateFile);
+    strictEqual(state.cycleSeq, 0);
+    strictEqual(state.lastCycleAt, null);
+    strictEqual(state.delegationsUsed, 0);
+    rmSync(tmpStateDir, { recursive: true, force: true });
+    delete process.env.NIGHT_STATE_DIR;
+  });
+
+  it("emits the coverage-gap candidate and sonar section when no issues are open", async () => {
+    const tmpRunDir = join(tmpdir(), `night-test-runs-scan-${Date.now()}`);
+    mkdirSync(tmpRunDir, { recursive: true });
+    process.env.NIGHT_RUNS_DIR = tmpRunDir;
+    process.env.SONAR_TOKEN = "fake-token";
+
+    // Age the lcov report so the scan sees it as stale; missing is stale-equivalent.
+    const lcov = join(process.cwd(), "coverage", "lcov.info");
+    const before = existsSync(lcov) ? statSync(lcov) : null;
+    if (before) {
+      const aged = new Date(before.mtimeMs - 3 * 60 * 60 * 1000);
+      utimesSync(lcov, aged, aged);
+    }
+
+    const originalFetch = globalThis.fetch;
+    //@ts-ignore
+    globalThis.fetch = mock.fn(async (url: any) => {
+      const u = String(url);
+      const body = u.includes("issues/search")
+        ? { issues: [] }
+        : u.includes("qualitygates")
+          ? { projectStatus: { status: "OK", conditions: [] } }
+          : { component: { measures: [{ metric: "coverage", value: "80.6" }] } };
+      return { ok: true, status: 200, statusText: "OK", json: async () => body };
+    });
+
+    try {
+      const { scan } = await import("./night-loop.ts");
+      const res = await scan("cyc-20261218-999", tmpRunDir);
+      ok(res.digest.includes("## self-directed candidates"), "candidates section must appear when no issues are open");
+      ok(res.digest.includes("generate fresh coverage (coverage-gap)"), "stale/missing coverage must yield the coverage-gap candidate");
+      ok(res.digest.includes("- gate: OK"));
+      ok(res.digest.includes("- open-issues: 0"));
+      ok(res.digest.includes("- coverage: 80.6%"));
+      if (before) {
+        ok(res.digest.includes("(stale)"), "aged lcov report must be reported stale");
+      } else {
+        ok(res.digest.includes("coverage: missing"), "absent lcov report must be reported missing");
+      }
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (before) utimesSync(lcov, before.atime, before.mtime);
+      rmSync(tmpRunDir, { recursive: true, force: true });
+      delete process.env.NIGHT_RUNS_DIR;
+      delete process.env.SONAR_TOKEN;
+    }
+  });
+
+  it("degrades gracefully when the sonar API is unavailable", async () => {
+    const tmpRunDir = join(tmpdir(), `night-test-runs-nosonar-${Date.now()}`);
+    mkdirSync(tmpRunDir, { recursive: true });
+    process.env.NIGHT_RUNS_DIR = tmpRunDir;
+    process.env.SONAR_TOKEN = "fake-token";
+    const originalFetch = globalThis.fetch;
+    //@ts-ignore
+    globalThis.fetch = mock.fn(async () => { throw new Error("network down"); });
+    try {
+      const { scan } = await import("./night-loop.ts");
+      const res = await scan("cyc-20261218-998", tmpRunDir);
+      ok(res.digest.includes("- gate: unavailable"), "sonar section must degrade to unavailable");
+      ok(!res.digest.includes("## self-directed candidates"), "no candidates when sonar is unreachable");
+    } finally {
+      globalThis.fetch = originalFetch;
+      rmSync(tmpRunDir, { recursive: true, force: true });
+      delete process.env.NIGHT_RUNS_DIR;
+      delete process.env.SONAR_TOKEN;
+    }
   });
 });
 
