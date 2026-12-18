@@ -202,6 +202,23 @@ export async function scan(cycleId: string, runsDirOverride?: string, state?: St
   const tmpFiles = safeSpawnSync("find", [tmpdir(), "-maxdepth", "1", "-name", "nightcrew-wt-*", "-mmin", "+1440"], { encoding: "utf-8" }).stdout || "";
   const staleCount = tmpFiles.trim().split("\n").filter(Boolean).length;
 
+  // 5. Self-directed candidates
+  let selfDirectedCandidates: string[] = [];
+  try {
+      const openIssuesCount = await fetchOpenIssues().then(issues => issues.length);
+      if (openIssuesCount === 0) {
+          // 1. coverage-gap
+          if (coverageStr.includes("stale") || coverageStr === "coverage: missing") {
+              selfDirectedCandidates.push("- candidate: generate fresh coverage (coverage-gap)");
+          }
+          // 2. todo/incomplete-seams (already gathered above)
+          if (todoList) selfDirectedCandidates.push("- candidate: address oldest todo (todo-candidate)");
+          if (seamList !== "none") selfDirectedCandidates.push("- candidate: address incomplete-seams (seams-candidate)");
+          // 4. hygiene
+          if (staleCount > 0) selfDirectedCandidates.push(`- candidate: cleanup ${staleCount} stale worktrees (hygiene-candidate)`);
+      }
+  } catch(e) {}
+
   let sonarSection = "\n## sonar\n- gate: unavailable — unconfigured";
   try {
     const [gate, issues, measures] = await Promise.all([
@@ -233,6 +250,7 @@ ${todoList}
 - ${coverageStr}
 - incomplete-seams: ${seamList}
 - stale-worktrees: ${staleCount}
+    ${selfDirectedCandidates.length > 0 ? `## self-directed candidates\n${selfDirectedCandidates.join("\n")}\n` : ""}
 ${sonarSection}
 ${delegationHistorySection}
 `;
