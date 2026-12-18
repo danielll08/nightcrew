@@ -838,3 +838,40 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261218-191 — 2026-12-18T12:45:27.743Z
+- Cycle cyc-20261218-191 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+- todo: 
+- coverage: 86% (stale)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    ## self-directed candidates
+- candidate: generate fresh coverage (coverage-gap)
+- candidate: address oldest todo (todo-candidate)
+- candidate: address incomplete-seams (seams-candidate)
+
+
+## sonar
+- gate: OK
+- open-issues: 0
+- coverage: 84.8%
+
+
+## delegation memory
+- cyc-20261218-180: no-commits — address oldest todo (todo-candidate)
+- cyc-20261218-187: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-188: merged — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-189: cli-failed — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-190: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+
+
+- git log: b450506 night-run: cycle cyc-20261218-190 | 9ba5ec2 night-run: cycle cyc-20261218-189 | 07fcd36 night-run: cycle cyc-20261218-188
+- triage: {"action": "delegate", "risk": "safe", "task": "generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.", "reason": "The delegation infrastructure has experienced several cli-failed outcomes recently, but coverage remains stale and it is a safe, mechanical task to refresh it."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261218-191, +1 commits vs main
+- verification: passed
+- cli tail: }},"provider":"openai","configured_model":"deepseek-v4.1-flash","effective_model":"deepseek-v4.1-flash","memory_extraction_route":{"provider":"openai","model":"deepseek-v4.1-flash"},"model_steps":11,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: merged 60a8b517bf4d0c91a3182a906dafd13a73668906
+
+Built-with: Tirion
