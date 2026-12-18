@@ -1,6 +1,6 @@
 # nightcrew
 
-nightcrew fixes tech debt in its own codebase while the team is away — the same repository that operates the crew. Omega agents triage SonarQube findings and hand safe fixes to Tirion workers in isolated git worktrees. Nothing merges unless verification passes: the merge guard has refused 23 delegations so far, and the refusals are public. SonarQube reports the quality gate independently on the scanned commit.
+nightcrew fixes tech debt in its own codebase while the team is away — the same repository that operates the crew. Omega agents triage SonarQube findings and hand safe fixes to Tirion workers in isolated git worktrees. Nothing merges unless verification passes: the merge guard refuses more often than it merges — 25 refusals against 4 merges so far, all public. SonarQube reports the quality gate independently on the scanned commit.
 
 **Proof in one glance** — all links are real git objects, not screenshots of demos:
 - **Self-healing**: the crew triaged a security hotspot in its own operations code, reasoned that earlier failures were *infrastructure, not the task*, retried, and merged the fix itself — [`76c0a2b`](https://github.com/danielll08/nightcrew/commit/76c0a2b8cc7f2844f7d13ed6ba3eebbc082dbbd6)
