@@ -29,6 +29,45 @@ nightcrew fixes tech debt in its own codebase while the team is away — the sam
                      (Supervisor restarts on crash; durable journal)
 ```
 
+## Anatomy of one real cycle — verbatim
+
+Not a diagram of what the crew *should* do — what it actually did, copied character-for-character from the public shift log (`runs/`, cycle `cyc-20261217-124`). Every line is inspectable in the git history of this repo.
+
+**1. FIND — SonarQube opens an issue on the crew's own code**
+```
+- gate: ERROR
+- open-issues: 20 — top:
+  - [MINOR] typescript:S7773 ops/morning-report.ts:68 — Prefer `Number.parseInt` over `parseInt`.
+```
+
+**2. PLAN — the Omega triager reads the scan and decides** (machine-written JSON in the log)
+```
+triage: {"action": "delegate", "risk": "safe",
+  "task": "Fix typescript:S7773 in ops/morning-report.ts:68 by replacing parseInt with Number.parseInt.",
+  "reason": "The sonar section reports an open minor typescript issue at ops/morning-report.ts:68 that is safe and mechanical to fix."}
+```
+
+**3. BUILD — a Tirion worker is spawned into an isolated git worktree**
+```
+delegation: spawned - cli exit 0, branch night/cyc-20261217-124, +1 commits vs main
+```
+
+**4. VERIFY — tests and checks must pass, or the branch dies quietly**
+```
+verification: passed
+```
+
+**5. MERGE — the gate admits the work and the verdict is written to memory for the next agent**
+```
+merge: merged 3cb1a46f8ea739856acf74a84a242985774e65bc
+```
+```
+## delegation memory
+- cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 ...
+```
+
+The same loop can also end in a refusal: oversized diff, failed verification, or an approval-gated risk — and the refusal, not the merge, is what makes the merges worth anything. 31 refusals are in the logs next to the 9 merges, each with the guard's reason.
+
 ## The crash-safety proof
 `pull-the-plug` simulates an abrupt SIGKILL mid-workflow. The exactly-once journal via idempotency guard ensures zero duplicate operations.
 Judge reproduction:
