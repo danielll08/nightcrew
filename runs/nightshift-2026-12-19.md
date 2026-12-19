@@ -34,3 +34,39 @@
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261219-231 — 2026-12-19T11:34:14.823Z
+- Cycle cyc-20261219-231 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+
+- coverage: 94% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: OK
+- open-issues: 20 — top:
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:280 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:288 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:302 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 90.6%
+
+
+## delegation memory
+- cyc-20261218-191: merged — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-192: verification-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-193: merged — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-194: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261219-230: cli-failed — Simplify the regular expression in ops/event-stream.ts:280 to comply with typescript:S8786 by reducing potential back...
+
+
+- git log: 4a9a503 docs: refresh live evidence page | c73205f night-run: cycle cyc-20261219-230 | 32041f3 docs: refresh live evidence page
+- triage: {"action": "delegate", "risk": "safe", "task": "Simplify the regular expression in ops/event-stream.ts:280 to comply with typescript:S8786 by reducing potential backtracking.", "reason": "This is a mechanical refactoring of a regex to address a performance-related static analysis warning, and previous cli-failure is not evidence of task difficulty."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261219-231, +1 commits vs main
+- verification: passed
+- cli tail: ]}},"provider":"openai","configured_model":"deepseek-v4.1-flash","effective_model":"deepseek-v4.1-flash","memory_extraction_route":{"provider":"openai","model":"deepseek-v4.1-flash"},"model_steps":9,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: merged b267f7377b9a1bd7f3a5b0dc7ed108f4b14d5504
+
+Built-with: Tirion
