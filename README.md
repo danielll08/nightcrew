@@ -81,6 +81,30 @@ npm install && node ops/pull-the-plug.ts
 ```
 Expected journal shape: `k1`, `k2`, `CRASH`, `RESUME`, `k3`, `k4` (all counts exactly 1).
 
+## Run your own night shift
+
+The same loop that runs the production shifts is one command, and it works offline with zero API keys:
+
+```bash
+git clone https://github.com/danielll08/nightcrew && cd nightcrew
+npm install
+npm run night
+```
+
+With no keys configured, the loop runs in honest degradation: triage uses the offline `echo` model, SonarQube scans report `unavailable — sonar-unconfigured`, cycles still scan, log, commit and write their state — you watch the machinery turn before you hand it real work. To operate for real, set the env vars below (a model key and, for quality gating, a SonarQube token) and point the loop at the repository it should maintain.
+
+**What operating it actually looks like, because the loop is not zero-touch:**
+
+1. **You start the shift** — one command. Each cycle scans the repo, triages with the model, and either delegates a fix to an isolated worktree, waits, or escalates. Nothing merges unless verification passes.
+2. **You read the morning report** — written into `runs/` by the crew itself, including what it could not do. Escalations are written in plain language because they are addressed to you.
+3. **You answer in the same ledger** — adjust the limits (`NIGHT_MAX_DELEGATIONS`), fix what is operational, and deliberately leave the code issues to the crew. A real operator response — written after the third night's report — is public at [`runs/human-response-2026-12-19.md`](runs/human-response-2026-12-19.md): the report flagged three regex issues and a delegation cap; the human raised the cap and left the regexes untouched — *"these belong to the crew"* — and the crew merged fixes for all three itself the next night — the merges are in this repo's public history.
+4. **The loop remembers** — delegation memory is written back into the log, so the next cycles reason over what already failed or merged. You are the escalation target, not the babysitter.
+
+**Operational warnings, honestly:**
+- The loop **commits into the repository it runs in** (bookkeeping `night-run:` commits plus whatever the gate merges). Run it against a repository and branch you own, ideally a clone — never against a working tree with uncommitted work you care about.
+- Delegation workers spawn the coding CLI (`CODING_CLI`, default `tirion`) as a real process with real token spend on your configured endpoint. Cap it with `NIGHT_MAX_DELEGATIONS` — scarcity is a design feature, not a limitation.
+- The loop is a long-running process; production shifts here run it under a supervising script with automatic restart (machine-specific scaffolding, disclosed in Limitations). For a first shift, a terminal window and the echo model are enough.
+
 ## Reproduction — pinned versions
 - **Node**: 22.24.0
 - **Package manager**: npm 10+ / pnpm
@@ -96,7 +120,7 @@ npm install && npm run test:coverage && node ops/pull-the-plug.ts
 | Variable | Default | Description |
 |---|---|---|
 | `NIGHT_MODEL` | `echo offline` | Model provider identifier |
-| `NIGHT_CYCLE_MINUTES` | `15` | Minutes per cycle |
+| `NIGHT_CYCLE_MINUTES` | `20` | Minutes per cycle |
 | `NIGHT_SHIFT_HOURS` | `6.5` | Total shift duration |
 | `NIGHT_MAX_DELEGATIONS` | `3` | Max delegations per shift |
 | `CODING_CLI` | `tirion` | Headless coding CLI |
