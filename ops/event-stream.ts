@@ -277,7 +277,7 @@ export function parseShiftLog(markdown: unknown, options: ParseOptions = {}): Ev
   }
 
   function parseScanLine(trimmed: string, t: string | null, lineNo: number): boolean {
-    const m = trimmed.match(/^(?:-\s*)?Cycle\s+(cyc-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\s+scan:\s*(.*)$/i);
+    const m = trimmed.match(/^(?:-\s*)?Cycle\s+(cyc-[A-Za-z0-9-]+)\s+scan:(.*)$/i);
     if (!m) return false;
     const cycleId = m[1];
     const payload = m[2].trim();
