@@ -271,7 +271,14 @@ function seekFrame(t) {
   const ft = frozen ? killEv.t : t;
 
   // ---- bg ----
-  ctx.clearRect(0, 0, cv.width, cv.height);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dw = cv.clientWidth || 1280, dh = cv.clientHeight || 720;
+  if (cv.width !== Math.round(dw * dpr) || cv.height !== Math.round(dh * dpr)) {
+    cv.width = Math.round(dw * dpr); cv.height = Math.round(dh * dpr);
+  }
+  const sc = Math.min(cv.width / W, cv.height / H);
+  ctx.setTransform(sc, 0, 0, sc, (cv.width - W * sc) / 2, (cv.height - H * sc) / 2);
+  ctx.clearRect(0, 0, W, H);
   const bg = ctx.createRadialGradient(W*0.45, H*0.5, 0, W*0.45, H*0.5, W*0.75);
   bg.addColorStop(0, '#070a12');
   bg.addColorStop(1, '#030408');

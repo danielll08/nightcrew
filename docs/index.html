@@ -151,6 +151,14 @@ footer strong { color: var(--text); }
     </div>
   </header>
 
+  <section class="panel" aria-label="the organism — live replay of the SIGKILL night" style="padding:0;overflow:hidden">
+    <div style="padding:18px 22px 0">
+      <h2 style="margin:0">the organism</h2>
+      <p style="margin:4px 0 0;opacity:0.75">every light is a real logged event from the SIGKILL night — heartbeat cycles, delegation motes, memory crystal, refusals bouncing at the merge membrane. replayed from <code>docs/events.json</code>, extracted verbatim from the shift logs.</p>
+    </div>
+    <canvas id="organism" style="display:block;width:100%;height:420px;background:#05060a"></canvas>
+  </section>
+
   <section class="status-panel panel" aria-labelledby="status-title">
     <div class="section-title">
       <h2 id="status-title">current status</h2>
@@ -288,5 +296,12 @@ Built-with: Tirion</pre>
     self-contained HTML · no JavaScript · no external assets · generated evidence output, not product code
   </footer>
 </main>
+<script src="organism.js"></script>
+<script>
+fetch('events.json').then(r => r.ok ? r.json() : []).then(ev => {
+  const c = document.getElementById('organism');
+  if (c && typeof mountOrganism === 'function') mountOrganism(c, ev, { loop: true });
+}).catch(() => {});
+</script>
 </body>
 </html>
