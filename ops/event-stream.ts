@@ -378,7 +378,7 @@ export function parseShiftLog(markdown: unknown, options: ParseOptions = {}): Ev
   }
 
   function handleSelfDirectedLine(trimmed: string): boolean {
-    const m = trimmed.match(/^-\s*candidate:\s*(.*)$/i);
+    const m = trimmed.match(/^-\s*candidate:(.*)$/i);
     if (!m) return false;
     const ev = scanExtras();
     if (ev) {
