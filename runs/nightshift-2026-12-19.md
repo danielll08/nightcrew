@@ -142,3 +142,36 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261219-234 — 2026-12-19T12:39:03.965Z
+- Cycle cyc-20261219-234 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+
+- coverage: 94% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: OK
+- open-issues: 20 — top:
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:280 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:288 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:302 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 90.6%
+
+
+## delegation memory
+- cyc-20261218-194: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261219-230: cli-failed — Simplify the regular expression in ops/event-stream.ts:280 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-231: merged — Simplify the regular expression in ops/event-stream.ts:280 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-232: merged — Simplify the regular expression in ops/event-stream.ts:288 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-233: verification-failed — Simplify the regular expression in ops/event-stream.ts:302 to comply with typescript:S8786 by reducing potential back...
+
+
+- git log: 81dcb09 merge(night-run): cyc-20261219-233 delegation — Recovered orphaned delegation cyc-20261219-233 | be88f87 night-run: cycle cyc-20261219-233 | 9d97668 fix(ops): simplify git log token split regex
+- triage: {"action": "idle", "risk": "safe", "task": "none", "reason": "The remaining issue (typescript:S8786 at ops/event-stream.ts:302) recently failed verification, and since the infrastructure appears functional (as shown by other merged tasks), I will hold off on re-delegating this specific task to avoid further verification failures."}
+- model: google:gemini-3.1-flash-lite
+
+
+Built-with: Tirion
