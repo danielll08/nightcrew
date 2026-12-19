@@ -402,6 +402,19 @@ async function main() {
 
 import { pathToFileURL } from "node:url";
 
+function printOrientation() {
+  const date = new Date().toISOString().split("T")[0];
+  const model = getModel();
+  const offline = model === "echo";
+  console.log(`nightcrew shift starting
+  model: ${model}${offline ? " (offline echo — zero keys; set NIGHT_MODEL + GEMINI_API_KEY for real triage)" : ""}
+  cycle: every ${nightCycleMinutes()} minutes · shift length: ${nightShiftHours()}h
+  watch live: tail -f runs/nightshift-${date}.md
+  the morning report writes itself into runs/ when the shift ends — including what the crew could not do
+  stop: Ctrl-C — state is committed every cycle, restarting resumes where it left off`);
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  printOrientation();
   void main();
 }
