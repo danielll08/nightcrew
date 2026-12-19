@@ -97,6 +97,20 @@ npm install && npm run test:coverage && node ops/pull-the-plug.ts
 | `CODING_CLI` | `tirion` | Headless coding CLI |
 | `GEMINI_API_KEY` | (empty) | API key for Gemini (echo works offline with zero keys) |
 
+## Limitations — what's real and what isn't
+
+- **The quality gate evaluates new code.** Legacy open issues (20+, mostly minor) don't block merges — requiring a green overall gate before merging fixes would deadlock the crew against the very debt it exists to burn down. What is enforced per merge: tests pass in the worktree and the diff stays small enough to review. Main-branch CI then scans every merge with `qualitygate.wait=true` — if a merge degraded new-code quality, the verify pipeline goes red in public.
+- **Memory is bespoke markdown, not `omega-memory`.** Both packages are installed; the crew deliberately uses prose memory files because the agents *reason over them in language* — the cycle-87 self-heal (reading prior failures, classifying them as infrastructure-not-code) is the evidence that this choice carries weight. `omega-core` runs the agents, the durable workflows and the subagent delegation; `omega-memory`/`omega-sdk` are currently unused.
+- **The organism on the evidence page is a replay, not a live feed.** It replays the canonical SIGKILL night's events extracted verbatim into `docs/events.json`. The stats beside it (cycles, merges, gate) *are* live — regenerated from git history every two hours.
+- **Verification is conservative by construction.** If a delegation's worktree lacks installed dependencies, verification counts as failed and the merge is refused. This produces honest refusals at the cost of some good work dying in the guard — visible in the refusal count.
+- **Free-tier model quota is the binding operational constraint.** When the daily cap is hit, cycles continue but triage logs `unavailable` verbatim instead of fabricating decisions — the morning report of night three documents a quota-dead shift honestly rather than hiding it.
+- **The night supervisor script (`night-supervisor.sh`) lives outside this repo** because it is machine-specific operational scaffolding; the crash/restart evidence it produced is in the public logs.
+- **Not everything the crew attempted succeeded.** 31 refusals against 9 merges at last count — the ratio is the point: the gate is real.
+
+## Where every credential lives
+
+No secrets are committed anywhere in this repo's history. `SONAR_TOKEN`, model API keys and the target-repo configuration live only in local environment files on the operating machine (see `.env.example` for the shape). SonarCloud project configuration is in `sonar-project.properties` — it contains no secrets.
+
 ## Honest build disclosure
 Product code authored by Tirion (headless coding agent) executing machine-written work orders during the hackathon window. The orchestrating machine wrote prompts and operational scripts (`night-supervisor.sh` lives outside this repo, disclosed). Every commit carries the `Built-with: Tirion` trailer. Gemini free tier powered the models. No secrets are committed. MIT license.
 
