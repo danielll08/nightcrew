@@ -402,7 +402,7 @@ export function parseShiftLog(markdown: unknown, options: ParseOptions = {}): Ev
     const cand: CandidatesData = isRecord(ev.candidates) ? { ...(ev.candidates as CandidatesData) } : {};
     if (key === "todo") cand.todo = val;
     else if (key === "coverage") cand.coverage = val;
-    else if (key === "incomplete-seams") cand.incompleteSeams = val ? val.split(/\s*,\s*/).filter(Boolean) : [];
+    else if (key === "incomplete-seams") cand.incompleteSeams = val ? val.split(",").map((s) => s.trim()).filter(Boolean) : [];
     else if (key === "stale-worktrees") cand.staleWorktrees = /^\d+$/.test(val) ? Number(val) : val;
     else cand[key] = val;
     ev.candidates = cand;
