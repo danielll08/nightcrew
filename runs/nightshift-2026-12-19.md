@@ -106,3 +106,39 @@ Built-with: Tirion
 - merge: merged fbdbc758613c942de9c1cf0e430974b0b1cd50a3
 
 Built-with: Tirion
+
+## Cycle cyc-20261219-233 — 2026-12-19T12:19:42.579Z
+- Cycle cyc-20261219-233 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+
+- coverage: 94% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: OK
+- open-issues: 20 — top:
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:280 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:288 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:302 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 90.6%
+
+
+## delegation memory
+- cyc-20261218-193: merged — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-194: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261219-230: cli-failed — Simplify the regular expression in ops/event-stream.ts:280 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-231: merged — Simplify the regular expression in ops/event-stream.ts:280 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-232: merged — Simplify the regular expression in ops/event-stream.ts:288 to comply with typescript:S8786 by reducing potential back...
+
+
+- git log: 166087f night-run: cycle cyc-20261219-232 | fbdbc75 merge(night-run): cyc-20261219-232 delegation — Simplify the regular expression in ops/event-strea | 543a249 fix: anchor recent-commits regex to reduce backtracking
+- triage: {"action": "delegate", "risk": "safe", "task": "Simplify the regular expression in ops/event-stream.ts:302 to comply with typescript:S8786 by reducing potential backtracking.", "reason": "This is a mechanical fix for an open MAJOR issue identified by sonar, following successful resolutions of similar issues in the same file."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261219-233, +1 commits vs main
+- verification: failed/exit 1
+- cli tail: ]}},"provider":"openai","configured_model":"deepseek-v4.1-flash","effective_model":"deepseek-v4.1-flash","memory_extraction_route":{"provider":"openai","model":"deepseek-v4.1-flash"},"model_steps":6,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion
