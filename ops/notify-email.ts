@@ -234,6 +234,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   const runsDir = process.env.NIGHT_RUNS_DIR || "runs";
   notifyShiftComplete(runsDir).then((r) => {
     console.log(r.sent ? `notification sent to ${r.to}` : `notification not sent — ${r.reason}`);
-    process.exit(r.sent ? 0 : 1);
+    // honest silence is not a failure: only an smtp error (a configured attempt that failed) exits nonzero
+    process.exit(r.sent || !r.reason?.startsWith("smtp failed") ? 0 : 1);
   });
 }
