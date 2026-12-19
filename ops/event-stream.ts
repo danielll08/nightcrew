@@ -323,7 +323,7 @@ export function parseShiftLog(markdown: unknown, options: ParseOptions = {}): Ev
     if (spawned) {
       const exitM = p.match(/cli\s+exit\s+([^\s,]+)/i);
       const branchM = p.match(/branch\s+([^\s,]+)/i);
-      const commitsM = p.match(/([+-]?\d+)\s+commits?\s+vs\s+main/i);
+      const commitsM = p.match(/(?:^|[^\d+-])([+-]?\d+)\s+commits?\s+vs\s+main/i);
       extra.exitCode = parseExitCode(exitM?.[1]);
       if (branchM) extra.branch = branchM[1];
       if (commitsM) extra.commits = Number(commitsM[1]);
