@@ -97,8 +97,16 @@ With no keys configured, the loop runs in honest degradation: triage uses the of
 
 1. **You start the shift** — one command. Each cycle scans the repo, triages with the model, and either delegates a fix to an isolated worktree, waits, or escalates. Nothing merges unless verification passes.
 2. **You read the morning report** — written into `runs/` by the crew itself, including what it could not do. Escalations are written in plain language because they are addressed to you.
-3. **You answer in the same ledger** — adjust the limits (`NIGHT_MAX_DELEGATIONS`), fix what is operational, and deliberately leave the code issues to the crew. A real operator response — written after the third night's report — is public at [`runs/human-response-2026-12-19.md`](runs/human-response-2026-12-19.md): the report flagged three regex issues and a delegation cap; the human raised the cap and left the regexes untouched — *"these belong to the crew"* — and the crew merged fixes for all three itself the next night — the merges are in this repo's public history.
+3. **You answer in the same ledger** — adjust the limits (`NIGHT_MAX_DELEGATIONS`), fix what is operational, and deliberately leave the code issues to the crew. The operator inbox (`npm run inbox`) renders the report and its escalations as a chat surface at `127.0.0.1:7749` — each answer lands verbatim in `runs/human-response-<date>.md`, the public ledger; the page is only a view, the files are the truth. Answered-ness is derived from the ledger itself, never stored as hidden state — `grep` the ledger and the page agree. A real operator response — written after the third night's report — is public at [`runs/human-response-2026-12-19.md`](runs/human-response-2026-12-19.md): the report flagged three regex issues and a delegation cap; the human raised the cap and left the regexes untouched — *"these belong to the crew"* — and the crew merged fixes for all three itself the next night — the merges are in this repo's public history.
 4. **The loop remembers** — delegation memory is written back into the log, so the next cycles reason over what already failed or merged. You are the escalation target, not the babysitter.
+
+**The operator inbox** — `npm run inbox`, then open `http://127.0.0.1:7749`:
+
+```bash
+npm run inbox        # serves the morning report + escalations as a chat surface
+```
+
+The morning digest renders as the crew wrote it; each escalation is a message bubble with a reply box. Your answer is appended to `runs/human-response-<date>.md` — the same file you could edit by hand, written in the same public format — and the loop's regular cycle commit carries it into git, so the crew's next cycles read it like any other ledger entry. Nothing is stored in the server: restart it, lose nothing, because there is nothing to lose. Binding is `127.0.0.1` by default; `NIGHT_INBOX_HOST`/`NIGHT_INBOX_PORT` override — binding beyond localhost means anyone who can reach the port can write into your ledger, which is your call to make.
 
 **Operational warnings, honestly:**
 - The loop **commits into the repository it runs in** (bookkeeping `night-run:` commits plus whatever the gate merges). Run it against a repository and branch you own, ideally a clone — never against a working tree with uncommitted work you care about.
@@ -125,6 +133,8 @@ npm install && npm run test:coverage && node ops/pull-the-plug.ts
 | `NIGHT_MAX_DELEGATIONS` | `3` | Max delegations per shift |
 | `CODING_CLI` | `tirion` | Headless coding CLI |
 | `GEMINI_API_KEY` | (empty) | API key for Gemini (echo works offline with zero keys) |
+| `NIGHT_INBOX_PORT` | `7749` | Operator inbox port |
+| `NIGHT_INBOX_HOST` | `127.0.0.1` | Operator inbox bind address |
 
 ## Limitations — what's real and what isn't
 
