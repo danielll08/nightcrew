@@ -798,3 +798,36 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261219-253 — 2026-12-19T18:20:38.696Z
+- Cycle cyc-20261219-253 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+
+- coverage: 93% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: ERROR
+- open-issues: 17 — top:
+  - [MAJOR] typescript:S9383 ops/notify-email.ts:235 — Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:364 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:423 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 90.2%
+
+
+## delegation memory
+- cyc-20261219-239: merged — Simplify the regular expression in ops/event-stream.ts:326 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-240: merged — Simplify the regular expression in ops/event-stream.ts:364 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-241: merged — Simplify the regular expression in ops/event-stream.ts:381 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-242: merged — Simplify the regular expression in ops/event-stream.ts:396 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-243: merged — Simplify the regular expression in ops/event-stream.ts:405 to comply with typescript:S8786 by reducing potential back...
+
+
+- git log: bcbbfc3 night-run: cycle cyc-20261219-252 | 57f44c7 night-run: cycle cyc-20261219-251 | 8c719d2 fix: honest silence exits zero — only a failed configured attempt is an error
+- triage: {"action": "delegate", "risk": "safe", "task": "Await the promise at ops/notify-email.ts:235 to comply with typescript:S9383.", "reason": "The issue is a simple, mechanical fix involving a missing await on a Promise, which is well-specified."}
+- model: google:gemini-3.1-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
