@@ -108,6 +108,8 @@ npm run inbox        # serves the morning report + escalations as a chat surface
 
 The morning digest renders as the crew wrote it; each escalation is a message bubble with a reply box. Your answer is appended to `runs/human-response-<date>.md` — the same file you could edit by hand, written in the same public format — and the loop's regular cycle commit carries it into git, so the crew's next cycles read it like any other ledger entry. Nothing is stored in the server: restart it, lose nothing, because there is nothing to lose. Binding is `127.0.0.1` by default; `NIGHT_INBOX_HOST`/`NIGHT_INBOX_PORT` override — binding beyond localhost means anyone who can reach the port can write into your ledger, which is your call to make.
 
+**Email notifications, optional** — when the shift completes, the loop can push one digest email (cycles, what happened, which escalations need you) so the report comes to you instead of waiting for you to look. Configure `NIGHT_SMTP_USER` + `NIGHT_SMTP_PASS` + `NIGHT_NOTIFY_TO` (a Gmail [app password](https://myaccount.google.com/apppasswords) works — no OAuth setup), or a full `NIGHT_SMTP_URL` for another provider. Unconfigured, the loop logs `notifications unconfigured` and carries on — silence is honest, not an error, the same degradation philosophy as the echo model. The email is the doorbell, not the conversation: replies still land in the ledger, by hand or through the inbox. One email per shift, never per escalation — scarcity applies to attention too.
+
 **Operational warnings, honestly:**
 - The loop **commits into the repository it runs in** (bookkeeping `night-run:` commits plus whatever the gate merges). Run it against a repository and branch you own, ideally a clone — never against a working tree with uncommitted work you care about.
 - Delegation workers spawn the coding CLI (`CODING_CLI`, default `tirion`) as a real process with real token spend on your configured endpoint. Cap it with `NIGHT_MAX_DELEGATIONS` — scarcity is a design feature, not a limitation.
@@ -135,6 +137,9 @@ npm install && npm run test:coverage && node ops/pull-the-plug.ts
 | `GEMINI_API_KEY` | (empty) | API key for Gemini (echo works offline with zero keys) |
 | `NIGHT_INBOX_PORT` | `7749` | Operator inbox port |
 | `NIGHT_INBOX_HOST` | `127.0.0.1` | Operator inbox bind address |
+| `NIGHT_SMTP_USER` / `NIGHT_SMTP_PASS` | (empty) | SMTP credentials for shift-complete digest email |
+| `NIGHT_NOTIFY_TO` | (empty) | Digest recipient — usually yourself |
+| `NIGHT_SMTP_URL` | (empty) | Alternative single-url form: `smtps://user:pass@host[:port]` |
 
 ## Limitations — what's real and what isn't
 

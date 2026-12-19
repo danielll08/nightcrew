@@ -334,6 +334,13 @@ export async function runCycle(stateOverride?: any, stateFileOverride?: string, 
     } catch (e) {
       console.error("morning report generation failed:", e);
     }
+    try {
+      const { notifyShiftComplete } = await import("./notify-email.ts");
+      const notice = await notifyShiftComplete(process.env.NIGHT_RUNS_DIR || RUNS_DIR());
+      console.log(notice.sent ? `notification sent to ${notice.to}` : `notification: ${notice.reason}`);
+    } catch (e) {
+      console.error("notification hook failed (non-fatal — the ledger is unaffected):", e);
+    }
     return { status: "shift_complete" };
   }
 
