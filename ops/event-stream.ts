@@ -361,7 +361,7 @@ export function parseShiftLog(markdown: unknown, options: ParseOptions = {}): Ev
     emitMemoryWrite(t, lineNo);
   }
   function handleMemoryLine(trimmed: string, t: string | null, lineNo: number): boolean {
-    const m = trimmed.match(/^-\s+(cyc-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)\s*:\s*([A-Za-z][\w-]*)\s*(?:[—–-]\s*(.*))?$/);
+    const m = trimmed.match(/^-\s+(cyc-[A-Za-z0-9-]+)\s*:\s*([A-Za-z][\w-]*)\s*(?:[—–-]\s*(.*))?$/);
     if (!m) return false;
     const targetCycleId = m[1];
     const outcome = m[2];
