@@ -2,7 +2,7 @@
 
 [![The live evidence page — regenerates itself every two hours from git history](assets/evidence-hero.png)](https://danielll08.github.io/nightcrew/)
 
-nightcrew fixes tech debt in its own codebase while the team is away — the same repository that operates the crew. Omega agents triage SonarQube findings and hand safe fixes to Tirion workers in isolated git worktrees. Nothing merges unless verification passes: the merge guard refuses more often than it merges — 31 refusals against 9 merges at last count and still growing, all public. SonarQube reports the quality gate independently on the scanned commit.
+nightcrew fixes tech debt in its own codebase while the team is away — the same repository that operates the crew. Omega agents triage SonarQube findings and hand safe fixes to Tirion workers in isolated git worktrees. Nothing merges unless verification passes: the merge guard refuses more often than it merges — 35 refusals against 18 merges at last count and still growing, all public. SonarQube reports the quality gate independently on the scanned commit.
 
 **Proof in one glance** — all links are real git objects, not screenshots of demos:
 - **Self-healing**: the crew triaged a security hotspot in its own operations code, reasoned that earlier failures were *infrastructure, not the task*, retried, and merged the fix itself — [`76c0a2b`](https://github.com/danielll08/nightcrew/commit/76c0a2b8cc7f2844f7d13ed6ba3eebbc082dbbd6)
@@ -21,7 +21,7 @@ nightcrew fixes tech debt in its own codebase while the team is away — the sam
 - **Delegation seam**: Safe delegation to headless coding CLI workers operating in isolated git worktrees.
 - **Crash-safe design**: Exactly-once journal execution with robust crash recovery.
 - **Honest morning reports**: Automated transparent reporting committed directly to the repo.
-- **Observable autonomy**: `ops/event-stream.ts` parses the crew's logs into a typed event stream (delegations, memory reads/writes, merges, refusals, crashes, restarts — 1,206 events across three nights) with 100% line coverage, and `docs/organism.js` renders that stream as a living ecosystem — the creature on the evidence page. Both are zero-dependency and reusable for your own agents: `node ops/event-stream.ts your-shift-log.md --out events.jsonl`.
+- **Observable autonomy**: `ops/event-stream.ts` parses the crew's logs into a typed event stream (delegations, memory reads/writes, merges, refusals, crashes, restarts — 1,206+ events across five nights) with 100% line coverage, and `docs/organism.js` renders that stream as a living ecosystem — the creature on the evidence page. Both are zero-dependency and reusable for your own agents: `node ops/event-stream.ts your-shift-log.md --out events.jsonl`.
 
 ## Architecture
 ```
@@ -70,7 +70,7 @@ merge: merged 3cb1a46f8ea739856acf74a84a242985774e65bc
 - cyc-20261217-124: merged — Fix typescript:S7773 in ops/morning-report.ts:68 ...
 ```
 
-The same loop can also end in a refusal: oversized diff, failed verification, or an approval-gated risk — and the refusal, not the merge, is what makes the merges worth anything. 31 refusals are in the logs next to the 9 merges, each with the guard's reason.
+The same loop can also end in a refusal: oversized diff, failed verification, or an approval-gated risk — and the refusal, not the merge, is what makes the merges worth anything. 35 refusals are in the logs next to the 18 merges, each with the guard's reason.
 
 ## The crash-safety proof
 `pull-the-plug` simulates an abrupt SIGKILL mid-workflow. The exactly-once journal via idempotency guard ensures zero duplicate operations.
@@ -149,7 +149,7 @@ npm install && npm run test:coverage && node ops/pull-the-plug.ts
 - **Verification is conservative by construction.** If a delegation's worktree lacks installed dependencies, verification counts as failed and the merge is refused. This produces honest refusals at the cost of some good work dying in the guard — visible in the refusal count.
 - **Free-tier model quota is the binding operational constraint.** When the daily cap is hit, cycles continue but triage logs `unavailable` verbatim instead of fabricating decisions — the morning report of night three documents a quota-dead shift honestly rather than hiding it.
 - **The night supervisor script (`night-supervisor.sh`) lives outside this repo** because it is machine-specific operational scaffolding; the crash/restart evidence it produced is in the public logs.
-- **Not everything the crew attempted succeeded.** 31 refusals against 9 merges at last count — the ratio is the point: the gate is real.
+- **Not everything the crew attempted succeeded.** 35 refusals against 18 merges at last count — the ratio is the point: the gate is real.
 
 ## Where every credential lives
 
