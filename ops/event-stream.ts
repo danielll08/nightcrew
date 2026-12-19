@@ -285,7 +285,7 @@ export function parseShiftLog(markdown: unknown, options: ParseOptions = {}): Ev
       if (!currentCycleId) { currentCycleId = cycleId; cycleState = newCycleState(cycleId); }
     }
     const ev = makeEvent("scan", payload || `Cycle ${cycleId} scan`, t, cycleId, file, lineNo);
-    const rc = payload.match(/(\d+)\s+recent commits/i);
+    const rc = payload.match(/(?:^|\D)(\d+)\s+recent commits/i);
     const cf = payload.match(/crew:\s*(\d+)\s+files/i);
     const of = payload.match(/ops:\s*(\d+)\s+files/i);
     if (rc) ev.recentCommits = Number(rc[1]);
