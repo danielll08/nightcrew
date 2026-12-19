@@ -277,6 +277,10 @@ function seekFrame(t) {
     cv.width = Math.round(dw * dpr); cv.height = Math.round(dh * dpr);
   }
   const sc = Math.min(cv.width / W, cv.height / H);
+  // paint the whole backing store first (incl. letterbox bars) so no stale/unpainted pixels survive
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#04060b';
+  ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.setTransform(sc, 0, 0, sc, (cv.width - W * sc) / 2, (cv.height - H * sc) / 2);
   ctx.clearRect(0, 0, W, H);
   const bg = ctx.createRadialGradient(W*0.45, H*0.5, 0, W*0.45, H*0.5, W*0.75);
