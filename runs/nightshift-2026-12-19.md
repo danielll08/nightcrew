@@ -70,3 +70,39 @@ Built-with: Tirion
 - merge: merged b267f7377b9a1bd7f3a5b0dc7ed108f4b14d5504
 
 Built-with: Tirion
+
+## Cycle cyc-20261219-232 — 2026-12-19T11:59:32.777Z
+- Cycle cyc-20261219-232 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+
+- coverage: 94% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: OK
+- open-issues: 20 — top:
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:280 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:288 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:302 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 90.6%
+
+
+## delegation memory
+- cyc-20261218-192: verification-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261218-193: merged — candidate: address oldest todo (todo-candidate)
+- cyc-20261218-194: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261219-230: cli-failed — Simplify the regular expression in ops/event-stream.ts:280 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-231: merged — Simplify the regular expression in ops/event-stream.ts:280 to comply with typescript:S8786 by reducing potential back...
+
+
+- git log: d1bd759 night-run: cycle cyc-20261219-231 | b267f73 merge(night-run): cyc-20261219-231 delegation — Simplify the regular expression in ops/event-strea | 3d32267 fix: simplify scan line regex to reduce backtracking
+- triage: {"action": "delegate", "risk": "safe", "task": "Simplify the regular expression in ops/event-stream.ts:288 to comply with typescript:S8786 by reducing potential backtracking.", "reason": "This is a mechanical refactoring of a regex identified by sonar as having super-linear performance, following the pattern of a recently merged successful fix."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261219-232, +1 commits vs main
+- verification: passed
+- cli tail: }},"provider":"openai","configured_model":"deepseek-v4.1-flash","effective_model":"deepseek-v4.1-flash","memory_extraction_route":{"provider":"openai","model":"deepseek-v4.1-flash"},"model_steps":14,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: merged fbdbc758613c942de9c1cf0e430974b0b1cd50a3
+
+Built-with: Tirion
