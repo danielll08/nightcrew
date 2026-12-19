@@ -129,6 +129,92 @@ function crystal(x, y, size, rot, color, alpha, lit) {
   if (lit) glow3(x, y, size*0.9, color, alpha*0.8);
 }
 
+// ---------- pseudo-3d crystal: rotating hexagonal bipyramid wireframe ----------
+// orthographic projection with depth cueing; faces painted back-to-front (painter's
+// algorithm) at low alpha for volume. deterministic in ft — video-safe.
+function crystal3d(x, y, size, baseRot, color, alpha, lit, ft, seed) {
+  if (alpha <= 0.01) return;
+  // vertex model: two apexes + hexagonal ring
+  const verts = [];
+  verts.push([0, -1.35, 0]);           // 0 top apex
+  verts.push([0, 1.35, 0]);            // 1 bottom apex
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2;
+    verts.push([Math.cos(a), 0, Math.sin(a)]);   // 2..7 ring
+  }
+  // rotation — slow majestic yaw + slight tumble; each crystal own speed/phase
+  const spd = 0.22 + prand(seed * 3.7) * 0.1;
+  const yaw = baseRot + ft * spd;
+  const tilt = 0.44 + Math.sin(ft * 0.21 + seed * 2.3) * 0.09;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const ct = Math.cos(tilt), st = Math.sin(tilt);
+  const proj = verts.map(([vx, vy, vz]) => {
+    const x1 = vx * cy + vz * sy;
+    const z1 = -vx * sy + vz * cy;
+    const y2 = vy * ct - z1 * st;
+    const z2 = vy * st + z1 * ct;
+    return [x1, y2, z2];
+  });
+  const bobY = Math.sin(ft * 0.5 + seed) * 2.2;
+  const cx = x * SX, cyy = (y + bobY) * SX;
+  const s = size * SX;
+  // faces: [v indices] — 6 upper triangles + 6 lower triangles
+  const faces = [];
+  for (let i = 0; i < 6; i++) {
+    const a = 2 + i, b = 2 + ((i + 1) % 6);
+    faces.push([0, a, b]);   // upper
+    faces.push([1, b, a]);   // lower
+  }
+  // painter's sort by mean z (back first)
+  const fz = faces.map((f, i) => {
+    const z = (proj[f[0]][2] + proj[f[1]][2] + proj[f[2]][2]) / 3;
+    return [z, i];
+  }).sort((p, q) => p[0] - q[0]);
+  ctx.save();
+  // faces first — volume
+  for (const [z, fi] of fz) {
+    const f = faces[fi];
+    const depth = (z + 1.5) / 3;   // 0 back — 1 front
+    ctx.beginPath();
+    f.forEach((vi, k) => {
+      const p = proj[vi];
+      const px = cx + p[0] * s, py = cyy + p[1] * s;
+      k ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    });
+    ctx.closePath();
+    const g = ctx.createRadialGradient(cx, cyy, 0, cx, cyy, s * 1.5);
+    g.addColorStop(0, color);
+    g.addColorStop(1, 'rgba(6,8,14,0.9)');
+    ctx.fillStyle = g;
+    ctx.globalAlpha = alpha * (lit ? 0.5 : 0.3) * (0.4 + depth * 0.6);
+    ctx.fill();
+  }
+  // edges — depth-cued width and alpha
+  const edges = [];
+  for (let i = 0; i < 6; i++) {
+    const a = 2 + i, b = 2 + ((i + 1) % 6);
+    edges.push([0, a]); edges.push([1, a]); edges.push([a, b]);
+  }
+  for (const [ea, eb] of edges) {
+    const pa = proj[ea], pb = proj[eb];
+    const z = (pa[2] + pb[2]) / 2;
+    const depth = (z + 1.5) / 3;
+    ctx.beginPath();
+    ctx.moveTo(cx + pa[0] * s, cyy + pa[1] * s);
+    ctx.lineTo(cx + pb[0] * s, cyy + pb[1] * s);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = (0.7 + depth * 1.1) * SX * (lit ? 1.25 : 1);
+    ctx.globalAlpha = alpha * (lit ? 1.0 : 0.8) * (0.3 + depth * 0.7);
+    ctx.stroke();
+  }
+  // inner glint — the memory core
+  if (lit) {
+    glow3(x, y + bobY / SX, size * 0.55, color, alpha * 0.85);
+  }
+  ctx.restore();
+  glow(x, y + bobY / SX, size * (lit ? 3.4 : 2.4), color, alpha * (lit ? 0.6 : 0.3));
+}
+
 // ---------- events ----------
 // window.ECO_EVENTS injected by ecodata-*.js (generated from real shift logs);
 // falls back to a small synthetic demo when absent.
@@ -353,9 +439,9 @@ function seekFrame(t) {
   let memLit = 0.25;
   memEvents.forEach(et => { const d = ft - et; if (d > 0 && d < 1.4) memLit = Math.max(memLit, 1 - d/1.4); });
   const memAlpha = lerp(1, 0.25, freezeF);
-  crystal(L.memory.x, L.memory.y, 44, 0.3, C.memory, 0.95 * memAlpha, memLit > 0.4);
-  crystal(L.memory.x - 46, L.memory.y + 34, 26, 0.9, C.memory, 0.75 * memAlpha, memLit > 0.55);
-  crystal(L.memory.x + 44, L.memory.y + 38, 20, 1.7, C.memory, 0.65 * memAlpha, memLit > 0.7);
+  crystal3d(L.memory.x, L.memory.y, 44, 0.3, C.memory, 0.95 * memAlpha, memLit > 0.4, ft, 11);
+  crystal3d(L.memory.x - 46, L.memory.y + 34, 26, 0.9, C.memory, 0.75 * memAlpha, memLit > 0.55, ft, 23);
+  crystal3d(L.memory.x + 44, L.memory.y + 38, 20, 1.7, C.memory, 0.65 * memAlpha, memLit > 0.7, ft, 37);
 
   // memory beams: reads flow crystal→agents, writes flow agents→crystal
   EVENTS.filter(e => e.type === 'memread' || e.type === 'memwrite').forEach(e => {
@@ -502,7 +588,7 @@ function seekFrame(t) {
     const birthF = n.born > 0 ? easeOut(clamp((ft - (n.born - 1.2))/1.2, 0, 1)) : 1;
     if (birthF <= 0) return;
     const baseA = n.old ? 0.5 : 0.85;
-    crystal(n.x, n.y, n.size * birthF, prand(i*7)*3, C.chain, Math.min(1, baseA*1.35) * birthF * gateA, isNew || !n.old && prand(i) > 0.4);
+    crystal3d(n.x, n.y, n.size * birthF, prand(i*7)*3, C.chain, Math.min(1, baseA*1.35) * birthF * gateA, isNew || !n.old && prand(i) > 0.4, ft, i * 13 + 5);
     if (i > 0) {
       const nodes = chainNodes(ft);
       const prev = nodes[i-1];
