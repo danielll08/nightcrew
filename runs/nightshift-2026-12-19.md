@@ -1260,3 +1260,36 @@ Built-with: Tirion
 delegation skipped: quota reached
 
 Built-with: Tirion
+
+## Cycle cyc-20261219-267 — 2026-12-19T21:51:25.469Z
+- Cycle cyc-20261219-267 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+
+- coverage: 93% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: OK
+- open-issues: 16 — top:
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:364 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:423 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:453 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 90.1%
+
+
+## delegation memory
+- cyc-20261219-239: merged — Simplify the regular expression in ops/event-stream.ts:326 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-240: merged — Simplify the regular expression in ops/event-stream.ts:364 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-241: merged — Simplify the regular expression in ops/event-stream.ts:381 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-242: merged — Simplify the regular expression in ops/event-stream.ts:396 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-243: merged — Simplify the regular expression in ops/event-stream.ts:405 to comply with typescript:S8786 by reducing potential back...
+
+
+- git log: 1811a98 night-run: cycle cyc-20261219-266 | 282f985 night-run: cycle cyc-20261219-265 | 4c20eb3 docs: refresh live evidence page
+- triage: {"action": "delegate", "risk": "safe", "task": "Simplify the regular expression in ops/event-stream.ts:364 to comply with typescript:S8786 by reducing potential backtracking.", "reason": "This is a mechanical refactoring of a specific regex identified by static analysis as having performance issues, consistent with previous successfully merged fixes."}
+- model: google:gemini-3.1-flash-lite
+delegation skipped: quota reached
+
+Built-with: Tirion
