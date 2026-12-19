@@ -301,7 +301,7 @@ export function parseShiftLog(markdown: unknown, options: ParseOptions = {}): Ev
     if (!clean || /^(none|no git output)$/i.test(clean)) return;
     const tokens = clean.split("|").map((s) => s.trim()).filter(Boolean);
     for (const token of tokens) {
-      const m = token.match(/^([0-9a-f]{7,64})(?:\s+(.*))?$/i);
+      const m = token.match(/^([0-9a-f]{7,64})(?:\s+(\S.*))?$/i);
       if (m) {
         const hash = m[1];
         const subject = (m[2] || "").trim();
