@@ -98,7 +98,7 @@ npm install && npm run test:coverage && node ops/pull-the-plug.ts
 | `NIGHT_MODEL` | `echo offline` | Model provider identifier |
 | `NIGHT_CYCLE_MINUTES` | `15` | Minutes per cycle |
 | `NIGHT_SHIFT_HOURS` | `6.5` | Total shift duration |
-| `NIGHT_MAX_DELEGATIONS` | `5` | Max delegations per shift |
+| `NIGHT_MAX_DELEGATIONS` | `3` | Max delegations per shift |
 | `CODING_CLI` | `tirion` | Headless coding CLI |
 | `GEMINI_API_KEY` | (empty) | API key for Gemini (echo works offline with zero keys) |
 
@@ -117,7 +117,7 @@ npm install && npm run test:coverage && node ops/pull-the-plug.ts
 No secrets are committed anywhere in this repo's history. `SONAR_TOKEN`, model API keys and the target-repo configuration live only in local environment files on the operating machine (see `.env.example` for the shape). SonarCloud project configuration is in `sonar-project.properties` — it contains no secrets.
 
 ## Honest build disclosure
-Product code authored by Tirion (headless coding agent) executing machine-written work orders during the hackathon window. The orchestrating machine wrote prompts and operational scripts (`night-supervisor.sh` lives outside this repo, disclosed). Every commit carries the `Built-with: Tirion` trailer. Gemini free tier powered the models. No secrets are committed. MIT license.
+Product code authored by Tirion (headless coding agent) executing machine-written work orders during the hackathon window. The orchestrating machine wrote prompts and operational scripts (`night-supervisor.sh` lives outside this repo, disclosed). Every commit carries the `Built-with: Tirion` trailer. Triage ran on Gemini free tier; delegation workers ran deepseek-v4.1-flash through an OpenAI-compatible endpoint. No secrets are committed. MIT license.
 
 ## The evidence chain
 The `runs/` folder contains cycle reports committed live during shifts (including failures) and morning reports (`runs/morning-report-*.md`). The log is the product's honesty surface.
