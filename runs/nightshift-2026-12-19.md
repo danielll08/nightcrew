@@ -316,3 +316,39 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261219-239 — 2026-12-19T14:18:07.446Z
+- Cycle cyc-20261219-239 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+
+- coverage: 94% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: OK
+- open-issues: 20 — top:
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:304 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:326 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:364 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 90.6%
+
+
+## delegation memory
+- cyc-20261219-232: merged — Simplify the regular expression in ops/event-stream.ts:288 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-233: verification-failed — Simplify the regular expression in ops/event-stream.ts:302 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-236: cli-failed — Simplify the regular expression in ops/event-stream.ts:302 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-237: merged — Simplify the regular expression in ops/event-stream.ts:304 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-238: cli-failed — Simplify the regular expression in ops/event-stream.ts:326 to comply with typescript:S8786 by reducing potential back...
+
+
+- git log: c614dbd night-run: cycle cyc-20261219-238 | 953e452 docs: run your own night shift — operator entrypoint, validated zero-key path, env table correction | 49158a7 night-run: cycle cyc-20261219-237
+- triage: {"action": "delegate", "risk": "safe", "task": "Simplify the regular expression in ops/event-stream.ts:326 to comply with typescript:S8786 by reducing potential backtracking.", "reason": "The task is a well-defined mechanical fix for a code quality issue, following a previous cli-failure which is not evidence of the task being inherently risky."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261219-239, +1 commits vs main
+- verification: passed
+- cli tail: }},"provider":"openai","configured_model":"deepseek-v4.1-flash","effective_model":"deepseek-v4.1-flash","memory_extraction_route":{"provider":"openai","model":"deepseek-v4.1-flash"},"model_steps":11,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: merged f5000fa8bcfea10d4ad0e86a51375a0b2a6d8101
+
+Built-with: Tirion

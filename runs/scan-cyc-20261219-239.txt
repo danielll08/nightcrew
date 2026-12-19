@@ -1,0 +1,24 @@
+Cycle cyc-20261219-239 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+
+- coverage: 94% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: OK
+- open-issues: 20 — top:
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:304 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:326 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:364 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 90.6%
+
+
+## delegation memory
+- cyc-20261219-232: merged — Simplify the regular expression in ops/event-stream.ts:288 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-233: verification-failed — Simplify the regular expression in ops/event-stream.ts:302 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-236: cli-failed — Simplify the regular expression in ops/event-stream.ts:302 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-237: merged — Simplify the regular expression in ops/event-stream.ts:304 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-238: cli-failed — Simplify the regular expression in ops/event-stream.ts:326 to comply with typescript:S8786 by reducing potential back...
+
