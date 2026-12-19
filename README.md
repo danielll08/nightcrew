@@ -72,9 +72,10 @@ The same loop can also end in a refusal: oversized diff, failed verification, or
 
 ## The crash-safety proof
 `pull-the-plug` simulates an abrupt SIGKILL mid-workflow. The exactly-once journal via idempotency guard ensures zero duplicate operations.
-Judge reproduction:
+Judge reproduction (fresh clone, Node ≥ 22.18):
 ```bash
-node ops/pull-the-plug.ts
+git clone https://github.com/danielll08/nightcrew && cd nightcrew
+npm install && node ops/pull-the-plug.ts
 ```
 Expected journal shape: `k1`, `k2`, `CRASH`, `RESUME`, `k3`, `k4` (all counts exactly 1).
 
