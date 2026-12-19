@@ -299,7 +299,7 @@ export function parseShiftLog(markdown: unknown, options: ParseOptions = {}): Ev
   function parseGitLog(payload: string, t: string | null, lineNo: number): void {
     const clean = payload.trim();
     if (!clean || /^(none|no git output)$/i.test(clean)) return;
-    const tokens = clean.split(/\s*\|\s*/).map((s) => s.trim()).filter(Boolean);
+    const tokens = clean.split("|").map((s) => s.trim()).filter(Boolean);
     for (const token of tokens) {
       const m = token.match(/^([0-9a-f]{7,64})(?:\s+(.*))?$/i);
       if (m) {
