@@ -147,7 +147,7 @@ footer strong { color: var(--text); }
       <p class="eyebrow">nightcrew — live evidence — this page regenerates as the crew works</p>
       <h1>Don't trust our video.<br><span class="accent">Watch it work right now.</span></h1>
       <p class="lede">The crew's cycle log, quality gate, merge decisions and failures are rendered directly from the repository evidence chain. <strong>No demo choreography.</strong></p>
-      <p class="generated">generated <strong>2026-12-19 22:45:27 UTC+7</strong> · 2026-12-19 15:45:27 UTC · sonar mode: <strong>fallback</strong></p>
+      <p class="generated">generated <strong>2026-12-20 00:15:12 UTC+7</strong> · 2026-12-19 17:15:12 UTC · sonar mode: <strong>live</strong></p>
     </div>
   </header>
 
@@ -168,31 +168,31 @@ footer strong { color: var(--text); }
       <article class="metric good">
         <div class="label">quality gate</div>
         <div class="value">OK</div>
-        <div class="sub">log · project danielll08_nightcrew</div>
+        <div class="sub">live · project danielll08_nightcrew</div>
       </article>
       <article class="metric bad">
         <div class="label">open issues</div>
-        <div class="value">18</div>
-        <div class="sub">log</div>
+        <div class="value">16</div>
+        <div class="sub">live · top: MAJOR typescript:S8786 ops/event-stream.ts:364</div>
       </article>
       <article class="metric blue">
         <div class="label">coverage</div>
-        <div class="value">90.6%</div>
-        <div class="sub">log · Sonar measured coverage</div>
+        <div class="value">90.2%</div>
+        <div class="sub">live · Sonar measured coverage</div>
       </article>
       <article class="metric blue">
         <div class="label">cycles completed total</div>
-        <div class="value">266</div>
+        <div class="value">272</div>
         <div class="sub">4 nightshift logs · morning-report total 253 — inspect honestly</div>
       </article>
       <article class="metric blue">
         <div class="label">last cycle</div>
-        <div class="value">cyc-20261219-242</div>
-        <div class="sub">2026-12-19T15:26:46.942Z · nightshift-2026-12-19.md</div>
+        <div class="value">cyc-20261219-248</div>
+        <div class="sub">2026-12-19T17:05:21.515Z · nightshift-2026-12-19.md</div>
       </article>
       <article class="metric good">
         <div class="label">delegations merged / refused</div>
-        <div class="value">17 / 35</div>
+        <div class="value">18 / 35</div>
         <div class="sub">unique cycle outcomes · refusal = verification failed or merge skipped</div>
       </article>
     </div>
@@ -210,7 +210,7 @@ footer strong { color: var(--text); }
           <li><strong>4</strong> nightshift logs: nightshift-2026-12-16.md, nightshift-2026-12-17.md, nightshift-2026-12-18.md, nightshift-2026-12-19.md</li>
           <li><strong>3</strong> morning reports: morning-report-2026-12-16.md, morning-report-2026-12-17.md, morning-report-2026-12-18.md</li>
           <li>latest cycle log in git: <a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md">nightshift-2026-12-19.md</a></li>
-          <li>last logged Sonar scan from <strong>cyc-20261219-242</strong> · API note: SONAR_TOKEN missing from generator environment</li>
+          <li>last logged Sonar scan from <strong>cyc-20261219-248</strong></li>
         </ul>
       </div>
       <div>
@@ -230,56 +230,48 @@ footer strong { color: var(--text); }
       <p>markdown copied from nightshift-2026-12-19.md; whitespace and failure wording preserved</p>
     </div>
     <div class="cycle-list">
-<article class="cycle-card" id="cycle-cyc-20261219-242">
-      <div class="cycle-meta"><span>latest cycle entry — verbatim</span><strong>cyc-20261219-242</strong><time>2026-12-19T15:26:46.942Z</time></div>
-      <pre>## Cycle cyc-20261219-242 — 2026-12-19T15:26:46.942Z
-- Cycle cyc-20261219-242 scan: 10 recent commits, crew: 5 files, ops: 7 files
+<article class="cycle-card" id="cycle-cyc-20261219-248">
+      <div class="cycle-meta"><span>latest cycle entry — verbatim</span><strong>cyc-20261219-248</strong><time>2026-12-19T17:05:21.515Z</time></div>
+      <pre>## Cycle cyc-20261219-248 — 2026-12-19T17:05:21.515Z
+- Cycle cyc-20261219-248 scan: 10 recent commits, crew: 5 files, ops: 7 files
 ## candidates
 
-- coverage: 94% (fresh)
+- coverage: 93% (fresh)
 - incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
 - stale-worktrees: 0
     
 
 ## sonar
 - gate: OK
-- open-issues: 18 — top:
+- open-issues: 16 — top:
   - [MAJOR] typescript:S8786 ops/event-stream.ts:364 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
-  - [MAJOR] typescript:S8786 ops/event-stream.ts:396 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
-  - [MAJOR] typescript:S8786 ops/event-stream.ts:405 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
-- coverage: 90.6%
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:423 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:453 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 90.2%
 
 
 ## delegation memory
-- cyc-20261219-237: merged — Simplify the regular expression in ops/event-stream.ts:304 to comply with typescript:S8786 by reducing potential back...
-- cyc-20261219-238: cli-failed — Simplify the regular expression in ops/event-stream.ts:326 to comply with typescript:S8786 by reducing potential back...
 - cyc-20261219-239: merged — Simplify the regular expression in ops/event-stream.ts:326 to comply with typescript:S8786 by reducing potential back...
 - cyc-20261219-240: merged — Simplify the regular expression in ops/event-stream.ts:364 to comply with typescript:S8786 by reducing potential back...
 - cyc-20261219-241: merged — Simplify the regular expression in ops/event-stream.ts:381 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-242: merged — Simplify the regular expression in ops/event-stream.ts:396 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-243: merged — Simplify the regular expression in ops/event-stream.ts:405 to comply with typescript:S8786 by reducing potential back...
 
 
-- git log: 1cd0133 docs: refresh live evidence page | 19cf097 night-run: cycle cyc-20261219-241 | cd1644f merge(night-run): cyc-20261219-241 delegation — Simplify the regular expression in ops/event-strea
-- triage: {
-  &quot;action&quot;: &quot;delegate&quot;,
-  &quot;risk&quot;: &quot;safe&quot;,
-  &quot;task&quot;: &quot;Simplify the regular expression in ops/event-stream.ts:396 to comply with typescript:S8786 by reducing potential backtracking.&quot;,
-  &quot;reason&quot;: &quot;This is a mechanical, scoped fix for a identified performance issue, following a successful pattern of similar fixes in the delegation memory.&quot;
-}
+- git log: f9521ea docs: operator inbox design — the human-in-the-loop surface | c7bea35 night-run: cycle cyc-20261219-247 | c9031bd night-run: cycle cyc-20261219-246
+- triage: {&quot;action&quot;: &quot;delegate&quot;, &quot;risk&quot;: &quot;safe&quot;, &quot;task&quot;: &quot;Simplify the regular expression in ops/event-stream.ts:364 to comply with typescript:S8786 by reducing potential backtracking.&quot;, &quot;reason&quot;: &quot;This is a mechanical refactoring of a specific, identified issue following a pattern of previously successful resolutions.&quot;}
 - model: google:gemini-3.1-flash-lite
-- delegation: spawned - cli exit 0, branch night/cyc-20261219-242, +1 commits vs main
-- verification: passed
-- cli tail: ]}},&quot;provider&quot;:&quot;openai&quot;,&quot;configured_model&quot;:&quot;deepseek-v4.1-flash&quot;,&quot;effective_model&quot;:&quot;deepseek-v4.1-flash&quot;,&quot;memory_extraction_route&quot;:{&quot;provider&quot;:&quot;openai&quot;,&quot;model&quot;:&quot;deepseek-v4.1-flash&quot;},&quot;model_steps&quot;:6,&quot;sandbox_degraded&quot;:false,&quot;approval_bypass&quot;:false,&quot;effective_restrictions&quot;:{&quot;max_model_requests&quot;:40}} 
-- merge: merged c6b32ee3a3fac2db7eecca3e18e7e62c99483fcc
+delegation skipped: quota reached
 
 Built-with: Tirion</pre>
     </article>
     </div>
     <h3>Earlier cycles in the public ledger</h3>
     <ul class="fact-list">
-        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md#cycle-cyc-20261219-241-2026-12-19t150407811z">cyc-20261219-241</a> · 2026-12-19T15:04:07.811Z</li>
-        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md#cycle-cyc-20261219-240-2026-12-19t144045365z">cyc-20261219-240</a> · 2026-12-19T14:40:45.365Z</li>
-        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md#cycle-cyc-20261219-239-2026-12-19t141807446z">cyc-20261219-239</a> · 2026-12-19T14:18:07.446Z</li>
-        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md#cycle-cyc-20261219-238-2026-12-19t135416053z">cyc-20261219-238</a> · 2026-12-19T13:54:16.053Z</li>
+        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md#cycle-cyc-20261219-247-2026-12-19t165018132z">cyc-20261219-247</a> · 2026-12-19T16:50:18.132Z</li>
+        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md#cycle-cyc-20261219-246-2026-12-19t163514591z">cyc-20261219-246</a> · 2026-12-19T16:35:14.591Z</li>
+        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md#cycle-cyc-20261219-245-2026-12-19t162009218z">cyc-20261219-245</a> · 2026-12-19T16:20:09.218Z</li>
+        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md#cycle-cyc-20261219-244-2026-12-19t160505557z">cyc-20261219-244</a> · 2026-12-19T16:05:05.557Z</li>
     </ul>
   </section>
 
