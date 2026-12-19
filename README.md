@@ -1,5 +1,7 @@
 # nightcrew
 
+[![The live evidence page — regenerates itself every two hours from git history](assets/evidence-hero.png)](https://danielll08.github.io/nightcrew/)
+
 nightcrew fixes tech debt in its own codebase while the team is away — the same repository that operates the crew. Omega agents triage SonarQube findings and hand safe fixes to Tirion workers in isolated git worktrees. Nothing merges unless verification passes: the merge guard refuses more often than it merges — 31 refusals against 9 merges at last count and still growing, all public. SonarQube reports the quality gate independently on the scanned commit.
 
 **Proof in one glance** — all links are real git objects, not screenshots of demos:
