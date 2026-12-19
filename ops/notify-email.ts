@@ -236,5 +236,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     console.log(r.sent ? `notification sent to ${r.to}` : `notification not sent — ${r.reason}`);
     // honest silence is not a failure: only an smtp error (a configured attempt that failed) exits nonzero
     process.exit(r.sent || !r.reason?.startsWith("smtp failed") ? 0 : 1);
+  }, (e) => {
+    console.error(`notification error — ${e instanceof Error ? e.message : e}`);
+    process.exit(1);
   });
 }
