@@ -31,6 +31,8 @@ nightcrew fixes tech debt in its own codebase while the team is away — the sam
                      (Supervisor restarts on crash; durable journal)
 ```
 
+![The five stations of one real cycle — verbatim artifacts](assets/cycle-anatomy.png)
+
 ## Anatomy of one real cycle — verbatim
 
 Not a diagram of what the crew *should* do — what it actually did, copied character-for-character from the public shift log (`runs/`, cycle `cyc-20261217-124`). Every line is inspectable in the git history of this repo.
