@@ -175,3 +175,36 @@ Built-with: Tirion
 
 
 Built-with: Tirion
+
+## Cycle cyc-20261219-235 — 2026-12-19T12:54:06.875Z
+- Cycle cyc-20261219-235 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+
+- coverage: 94% (fresh)
+- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 0
+    
+
+## sonar
+- gate: OK
+- open-issues: 20 — top:
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:280 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:288 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:302 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 90.6%
+
+
+## delegation memory
+- cyc-20261218-194: cli-failed — generate fresh coverage (coverage-gap): regenerate the coverage artifact and confirm it is no longer stale.
+- cyc-20261219-230: cli-failed — Simplify the regular expression in ops/event-stream.ts:280 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-231: merged — Simplify the regular expression in ops/event-stream.ts:280 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-232: merged — Simplify the regular expression in ops/event-stream.ts:288 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261219-233: verification-failed — Simplify the regular expression in ops/event-stream.ts:302 to comply with typescript:S8786 by reducing potential back...
+
+
+- git log: 7c6b6ce night-run: cycle cyc-20261219-234 | 81dcb09 merge(night-run): cyc-20261219-233 delegation — Recovered orphaned delegation cyc-20261219-233 | be88f87 night-run: cycle cyc-20261219-233
+- triage: {"action": "idle", "risk": "safe", "task": "none", "reason": "The remaining issue (typescript:S8786 on ops/event-stream.ts:302) recently failed verification despite previous similar merges, and the delegation infrastructure has shown repeated cli-failed outcomes recently; it is safer to wait for the system to stabilize."}
+- model: google:gemini-3.1-flash-lite
+
+
+Built-with: Tirion
