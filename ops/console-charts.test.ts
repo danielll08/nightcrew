@@ -52,7 +52,7 @@ describe("svgOutcomeBars", () => {
     const svg = svgOutcomeBars(nights);
     // the first merged segment (2 of max 20 cycles) should be half the width of the
     // second night's merged segment at the same scale — widths appear as rect width attrs
-    const widths = [...svg.matchAll(/width="([\d.]+)" height="15" class="ob-merged"/g)].map((m) => Number.parseFloat(m[1]));
+    const widths = [...svg.matchAll(/width="([\d.]+)" height="15" rx="2.5" class="ob-merged"/g)].map((m) => Number.parseFloat(m[1]));
     strictEqual(widths.length, 2);
     ok(Math.abs(widths[1] / widths[0] - 5 / 2) < 0.01, `proportional (got ${widths[0]}, ${widths[1]})`);
   });
@@ -80,7 +80,7 @@ describe("svgTickTimeline", () => {
     strictEqual((svg.match(/tt-merged/g) || []).length, 1);
     strictEqual((svg.match(/tt-refused/g) || []).length, 1);
     strictEqual((svg.match(/tt-quota-skipped/g) || []).length, 1);
-    ok(svg.includes('stroke-width="2.6"'), "merge tick emphasized");
+    ok(svg.includes('stroke-width="2.8"'), "merge tick emphasized");
   });
 
   it("carries cycle identity in the tick title for hover truth", () => {

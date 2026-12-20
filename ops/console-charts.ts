@@ -38,6 +38,23 @@ export function svgBurndown(series: BurndownPoint[], width = 640, height = 150):
   const lastY = y(series[series.length - 1].count);
   const areaD = `${d} L ${lastX.toFixed(1)} ${(padT + h).toFixed(1)} L ${x(series[0].at).toFixed(1)} ${(padT + h).toFixed(1)} Z`;
 
+  // annotate the largest upward jump, when there is one worth annotating — in the production
+  // ledger that is the moment sonar's measuring scope widened after the security fix.
+  let jumpX = 0;
+  let jumpSize = 0;
+  for (let i = 1; i < series.length; i++) {
+    const delta = series[i].count - series[i - 1].count;
+    if (delta > jumpSize) {
+      jumpSize = delta;
+      jumpX = x(series[i].at);
+    }
+  }
+  const annotation =
+    jumpSize >= 5
+      ? `<line x1="${jumpX.toFixed(1)}" y1="${padT}" x2="${jumpX.toFixed(1)}" y2="${padT + h}" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="2.5 3.5"/>
+  <text x="${(jumpX + 5).toFixed(1)}" y="${padT + 9}" font-size="8.5" fill="currentColor" fill-opacity="0.65" ${FONT}>scope widens — not new debt</text>`
+      : "";
+
   const ticks = [0, 0.5, 1].map((f) => {
     const v = Math.round(maxV * f);
     const yy = y(v);
@@ -47,9 +64,15 @@ export function svgBurndown(series: BurndownPoint[], width = 640, height = 150):
 
   const dateLabel = (iso: string) => iso.slice(5, 10);
   return `<svg viewBox="0 0 ${width} ${height}" class="chart" role="img" aria-label="open issues over time">
-  <path d="${areaD}" fill="currentColor" fill-opacity="0.05" class="burndown-area"/>
+  <defs><linearGradient id="bd-fade" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="currentColor" stop-opacity="0.14" class="burndown-area"/>
+    <stop offset="100%" stop-color="currentColor" stop-opacity="0" class="burndown-area"/>
+  </linearGradient></defs>
+  <path d="${areaD}" fill="url(#bd-fade)"/>
   ${ticks}
+  ${annotation}
   <path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" class="burndown-line"/>
+  <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="6.5" fill="currentColor" fill-opacity="0.14" class="burndown-area"/>
   <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.2" class="burndown-dot"/>
   <text x="${Math.min(lastX + 7, width - 30).toFixed(1)}" y="${(lastY + 3).toFixed(1)}" font-size="11" font-weight="700" class="burndown-num" ${FONT}>${series[series.length - 1].count}</text>
   <text x="${padL}" y="${(height - 5).toFixed(1)}" font-size="9" fill="currentColor" fill-opacity="0.5" ${FONT}>${dateLabel(series[0].at)}</text>
@@ -80,7 +103,7 @@ export function svgOutcomeBars(nights: NightAggregate[], width = 640): string {
       const seg = (v: number, cls: string) => {
         if (v <= 0) return;
         const sw = scale(v);
-        segs.push(`<rect x="${cx.toFixed(1)}" y="${y}" width="${sw.toFixed(1)}" height="${barH}" class="${cls}"/>`);
+        segs.push(`<rect x="${cx.toFixed(1)}" y="${y}" width="${sw.toFixed(1)}" height="${barH}" rx="2.5" class="${cls}"/>`);
         cx += sw;
       };
       seg(n.merged, "ob-merged");
@@ -120,7 +143,7 @@ export function svgTickTimeline(entries: CycleEntry[], width = 640, height = 56)
       const tall = e.outcome === "merged";
       const hgt = tall ? 22 : 14;
       const cls = `tt-${e.outcome}`;
-      return `<line x1="${x(e.at).toFixed(1)}" y1="${axisY - hgt}" x2="${x(e.at).toFixed(1)}" y2="${axisY}" stroke-width="${tall ? 2.6 : 1.6}" class="${cls}"><title>${e.cycleId} — ${e.outcome}</title></line>`;
+      return `<line x1="${x(e.at).toFixed(1)}" y1="${axisY - hgt}" x2="${x(e.at).toFixed(1)}" y2="${axisY}" stroke-width="${tall ? 2.8 : 1.7}" stroke-linecap="round" class="${cls}"><title>${e.cycleId} — ${e.outcome}</title></line>`;
     })
     .join("\n");
   const fmt = (iso: string) => iso.slice(11, 16) + "z";

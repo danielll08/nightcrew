@@ -4,8 +4,8 @@ import type { DirectionFile } from "./operator-direction.ts";
 import type { CycleEntry, ShiftStatus, NightAggregation } from "./ledger-activity.ts";
 import type { MorningDigest, Escalation } from "./console-shared.ts";
 import { esc, relTime } from "./console-shared.ts";
-import { renderStatsSection } from "./console-stats.ts";
-import { renderChatSection } from "./console-chat.ts";
+import { renderStatsSection, STATS_CSS } from "./console-stats.ts";
+import { renderChatSection, CHAT_CSS } from "./console-chat.ts";
 
 const PAGE_CSS = `
 :root {
@@ -94,13 +94,6 @@ section[id^="view-"] { animation:viewin 240ms cubic-bezier(0.22, 1, 0.36, 1); }
 .card .sub b { font-weight:650; }
 .card .sub code { font-family:var(--mono); font-size:11px; color:var(--dim); }
 
-.figures { display:flex; gap:10px; padding:8px 0 4px; }
-.fig { flex:1; min-width:0; }
-.fig b { display:block; font-size:44px; font-weight:260; letter-spacing:-0.03em; line-height:1.05;
-  font-variant-numeric:tabular-nums; color:#f2f0ea; }
-.fig span { display:block; font-size:11.5px; color:var(--muted); margin-top:7px; }
-.fig .delta { font-family:var(--mono); font-size:10px; margin-left:7px; font-weight:600; color:var(--dim); }
-
 .chart { width:100%; height:auto; display:block; color:var(--muted); }
 .burndown-line { stroke:var(--accent); opacity:0.9; filter:drop-shadow(0 0 5px rgba(126,212,145,0.25)); }
 .burndown-area { color:var(--accent); }
@@ -118,48 +111,6 @@ section[id^="view-"] { animation:viewin 240ms cubic-bezier(0.22, 1, 0.36, 1); }
 .tt-cli-failed { stroke:var(--red); }
 .tt-delegated-open { stroke:var(--blue); opacity:0.8; }
 .tt-idle-or-wait { stroke:var(--muted); opacity:0.4; }
-.legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:12px; font-size:11.5px; color:var(--muted); }
-.legend i { display:inline-block; width:8px; height:8px; border-radius:3px; margin-right:6px; vertical-align:0; }
-
-/* ---------- digest ---------- */
-.digest-prose { max-width:68ch; font-size:14px; color:#c9cdd8; }
-.digest-prose p { margin:10px 0; }
-.digest-stats { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
-.spill { font-family:var(--mono); font-size:10.5px; color:var(--muted); background:var(--surface-2);
-  padding:4px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.03); }
-.spill b { color:var(--text); font-weight:560; }
-
-/* ---------- activity feed ---------- */
-.act-row { display:flex; align-items:baseline; gap:10px; padding:6.5px 2px; font-size:12.5px;
-  border-bottom:1px solid rgba(255,255,255,0.04); font-family:var(--mono); }
-.act-row:last-child { border-bottom:none; }
-.act-when { color:var(--dim); flex:none; width:70px; font-size:10.5px; }
-.act-cycle { color:var(--muted); flex:none; font-size:10.5px; }
-.act-task { color:#b6bdcc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px; }
-.badge { flex:none; font-size:9.5px; font-weight:700; padding:2.5px 8px; border-radius:7px; letter-spacing:0.02em; }
-.badge.merged { background:var(--accent-soft); color:var(--accent); }
-.badge.refused { background:var(--red-soft); color:var(--red); }
-.badge.quota { background:var(--amber-soft); color:var(--amber); }
-.badge.failed { background:var(--red-soft); color:var(--red); }
-.badge.open { background:var(--blue-soft); color:var(--blue); }
-.badge.idle { background:rgba(152,161,179,0.09); color:var(--muted); }
-
-/* ---------- chat ---------- */
-.thread { display:flex; flex-direction:column; gap:11px; margin:4px 0 8px; }
-.msg { max-width:82%; padding:12px 16px; border-radius:17px; font-size:13.5px; line-height:1.6;
-  box-shadow:0 2px 8px rgba(0,0,0,0.18); }
-.msg .who { display:block; font-size:10px; letter-spacing:0.05em; margin-bottom:5px; font-family:var(--mono); }
-.msg.crew { align-self:flex-start; background:var(--surface-2); color:var(--text);
-  border-bottom-left-radius:5px; border:1px solid rgba(255,255,255,0.04); }
-.msg.crew .who { color:var(--amber); }
-.msg.you { align-self:flex-end; background:var(--accent-soft); color:var(--text);
-  border-bottom-right-radius:5px; border:1px solid rgba(126,212,145,0.14); }
-.msg.you .who { color:var(--accent); text-align:right; }
-.msg .evidence-line { font-family:var(--mono); font-size:9.5px; color:var(--dim); margin-top:7px; }
-.msg p { margin:6px 0; }
-.answered-tag { color:var(--accent); }
-.open-tag { color:var(--amber); }
-
 .composer textarea, .replybox textarea { width:100%; min-height:66px; padding:12px 14px; color:var(--text);
   background:rgba(0,0,0,0.22); border:1px solid var(--surface-3); border-radius:13px; resize:vertical;
   font-family:var(--sans); font-size:13.5px; line-height:1.55; transition:border-color 160ms, box-shadow 160ms; }
@@ -257,7 +208,7 @@ export function renderPage(model: ConsoleModel, generatedAt: Date): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>nightcrew — operator console</title>
-<style>${PAGE_CSS}</style></head><body>
+<style>${PAGE_CSS}${STATS_CSS}${CHAT_CSS}</style></head><body>
 <div class="app">
 <nav class="sidebar">
   <div class="brand"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 14.2A8.5 8.5 0 0 1 9.8 3.8a8.5 8.5 0 1 0 10.4 10.4Z" fill="var(--accent)" fill-opacity="0.9"/></svg><div><b>nightcrew</b><span>operator console</span></div></div>

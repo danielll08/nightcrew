@@ -69,3 +69,22 @@ export function renderChatSection(
 ): string {
   return `${renderDirectionCard(directions)}${renderThreads(escalations, digest)}`;
 }
+
+// section-owned styles — the shell concatenates them into the page.
+export const CHAT_CSS = `
+/* ---------- chat ---------- */
+.thread { display:flex; flex-direction:column; gap:11px; margin:4px 0 8px; }
+.msg { max-width:82%; padding:12px 16px; border-radius:17px; font-size:13.5px; line-height:1.6;
+  box-shadow:0 2px 8px rgba(0,0,0,0.18); }
+.msg .who { display:block; font-size:10px; letter-spacing:0.05em; margin-bottom:5px; font-family:var(--mono); }
+.msg.crew { align-self:flex-start; background:var(--surface-2); color:var(--text);
+  border-bottom-left-radius:5px; border:1px solid rgba(255,255,255,0.04); }
+.msg.crew .who { color:var(--amber); }
+.msg.you { align-self:flex-end; background:var(--accent-soft); color:var(--text);
+  border-bottom-right-radius:5px; border:1px solid rgba(126,212,145,0.14); }
+.msg.you .who { color:var(--accent); text-align:right; }
+.msg .evidence-line { font-family:var(--mono); font-size:9.5px; color:var(--dim); margin-top:7px; }
+.msg p { margin:6px 0; }
+.answered-tag { color:var(--accent); }
+.open-tag { color:var(--amber); }
+`;

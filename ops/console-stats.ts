@@ -148,3 +148,36 @@ export function renderStatsSection(
 ): string {
   return `${renderFigures(aggregation)}${renderBurndown(aggregation)}${renderOutcomes(aggregation)}${renderShiftStrip(timeline)}${renderDigest(digest)}${renderActivity(activity, generatedAt)}`;
 }
+
+// section-owned styles — the shell concatenates them into the page.
+export const STATS_CSS = `
+.figures { display:flex; gap:10px; padding:8px 0 4px; }
+.fig { flex:1; min-width:0; }
+.fig b { display:block; font-size:44px; font-weight:260; letter-spacing:-0.03em; line-height:1.05;
+  font-variant-numeric:tabular-nums; color:#f2f0ea; }
+.fig span { display:block; font-size:11.5px; color:var(--muted); margin-top:7px; }
+.fig .delta { font-family:var(--mono); font-size:10px; margin-left:7px; font-weight:600; color:var(--dim); }
+.legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:12px; font-size:11.5px; color:var(--muted); }
+.legend i { display:inline-block; width:8px; height:8px; border-radius:3px; margin-right:6px; vertical-align:0; }
+/* ---------- digest ---------- */
+.digest-prose { max-width:68ch; font-size:14px; color:#c9cdd8; }
+.digest-prose p { margin:10px 0; }
+.digest-stats { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+.spill { font-family:var(--mono); font-size:10.5px; color:var(--muted); background:var(--surface-2);
+  padding:4px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.03); }
+.spill b { color:var(--text); font-weight:560; }
+/* ---------- activity feed ---------- */
+.act-row { display:flex; align-items:baseline; gap:10px; padding:6.5px 2px; font-size:12.5px;
+  border-bottom:1px solid rgba(255,255,255,0.04); font-family:var(--mono); }
+.act-row:last-child { border-bottom:none; }
+.act-when { color:var(--dim); flex:none; width:70px; font-size:10.5px; }
+.act-cycle { color:var(--muted); flex:none; font-size:10.5px; }
+.act-task { color:#b6bdcc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px; }
+.badge { flex:none; font-size:9.5px; font-weight:700; padding:2.5px 8px; border-radius:7px; letter-spacing:0.02em; }
+.badge.merged { background:var(--accent-soft); color:var(--accent); }
+.badge.refused { background:var(--red-soft); color:var(--red); }
+.badge.quota { background:var(--amber-soft); color:var(--amber); }
+.badge.failed { background:var(--red-soft); color:var(--red); }
+.badge.open { background:var(--blue-soft); color:var(--blue); }
+.badge.idle { background:rgba(152,161,179,0.09); color:var(--muted); }
+`;
