@@ -340,7 +340,7 @@ h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); line-height: 1.16; font-weigh
     <div class="hero-copy">
       <h1>Don't trust our video.<br><span class="accent">Watch it work right now.</span></h1>
       <p class="lede">The crew's cycle log, quality gate, merge decisions and failures are rendered directly from the repository evidence chain. <strong>No demo choreography.</strong></p>
-      <p class="generated">generated <strong>2026-12-20 15:12:42 UTC+7</strong> <span class="nowrap">· 2026-12-20 08:12:42 UTC</span> <span class="nowrap">· sonar mode: <strong>live</strong></span></p>
+      <p class="generated">generated <strong>2026-12-20 21:02:03 UTC+7</strong> <span class="nowrap">· 2026-12-20 14:02:03 UTC</span> <span class="nowrap">· sonar mode: <strong>live</strong></span></p>
     </div>
     <aside class="gate-hero tone-good" aria-labelledby="gate-hero-title">
       <div class="gate-label" id="gate-hero-title">quality gate</div>
@@ -364,27 +364,27 @@ h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); line-height: 1.16; font-weigh
         </div>
         <div class="outcome tone-bad">
           <dt>open issues</dt>
-          <dd class="value">20</dd>
-          <dd class="detail">live · top: MAJOR typescript:S8786 crew/verifier-tools.ts:64</dd>
+          <dd class="value">18</dd>
+          <dd class="detail">live · top: MAJOR typescript:S8786 crew/verifier-tools.ts:66</dd>
         </div>
         <div class="outcome tone-blue">
           <dt>coverage</dt>
-          <dd class="value">93.1%</dd>
+          <dd class="value">93.2%</dd>
           <dd class="detail">live · Sonar measured coverage</dd>
         </div>
         <div class="outcome tone-blue">
           <dt>cycles completed total</dt>
-          <dd class="value">295</dd>
-          <dd class="detail">4 nightshift logs · matches morning-report total (295)</dd>
+          <dd class="value">303</dd>
+          <dd class="detail">5 nightshift logs · morning-report total 295 — inspect honestly</dd>
         </div>
         <div class="outcome tone-blue">
           <dt>last cycle</dt>
-          <dd class="value value-id">cyc-20261219-271</dd>
-          <dd class="detail">2026-12-19T22:51:39.455Z · nightshift-2026-12-19.md</dd>
+          <dd class="value value-id">cyc-20261220-279</dd>
+          <dd class="detail">2026-12-20T13:42:47.723Z · nightshift-2026-12-20.md</dd>
         </div>
         <div class="outcome tone-good">
           <dt>delegations merged / refused</dt>
-          <dd class="value">18 / 35</dd>
+          <dd class="value">20 / 42</dd>
           <dd class="detail">unique cycle outcomes · refusal = verification failed or merge skipped</dd>
         </div>
       </dl>
@@ -410,10 +410,10 @@ h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); line-height: 1.16; font-weigh
         <div>
           <h3>Inputs read by the generator</h3>
           <ul class="fact-list">
-            <li><strong>4</strong> nightshift logs: nightshift-2026-12-16.md, nightshift-2026-12-17.md, nightshift-2026-12-18.md, nightshift-2026-12-19.md</li>
+            <li><strong>5</strong> nightshift logs: nightshift-2026-12-16.md, nightshift-2026-12-17.md, nightshift-2026-12-18.md, nightshift-2026-12-19.md, nightshift-2026-12-20.md</li>
             <li><strong>4</strong> morning reports: morning-report-2026-12-16.md, morning-report-2026-12-17.md, morning-report-2026-12-18.md, morning-report-2026-12-19.md</li>
-            <li>latest cycle log in git: <a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md">nightshift-2026-12-19.md</a></li>
-            <li>last logged Sonar scan from <strong>cyc-20261219-271</strong></li>
+            <li>latest cycle log in git: <a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-20.md">nightshift-2026-12-20.md</a></li>
+            <li>last logged Sonar scan from <strong>cyc-20261220-279</strong></li>
           </ul>
         </div>
         <div>
@@ -432,50 +432,53 @@ h2 { margin: 0; font-size: clamp(24px, 3vw, 34px); line-height: 1.16; font-weigh
   <section class="section" aria-labelledby="cycles-title">
     <div class="section-heading">
       <h2 id="cycles-title">latest cycle — verbatim</h2>
-      <p>markdown copied from nightshift-2026-12-19.md; whitespace and failure wording preserved</p>
+      <p>markdown copied from nightshift-2026-12-20.md; whitespace and failure wording preserved</p>
     </div>
-<article class="cycle-card" id="cycle-cyc-20261219-271">
-      <div class="cycle-meta"><span>latest cycle entry — verbatim</span><strong>cyc-20261219-271</strong><time>2026-12-19T22:51:39.455Z</time></div>
-      <pre>## Cycle cyc-20261219-271 — 2026-12-19T22:51:39.455Z
-- Cycle cyc-20261219-271 scan: 10 recent commits, crew: 5 files, ops: 7 files
+<article class="cycle-card" id="cycle-cyc-20261220-279">
+      <div class="cycle-meta"><span>latest cycle entry — verbatim</span><strong>cyc-20261220-279</strong><time>2026-12-20T13:42:47.723Z</time></div>
+      <pre>## Cycle cyc-20261220-279 — 2026-12-20T13:42:47.723Z
+- Cycle cyc-20261220-279 scan: 10 recent commits, crew: 5 files, ops: 7 files
 ## candidates
 
-- coverage: 93% (fresh)
-- incomplete-seams: ops/fixtures/sample-shift.md, ops/night-loop.ts
-- stale-worktrees: 0
+- coverage: 95% (fresh)
+- incomplete-seams: crew/fixer-build.ts, ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 2
     
 
 ## sonar
 - gate: OK
-- open-issues: 16 — top:
+- open-issues: 18 — top:
+  - [MAJOR] typescript:S8786 crew/verifier-tools.ts:66 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/inbox-server.ts:45 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
   - [MAJOR] typescript:S8786 ops/event-stream.ts:364 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
-  - [MAJOR] typescript:S8786 ops/event-stream.ts:423 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
-  - [MAJOR] typescript:S8786 ops/event-stream.ts:453 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
-- coverage: 90.1%
+- coverage: 93.2%
 
 
 ## delegation memory
-- cyc-20261219-239: merged — Simplify the regular expression in ops/event-stream.ts:326 to comply with typescript:S8786 by reducing potential back...
-- cyc-20261219-240: merged — Simplify the regular expression in ops/event-stream.ts:364 to comply with typescript:S8786 by reducing potential back...
-- cyc-20261219-241: merged — Simplify the regular expression in ops/event-stream.ts:381 to comply with typescript:S8786 by reducing potential back...
-- cyc-20261219-242: merged — Simplify the regular expression in ops/event-stream.ts:396 to comply with typescript:S8786 by reducing potential back...
-- cyc-20261219-243: merged — Simplify the regular expression in ops/event-stream.ts:405 to comply with typescript:S8786 by reducing potential back...
+- cyc-20261220-274: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:65 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-275: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:65 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-276: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:65 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-277: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:64 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-278: cli-failed — hygiene-candidate: cleanup 2 stale worktrees by removing the listed worktrees and verifying the result with `git work...
 
 
-- git log: 864254e night-run: cycle cyc-20261219-270 | 986ee42 night-run: cycle cyc-20261219-269 | 003777c night-run: cycle cyc-20261219-268
-- triage: {&quot;action&quot;: &quot;delegate&quot;, &quot;risk&quot;: &quot;safe&quot;, &quot;task&quot;: &quot;Simplify the regular expression in ops/event-stream.ts:364 to comply with typescript:S8786 by reducing potential backtracking.&quot;, &quot;reason&quot;: &quot;This is a mechanical, isolated refactoring of a regex to address a known performance issue, consistent with previously successful delegations.&quot;}
+- git log: 13b5e4a night-run: cycle cyc-20261220-278 | 8b6ed36 night-run: cycle cyc-20261220-277 | 6c6be73 feat(console): sidebar night-pulse panel — live cycle, activity ticks, totals; fix card shadow override
+- triage: {&quot;action&quot;: &quot;delegate&quot;, &quot;risk&quot;: &quot;safe&quot;, &quot;task&quot;: &quot;hygiene-candidate: cleanup 2 stale worktrees by removing the listed worktrees and verifying the result with `git worktree list`&quot;, &quot;reason&quot;: &quot;The delegation infrastructure has experienced consecutive cli-failed outcomes for regex tasks, suggesting an underlying system issue; therefore, I am switching to a safe self-directed task as per instructions.&quot;}
 - model: google:gemini-3.1-flash-lite
-delegation skipped: quota reached
+- delegation: spawned - cli exit 1, branch night/cyc-20261220-279, +0 commits vs main
+- verification: passed
+- cli tail: ctive choice; --prompt-permission-mode allow-and-record allows this request once and records it, --prompt-permission-mode auto-approve-ask allows each request once without saving rules, and a matching PermissionRequest hook can answer the request&quot;,&quot;effective_restrictions&quot;:{&quot;max_model_requests&quot;:40}} 
+- merge: skipped: verification failed or no commits
 
 Built-with: Tirion</pre>
     </article>
     <div class="ledger-more">
       <h3>Earlier cycles in the public ledger</h3>
       <ul class="fact-list ledger-list">
-        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md#cycle-cyc-20261219-270-2026-12-19t223634449z">cyc-20261219-270</a> · 2026-12-19T22:36:34.449Z</li>
-        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md#cycle-cyc-20261219-269-2026-12-19t222131577z">cyc-20261219-269</a> · 2026-12-19T22:21:31.577Z</li>
-        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md#cycle-cyc-20261219-268-2026-12-19t220628718z">cyc-20261219-268</a> · 2026-12-19T22:06:28.718Z</li>
-        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md#cycle-cyc-20261219-267-2026-12-19t215125469z">cyc-20261219-267</a> · 2026-12-19T21:51:25.469Z</li>
+        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-20.md#cycle-cyc-20261220-278-2026-12-20t132302661z">cyc-20261220-278</a> · 2026-12-20T13:23:02.661Z</li>
+        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-20.md#cycle-cyc-20261220-277-2026-12-20t130243168z">cyc-20261220-277</a> · 2026-12-20T13:02:43.168Z</li>
+        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-20.md#cycle-cyc-20261220-276-2026-12-20t124338769z">cyc-20261220-276</a> · 2026-12-20T12:43:38.769Z</li>
+        <li><a href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-20.md#cycle-cyc-20261220-275-2026-12-20t122230583z">cyc-20261220-275</a> · 2026-12-20T12:22:30.583Z</li>
       </ul>
     </div>
   </section>
@@ -488,7 +491,7 @@ Built-with: Tirion</pre>
     <div class="verify-grid">
       <a class="verify-link" href="https://github.com/danielll08/nightcrew"><strong>repository</strong><span>git history, cycle logs, morning reports, and the crew's actual commits</span><svg class="link-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       <a class="verify-link" href="https://sonarcloud.io/project/overview?id=danielll08_nightcrew"><strong>sonar project</strong><span>quality gate, coverage and issue history for danielll08_nightcrew</span><svg class="link-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      <a class="verify-link" href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-19.md"><strong>raw cycle log</strong><span>the source markdown behind the verbatim blocks above</span><svg class="link-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="verify-link" href="https://github.com/danielll08/nightcrew/blob/main/runs/nightshift-2026-12-20.md"><strong>raw cycle log</strong><span>the source markdown behind the verbatim blocks above</span><svg class="link-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <div class="repro-list">
       <figure class="repro">
