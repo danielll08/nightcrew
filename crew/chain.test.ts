@@ -58,6 +58,10 @@ function fakeChainSpawn(options?: { verifyStatus?: number }): {
         result = { status: 0, stdout: "commit\n" };
       } else if (sub === "merge-base" && args[1] === "--is-ancestor") {
         result = { status: 0 };
+      } else if (sub === "diff" && args[1] === "--shortstat") {
+        result = { status: 0, stdout: " 2 files changed, 5 insertions(+), 3 deletions(-)\n" };
+      } else if (sub === "diff" && args[1] === "--name-only") {
+        result = { status: 0, stdout: "crew/agents.ts\ncrew/verifier-tools.ts\n" };
       } else {
         result = { status: 1, stderr: `unexpected git subcommand: ${String(sub)}` };
       }
@@ -78,11 +82,28 @@ function extractCandidateFromToolMessages(request: Parameters<ScriptedResponder>
   return match[1];
 }
 
+function extractDiffScopeDetail(request: Parameters<ScriptedResponder>[0]): string {
+  const text = toolMessages(request).map(messageText).join("\n");
+  const filesChanged = /"filesChanged"\s*:\s*(\d+)/.exec(text);
+  const insertions = /"insertions"\s*:\s*(\d+)/.exec(text);
+  const deletions = /"deletions"\s*:\s*(\d+)/.exec(text);
+  const changedFiles = /"changedFiles"\s*:\s*\[([^\]]*)\]/.exec(text);
+  assert.ok(
+    filesChanged && insertions && deletions && changedFiles,
+    `expected check_diff_scope tool result, got: ${text}`,
+  );
+  const files = changedFiles[1]
+    .split(",")
+    .map((entry) => entry.trim().replace(/^"|"$/g, ""))
+    .filter((entry) => entry.length > 0);
+  return `${filesChanged[1]} files changed, +${insertions[1]}/-${deletions[1]}: ${files.join(", ")}`;
+}
+
 /**
  * Deterministic scripted provider for the full triager -> fixer -> verifier
  * chain. The fixer reads the handoff payload, calls spawn_coding_cli, then
  * routes to the verifier only when the real receipt says "built"; the verifier
- * reads the store, re-checks the candidate SHA, and records its receipt.
+ * reads the store, re-checks the candidate SHA and diff scope, and records its receipt.
  */
 function createChainResponder(): ScriptedResponder {
   let fixerTurns = 0;
@@ -182,10 +203,19 @@ function createChainResponder(): ScriptedResponder {
                 candidateSha: payload.candidateSha,
               },
             },
+            {
+              id: "call-check-diff-scope",
+              name: "check_diff_scope",
+              arguments: {
+                baseSha: payload.baseSha,
+                candidateSha: payload.candidateSha,
+              },
+            },
           ],
         };
       }
       if (verifierTurns === 2) {
+        const diffScopeDetail = extractDiffScopeDetail(request);
         return {
           content: "",
           toolCalls: [
@@ -202,6 +232,7 @@ function createChainResponder(): ScriptedResponder {
                   { name: "work-order-consistency", status: "passed" },
                   { name: "build-receipt-honesty", status: "passed" },
                   { name: "candidate-sha-ancestry", status: "passed" },
+                  { name: "diff-scope", status: "passed", detail: diffScopeDetail },
                 ],
                 reason: "cross-record consistency verified",
               },
@@ -310,7 +341,14 @@ test("chain e2e: triager -> fixer -> verifier with fake spawn, real receipts, an
     assert.equal(verifierReceipt.status, "approved");
     assert.equal(verifierReceipt.candidateSha, SMOKE_CANDIDATE_SHA);
     assert.equal(verifierReceipt.baseSha, SMOKE_BASE_SHA);
-    assert.equal(verifierReceipt.checks.length, 3);
+    assert.equal(verifierReceipt.checks.length, 4);
+    const scopeCheck = verifierReceipt.checks.find((check) => check.name === "diff-scope");
+    assert.ok(scopeCheck, "verifier must record a diff-scope check");
+    assert.equal(scopeCheck.status, "passed");
+    assert.equal(
+      scopeCheck.detail,
+      "2 files changed, +5/-3: crew/agents.ts, crew/verifier-tools.ts",
+    );
     assert.equal(verifierReceipt.reason, "cross-record consistency verified");
 
     const verifierRequest = provider.requests.find((request) => request.agent.id === "verifier");
@@ -318,6 +356,7 @@ test("chain e2e: triager -> fixer -> verifier with fake spawn, real receipts, an
     const verifierToolNames = verifierRequest.tools.map((tool) => tool.name);
     assert.ok(verifierToolNames.includes("read_handoff_store"));
     assert.ok(verifierToolNames.includes("check_candidate_sha"));
+    assert.ok(verifierToolNames.includes("check_diff_scope"));
     assert.ok(verifierToolNames.includes("record_verifier_receipt"));
 
     const fakeCliCall = calls.find((call) => call.command === "fake-cli");
@@ -339,6 +378,21 @@ test("chain e2e: triager -> fixer -> verifier with fake spawn, real receipts, an
     assert.ok(gitSubcommands.some((sub) => sub === "rev-parse --verify"));
     assert.ok(gitSubcommands.some((sub) => sub === "cat-file -t"));
     assert.ok(gitSubcommands.some((sub) => sub === "merge-base --is-ancestor"));
+    assert.ok(gitSubcommands.some((sub) => sub === "diff --shortstat"));
+    assert.ok(gitSubcommands.some((sub) => sub === "diff --name-only"));
+    const expectedRange = `${SMOKE_BASE_SHA}...${SMOKE_CANDIDATE_SHA}`;
+    for (const optionName of ["--shortstat", "--name-only"]) {
+      assert.ok(
+        calls.some(
+          (call) =>
+            call.command === "git" &&
+            call.args[0] === "diff" &&
+            call.args[1] === optionName &&
+            call.args[2] === expectedRange,
+        ),
+        `verifier must run git diff ${optionName} over ${expectedRange}`,
+      );
+    }
 
     assert.throws(
       () =>

@@ -18,6 +18,7 @@ const CYCLE_ID_RE = new RegExp(CYCLE_ID_PATTERN);
 const FULL_SHA_RE = new RegExp(FULL_SHA_PATTERN);
 const BRANCH_RE = new RegExp(BRANCH_PATTERN);
 const GIT_TIMEOUT_MS = 30_000;
+const CHANGED_FILE_LIST_LIMIT = 50;
 
 export interface VerifierToolDeps {
   repoRoot: string;
@@ -50,6 +51,24 @@ function requireField(
 
 function succeeded(result: { status: number | null; error?: unknown }): boolean {
   return result.error === undefined && result.status === 0;
+}
+
+interface ParsedShortStat {
+  filesChanged: number | null;
+  insertions: number | null;
+  deletions: number | null;
+}
+
+/** Parses `git diff --shortstat` output; absent components stay null (never invented). */
+function parseShortStat(stdout: string): ParsedShortStat {
+  const files = /(\d+) files? changed/.exec(stdout);
+  const insertions = /(\d+) insertions?\(\+\)/.exec(stdout);
+  const deletions = /(\d+) deletions?\(-\)/.exec(stdout);
+  return {
+    filesChanged: files === null ? null : Number(files[1]),
+    insertions: insertions === null ? null : Number(insertions[1]),
+    deletions: deletions === null ? null : Number(deletions[1]),
+  };
 }
 
 /**
@@ -149,6 +168,75 @@ export function createVerifierTools(deps: VerifierToolDeps): OmegaAgentTool[] {
         candidateIsCommit,
         descendsFromBase,
         differsFromBase: candidateSha !== baseSha,
+      } as unknown as JsonValue;
+    },
+  }) as OmegaAgentTool;
+
+  const checkDiffScope = tool({
+    name: "check_diff_scope",
+    description:
+      "Inspect the candidate diff scope with read-only git queries: runs `git diff --shortstat baseSha...candidateSha` and `git diff --name-only baseSha...candidateSha`, returning the file count, insertions/deletions (null when git omits them), and the changed-file list (bounded, with an honest truncation note). Does not mutate the repository.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        baseSha: { type: "string", pattern: FULL_SHA_PATTERN },
+        candidateSha: { type: "string", pattern: FULL_SHA_PATTERN },
+      },
+      required: ["baseSha", "candidateSha"],
+      additionalProperties: false,
+    },
+    execute: async (input: unknown, _context: ToolExecutionContext): Promise<JsonValue> => {
+      const obj = requirePlainObject(input, "check_diff_scope");
+      const baseSha = requireField(obj, "baseSha", "check_diff_scope", FULL_SHA_RE);
+      const candidateSha = requireField(
+        obj,
+        "candidateSha",
+        "check_diff_scope",
+        FULL_SHA_RE,
+      );
+      const range = `${baseSha}...${candidateSha}`;
+
+      const shortstatResult = spawn("git", ["diff", "--shortstat", range], {
+        cwd: deps.repoRoot,
+        timeoutMs: GIT_TIMEOUT_MS,
+      });
+      const nameOnlyResult = spawn("git", ["diff", "--name-only", range], {
+        cwd: deps.repoRoot,
+        timeoutMs: GIT_TIMEOUT_MS,
+      });
+      const shortstatOk = succeeded(shortstatResult);
+      const nameOnlyOk = succeeded(nameOnlyResult);
+
+      const shortstat: ParsedShortStat = shortstatOk
+        ? parseShortStat(shortstatResult.stdout)
+        : { filesChanged: null, insertions: null, deletions: null };
+      const allChangedFiles = nameOnlyOk
+        ? nameOnlyResult.stdout
+            .split("\n")
+            .map((line) => line.trim())
+            .filter((line) => line.length > 0)
+        : [];
+      const changedFilesTotal = nameOnlyOk ? allChangedFiles.length : null;
+      const changedFiles = allChangedFiles.slice(0, CHANGED_FILE_LIST_LIMIT);
+      const changedFilesTruncated =
+        changedFilesTotal !== null && changedFilesTotal > changedFiles.length;
+      const filesChanged =
+        shortstat.filesChanged ?? (changedFilesTotal === null ? null : changedFilesTotal);
+
+      return {
+        baseSha,
+        candidateSha,
+        range,
+        diffAvailable: shortstatOk && nameOnlyOk,
+        filesChanged,
+        insertions: shortstat.insertions,
+        deletions: shortstat.deletions,
+        changedFiles,
+        changedFilesTotal,
+        changedFilesTruncated,
+        truncationNote: changedFilesTruncated
+          ? `changed file list truncated: showing first ${changedFiles.length} of ${changedFilesTotal} files`
+          : null,
       } as unknown as JsonValue;
     },
   }) as OmegaAgentTool;
@@ -257,5 +345,5 @@ export function createVerifierTools(deps: VerifierToolDeps): OmegaAgentTool[] {
     },
   }) as OmegaAgentTool;
 
-  return [readStore, checkCandidate, recordReceipt];
+  return [readStore, checkCandidate, checkDiffScope, recordReceipt];
 }

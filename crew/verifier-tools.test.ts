@@ -1,11 +1,15 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   createInMemoryHandoffStore,
   HANDOFF_SCHEMA_VERSION,
 } from "./handoff-contract.ts";
 import type { CrewHandoffStore } from "./handoff-contract.ts";
 import { createVerifierTools } from "./verifier-tools.ts";
+import { defaultSpawnImpl } from "./fixer-build.ts";
 import type { SpawnImpl, SpawnOptions, SpawnResult } from "./night-crew.ts";
 
 const CYCLE_ID = "cyc-20251220-001";
@@ -391,4 +395,169 @@ test("verifier tools: one cycle's receipt does not block another cycle", async (
   )) as Record<string, unknown>;
   assert.equal(other.cycleId, OTHER_CYCLE_ID);
   assert.equal(other.status, "rejected");
+});
+
+test("verifier tools: check_diff_scope parses shortstat and name-only with read-only git", async () => {
+  const store = seededStore();
+  const { spawn, calls } = fakeSpawn((call) => {
+    if (call.command !== "git") return undefined;
+    if (call.args[0] === "diff" && call.args[1] === "--shortstat") {
+      return { status: 0, stdout: " 3 files changed, 12 insertions(+), 4 deletions(-)\n" };
+    }
+    if (call.args[0] === "diff" && call.args[1] === "--name-only") {
+      return { status: 0, stdout: "crew/a.ts\ncrew/b.ts\ncrew/c.ts\n" };
+    }
+    return { status: 1, stderr: "unexpected git command" };
+  });
+  const tools = createVerifierTools({ repoRoot: "/repo", store, spawn });
+  const check = toolByName(tools, "check_diff_scope");
+  const result = (await check.execute(
+    { baseSha: BASE_SHA, candidateSha: CANDIDATE_SHA },
+    {},
+  )) as Record<string, unknown>;
+
+  assert.deepEqual(result, {
+    baseSha: BASE_SHA,
+    candidateSha: CANDIDATE_SHA,
+    range: `${BASE_SHA}...${CANDIDATE_SHA}`,
+    diffAvailable: true,
+    filesChanged: 3,
+    insertions: 12,
+    deletions: 4,
+    changedFiles: ["crew/a.ts", "crew/b.ts", "crew/c.ts"],
+    changedFilesTotal: 3,
+    changedFilesTruncated: false,
+    truncationNote: null,
+  });
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0].args, ["diff", "--shortstat", `${BASE_SHA}...${CANDIDATE_SHA}`]);
+  assert.deepEqual(calls[1].args, ["diff", "--name-only", `${BASE_SHA}...${CANDIDATE_SHA}`]);
+  for (const call of calls) {
+    assert.equal(call.command, "git");
+    assert.equal(call.options.cwd, "/repo");
+    assert.ok(call.options.timeoutMs !== undefined && call.options.timeoutMs > 0);
+  }
+});
+
+test("verifier tools: check_diff_scope truncates long file lists honestly", async () => {
+  const store = seededStore();
+  const manyFiles = Array.from({ length: 60 }, (_, index) => `crew/file-${index}.ts`);
+  const { spawn } = fakeSpawn((call) => {
+    if (call.args[0] === "diff" && call.args[1] === "--shortstat") {
+      return { status: 0, stdout: " 60 files changed, 120 insertions(+)\n" };
+    }
+    if (call.args[0] === "diff" && call.args[1] === "--name-only") {
+      return { status: 0, stdout: `${manyFiles.join("\n")}\n` };
+    }
+    return undefined;
+  });
+  const tools = createVerifierTools({ repoRoot: "/repo", store, spawn });
+  const result = (await toolByName(tools, "check_diff_scope").execute(
+    { baseSha: BASE_SHA, candidateSha: CANDIDATE_SHA },
+    {},
+  )) as Record<string, unknown>;
+  assert.equal(result.filesChanged, 60);
+  assert.equal(result.insertions, 120);
+  assert.equal(result.deletions, null);
+  assert.equal((result.changedFiles as string[]).length, 50);
+  assert.deepEqual(result.changedFiles, manyFiles.slice(0, 50));
+  assert.equal(result.changedFilesTotal, 60);
+  assert.equal(result.changedFilesTruncated, true);
+  assert.equal(
+    result.truncationNote,
+    "changed file list truncated: showing first 50 of 60 files",
+  );
+});
+
+test("verifier tools: check_diff_scope reports unavailable diff honestly", async () => {
+  const store = seededStore();
+  const { spawn } = fakeSpawn(() => ({ status: 128, stderr: "fatal: bad revision" }));
+  const tools = createVerifierTools({ repoRoot: "/repo", store, spawn });
+  const result = (await toolByName(tools, "check_diff_scope").execute(
+    { baseSha: BASE_SHA, candidateSha: OTHER_SHA },
+    {},
+  )) as Record<string, unknown>;
+  assert.equal(result.diffAvailable, false);
+  assert.equal(result.filesChanged, null);
+  assert.equal(result.insertions, null);
+  assert.equal(result.deletions, null);
+  assert.deepEqual(result.changedFiles, []);
+  assert.equal(result.changedFilesTotal, null);
+  assert.equal(result.changedFilesTruncated, false);
+  assert.equal(result.truncationNote, null);
+});
+
+test("verifier tools: check_diff_scope evidence matches real git output in a fixture repo", async () => {
+  const repoRoot = mkdtempSync(join(tmpdir(), "nightcrew-scope-test-"));
+  try {
+    const git = (...args: string[]): string => {
+      const result = defaultSpawnImpl("git", args, {
+        cwd: repoRoot,
+        timeoutMs: 30_000,
+      });
+      assert.equal(result.error, undefined);
+      assert.equal(result.status, 0, `git ${args.join(" ")} failed: ${result.stderr}`);
+      return result.stdout.trim();
+    };
+    const commit = (message: string): void => {
+      git(
+        "-c", "user.name=Night Test",
+        "-c", "user.email=night@example.test",
+        "-c", "commit.gpgsign=false",
+        "commit", "-q", "-m", message,
+      );
+    };
+    git("init", "-q");
+    mkdirSync(join(repoRoot, "crew"), { recursive: true });
+    writeFileSync(join(repoRoot, "crew", "a.ts"), "export const a = 1;\n");
+    writeFileSync(join(repoRoot, "crew", "b.ts"), "export const b = 1;\n");
+    git("add", ".");
+    commit("base");
+    const baseSha = git("rev-parse", "HEAD");
+
+    writeFileSync(
+      join(repoRoot, "crew", "a.ts"),
+      "export const a = 1;\nexport const a2 = 2;\nexport const a3 = 3;\n",
+    );
+    writeFileSync(join(repoRoot, "crew", "c.ts"), "export const c = 1;\n");
+    git("add", ".");
+    commit("candidate");
+    const candidateSha = git("rev-parse", "HEAD");
+
+    const store = seededStore();
+    const tools = createVerifierTools({
+      repoRoot,
+      store,
+      spawn: defaultSpawnImpl,
+    });
+    const result = (await toolByName(tools, "check_diff_scope").execute(
+      { baseSha, candidateSha },
+      {},
+    )) as Record<string, unknown>;
+
+    const shortstat = git("diff", "--shortstat", `${baseSha}...${candidateSha}`);
+    const filesMatch = /(\d+) files? changed/.exec(shortstat);
+    const insertionsMatch = /(\d+) insertions?\(\+\)/.exec(shortstat);
+    const deletionsMatch = /(\d+) deletions?\(-\)/.exec(shortstat);
+    assert.ok(filesMatch && insertionsMatch, `unexpected shortstat: ${shortstat}`);
+    const expectedNames = git("diff", "--name-only", `${baseSha}...${candidateSha}`)
+      .split("\n")
+      .filter((line) => line.length > 0);
+
+    assert.equal(result.diffAvailable, true);
+    assert.equal(result.filesChanged, Number(filesMatch[1]));
+    assert.equal(result.insertions, Number(insertionsMatch[1]));
+    assert.equal(
+      result.deletions,
+      deletionsMatch === null ? null : Number(deletionsMatch[1]),
+    );
+    assert.deepEqual(result.changedFiles, expectedNames);
+    assert.equal(Number(filesMatch[1]), 2);
+    assert.deepEqual(result.changedFiles, ["crew/a.ts", "crew/c.ts"]);
+    assert.equal(result.changedFilesTotal, 2);
+    assert.equal(result.changedFilesTruncated, false);
+    assert.equal(result.truncationNote, null);
+  } finally {
+    rmSync(repoRoot, { recursive: true, force: true });
+  }
 });
