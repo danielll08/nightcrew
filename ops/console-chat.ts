@@ -29,9 +29,10 @@ function renderTimeline(directions: DirectionFile[], escalations: Escalation[], 
       ? `<span class="state answered"><span class="dot"></span>answered</span>`
       : `<span class="state awaiting"><span class="dot"></span>awaiting you</span>`;
     const preview = e.text.length > 60 ? e.text.slice(0, 60) + "…" : e.text;
+    const replyIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17l-5-5 5-5"/><path d="M4 12h9a7 7 0 0 1 7 7v1"/></svg>`;
     const replyBtn = e.answered
-      ? `<button type="button" class="reply-link" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">add to your answer</button>`
-      : `<button type="button" class="reply-link" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">reply</button>`;
+      ? `<button type="button" class="reply-link" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">${replyIcon}add to your answer</button>`
+      : `<button type="button" class="reply-link" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">${replyIcon}reply</button>`;
     parts.push(`<div class="msg crew ${e.answered ? "is-answered" : "is-awaiting"}" id="esc-${i + 1}">
       <div class="bubble"><div class="meta"><span class="tag-crew">crew — escalation ${i + 1}</span>${state}${replyBtn}</div>${mdLite(codeifyPaths(e.text))}</div>
     </div>`);
@@ -180,16 +181,24 @@ export const CHAT_CSS = `
 .state.answered { color:var(--accent); } .state.answered .dot { background:var(--accent); }
 
 .reply-link {
-  appearance:none; background:none; cursor:pointer;
-  padding:1px 7px; margin:0 0 0 2px;
-  font:inherit; font-size:10px; letter-spacing:0.04em;
-  color:color-mix(in srgb, var(--accent) 82%, var(--muted));
-  border:1px solid color-mix(in srgb, var(--accent) 20%, transparent);
-  border-radius:99px;
-  transition:color 150ms ease-out, background 150ms ease-out, border-color 150ms ease-out;
+  appearance:none; cursor:pointer;
+  display:inline-flex; align-items:center; gap:5px;
+  padding:4px 10px 4px 8px; margin:0;
+  font:550 11px/1.3 var(--sans); letter-spacing:0.005em;
+  color:color-mix(in srgb, var(--accent) 75%, var(--muted));
+  background:color-mix(in srgb, var(--accent) 6%, transparent);
+  border:1px solid color-mix(in srgb, var(--accent) 16%, transparent);
+  border-radius:7px;
+  transition:color 130ms ease-out, background 130ms ease-out, border-color 130ms ease-out;
 }
-.reply-link:hover { color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent); border-color:color-mix(in srgb, var(--accent) 38%, transparent); }
-.reply-link:focus-visible { outline:2px solid color-mix(in srgb, var(--accent) 65%, transparent); outline-offset:2px; border-radius:2px; }
+.reply-link svg { width:12px; height:12px; flex:none; opacity:0.85; }
+.reply-link:hover {
+  color:var(--accent);
+  background:color-mix(in srgb, var(--accent) 13%, transparent);
+  border-color:color-mix(in srgb, var(--accent) 38%, transparent);
+}
+.reply-link:hover svg { opacity:1; }
+.reply-link:focus-visible { outline:2px solid color-mix(in srgb, var(--accent) 65%, transparent); outline-offset:2px; }
 
 .chat-empty {
   padding:34px 8px; text-align:center; color:var(--muted);
