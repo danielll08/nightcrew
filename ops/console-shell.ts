@@ -3,7 +3,7 @@
 import type { DirectionFile } from "./operator-direction.ts";
 import type { CycleEntry, ShiftStatus, NightAggregation } from "./ledger-activity.ts";
 import type { MorningDigest, Escalation } from "./console-shared.ts";
-import { esc } from "./console-shared.ts";
+import { esc, relTime } from "./console-shared.ts";
 import { renderStatsSection } from "./console-stats.ts";
 import { renderChatSection } from "./console-chat.ts";
 

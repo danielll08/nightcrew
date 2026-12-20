@@ -229,8 +229,9 @@ export function createInboxServer(runsDir = RUNS_DIR()): Server {
     void (async () => {
       try {
         if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) {
+          const html = renderPage(buildModel(runsDir), new Date());
           res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-          res.end(renderPage(buildModel(runsDir), new Date()));
+          res.end(html);
           return;
         }
         if (req.method === "GET" && req.url === "/api/model") {
