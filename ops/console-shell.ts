@@ -148,7 +148,7 @@ body::before {
 
 /* ---------- main ---------- */
 .main { flex:1; min-width:0; padding:0 34px 72px; }
-.content { max-width:880px; margin:0 auto; }
+.content { max-width:1140px; margin:0 auto; padding:0 8px; }
 .topbar { position:relative; isolation:isolate; display:flex; align-items:center; gap:16px; min-height:64px;
   padding:18px 0 16px; border-bottom:1px solid var(--line-strong); margin-bottom:6px; }
 .topbar h1 { font:600 clamp(17px, 1.9vw, 19px)/1.25 var(--sans); letter-spacing:-0.02em;

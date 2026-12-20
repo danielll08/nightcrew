@@ -268,8 +268,8 @@ export const CHAT_CSS = `
    crew escalations là công điện từ ca đêm, không phải tin nhắn.
    ============================================================ */
 
-/* crew dispatch: full-width document, hard rail, no bubble tail */
-.msg.crew { max-width:100%; width:100%; }
+/* crew dispatch: bên trái, partial width — hai phía của một cuộc trò chuyện */
+.msg.crew { max-width:min(64%, 600px); }
 .msg.crew .bubble {
   border-radius:4px 10px 10px 4px;
   border:1px solid var(--line-strong);
@@ -299,7 +299,7 @@ export const CHAT_CSS = `
 }
 
 /* operator voice: compact annotation, lùi vào trong — không cạnh tranh với dispatch */
-.msg.you { max-width:min(64%, 520px); }
+.msg.you { max-width:min(64%, 600px); }
 .msg.you .bubble {
   border-radius:10px 10px 4px 10px;
   font-size:13.5px;
