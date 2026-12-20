@@ -120,7 +120,7 @@ One page, two sections, zero hidden state. **Overview** re-reads the nightshift 
 - The loop is a long-running process; production shifts here run it under a supervising script with automatic restart (machine-specific scaffolding, disclosed in Limitations). For a first shift, a terminal window and the echo model are enough.
 
 ## Reproduction — pinned versions
-- **Node**: 22.24.0
+- **Node**: ≥ 22.18.0 (`engines` in package.json)
 - **Package manager**: npm 10+ / pnpm
 - **Omega packages**: `@future-agi/omega-core` 1.4.2, `@future-agi/omega-sdk` 1.4.2, `@future-agi/omega-memory` 1.4.2
 - **TypeScript**: strict mode
