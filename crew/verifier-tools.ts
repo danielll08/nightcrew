@@ -62,7 +62,7 @@ interface ParsedShortStat {
 /** Parses `git diff --shortstat` output; absent components stay null (never invented). */
 function parseShortStat(stdout: string): ParsedShortStat {
   const files = /(?:^|\D)(\d+) files? changed/.exec(stdout);
-  const insertions = /(\d+) insertions?\(\+\)/.exec(stdout);
+  const insertions = /(?:^|\D)(\d+) insertions?\(\+\)/.exec(stdout);
   const deletions = /(\d+) deletions?\(-\)/.exec(stdout);
   return {
     filesChanged: files === null ? null : Number(files[1]),
