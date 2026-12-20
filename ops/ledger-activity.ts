@@ -99,8 +99,7 @@ export function readRecentActivity(runsDir: string, limit = 12): CycleEntry[] {
   }
   const logs = names
     .filter((f) => /^nightshift-\d{4}-\d{2}-\d{2}\.md$/.test(f))
-    .sort()
-    .reverse()
+    .sort((a, b) => b.localeCompare(a))
     .slice(0, 2); // tonight and yesterday — older history is in git for anyone who wants it
   const all: CycleEntry[] = [];
   for (const name of logs) {
@@ -184,7 +183,9 @@ export function aggregateNights(runsDir: string): NightAggregation {
   } catch {
     return empty;
   }
-  const logs = names.filter((f) => /^nightshift-\d{4}-\d{2}-\d{2}\.md$/.test(f)).sort();
+  const logs = names
+    .filter((f) => /^nightshift-\d{4}-\d{2}-\d{2}\.md$/.test(f))
+    .sort((a, b) => a.localeCompare(b));
   const nights: NightAggregate[] = [];
   const openIssuesSeries: Array<{ at: string; count: number }> = [];
   for (const name of logs) {
@@ -239,7 +240,7 @@ export function shiftTimeline(runsDir: string): CycleEntry[] {
   }
   const newest = names
     .filter((f) => /^nightshift-\d{4}-\d{2}-\d{2}\.md$/.test(f))
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .pop();
   if (!newest) return [];
   try {
