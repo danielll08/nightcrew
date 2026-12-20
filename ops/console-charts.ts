@@ -8,9 +8,11 @@ const show = (value: number) => Number(value.toFixed(4));
 const percent = (fraction: number) => `${show(fraction * 100)}%`;
 
 // The plot is fluid and its margins reserve room for fixed-size labels.
-function chart(width: number, height: number, label: string, left: number, right: number, body: string): string {
-  return `<svg width="${width}" height="${height}" class="chart" role="img" aria-label="${label}"
+function chart(width: number, height: number, label: string, summary: string, left: number, right: number, body: string): string {
+  return `<svg width="${width}" height="${height}" class="chart" role="img" aria-label="${esc(label)}"
   style="width:calc(100% - ${left + right}px);height:${height}px;margin-inline:${left}px ${right}px;overflow:visible;font:11px var(--mono, monospace);font-variant-numeric:tabular-nums">
+  <title>${esc(label)}</title>
+  <desc>${esc(summary)}</desc>
 ${body}
 </svg>`;
 }
@@ -82,7 +84,8 @@ export function svgBurndown(series: BurndownPoint[], width = 640, height = 172):
     : `<text y="${height - 7}" ${LABEL}>${date(times[0])}</text>
   <text x="100%" y="${height - 7}" text-anchor="end" ${LABEL}>${date(times[times.length - 1])}</text>`;
 
-  return chart(width, height, "open issues over time", left, right, `
+  const summary = `${series.length} measuring scans; open issues moved from ${first.count} on ${first.at.slice(0, 10)} to ${last.count} on ${last.at.slice(0, 10)}.`;
+  return chart(width, height, "open issues over time", summary, left, right, `
   <defs>
     <linearGradient id="bd-fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${top}" y2="${bottom}">
       <stop offset="0%" stop-color="currentColor" stop-opacity="0.20" class="burndown-area"/>
@@ -133,7 +136,8 @@ export function svgOutcomeBars(nights: NightAggregate[], width = 640): string {
   <text x="100%" dx="${right - 2}" y="${center}" dy=".35em" text-anchor="end" xml:space="preserve" ${LABEL}>${counts[i]}</text>`;
   }).join("\n");
 
-  return chart(width, height, "outcomes per night", 50, right, rows);
+  const summary = nights.map((night) => `${night.date}: ${night.cycles} cycles, ${night.merged} merged, ${night.refused} refused, ${night.quotaSkipped} quota-skipped`).join("; ") + ".";
+  return chart(width, height, "outcomes per night", summary, 50, right, rows);
 }
 
 // Use elapsed time for spacing. All ticks land on the same baseline, and merges
@@ -168,7 +172,9 @@ export function svgTickTimeline(entries: CycleEntry[], width = 640, height = 72)
     ? label(first, "middle")
     : label(first, "start") + (last - first >= 120_000 ? label((first + last) / 2, "middle") : "") + label(last, "end");
 
-  return chart(width, height, "last shift timeline", 3, 3, `
+  const mergeCount = entries.filter((entry) => entry.outcome === "merged").length;
+  const summary = `${entries.length} cycle${entries.length === 1 ? "" : "s"} from ${entries[0].at} to ${entries[entries.length - 1].at}; ${mergeCount} merged.`;
+  return chart(width, height, "last shift timeline", summary, 3, 3, `
   <line x1="${percent(position(first))}" x2="${percent(position(last))}" y1="${axisY}" y2="${axisY}" stroke="currentColor" stroke-opacity="0.30"/>
   ${regular.join("\n")}
   ${merges.join("\n")}

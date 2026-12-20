@@ -6,28 +6,54 @@ import type { MorningDigest, Escalation } from "./console-shared.ts";
 import { esc, relTime } from "./console-shared.ts";
 import { renderStatsSection, STATS_CSS } from "./console-stats.ts";
 import { renderChatSection, CHAT_CSS } from "./console-chat.ts";
+import { readFileSync } from "node:fs";
+
+// Fonts are vendored beside this module in ops/fonts. They are read lazily on the first
+// render, embedded as data URIs so the console stays one self-contained HTML document,
+// and cached in module state. If an asset is missing the system stacks render silently.
+const FONT_FACES = [
+  { family: "Space Grotesk", file: "./fonts/SpaceGrotesk-var.woff2", weight: "300 700" },
+  { family: "JetBrains Mono", file: "./fonts/JetBrainsMono-var.woff2", weight: "100 800" },
+] as const;
+
+let fontFaceCssCache: string | undefined;
+
+function fontFaceCss(): string {
+  if (fontFaceCssCache !== undefined) return fontFaceCssCache;
+  const faces: string[] = [];
+  for (const { family, file, weight } of FONT_FACES) {
+    try {
+      const base64 = readFileSync(new URL(file, import.meta.url)).toString("base64");
+      faces.push(`@font-face { font-family: "${family}"; src: url("data:font/woff2;base64,${base64}") format("woff2"); font-weight: ${weight}; font-style: normal; font-display: swap; }`);
+    } catch {
+      // missing font asset — the system fallback stack still carries the page
+    }
+  }
+  fontFaceCssCache = faces.join("\n");
+  return fontFaceCssCache;
+}
 
 const PAGE_CSS = `
 :root {
-  /* terminal-crisp: deep neutral blacks, hairline precision, ledger green earned by data */
-  --bg: #090c0e;
-  --surface: #0f1417;
-  --surface-2: #151b1f;
-  --surface-3: #1c2329;
+  /* the night watch: tinted night blues, one luminous ledger green, calm data in the dark */
+  --bg: #090c11;
+  --surface: #0e141b;
+  --surface-2: #141c25;
+  --surface-3: #1b2531;
   --text: #e7eae8;
   --muted: #9aa69f;
-  --dim: #79837c;
+  --dim: #7f8a83;
   --accent: #5fd393;
   --accent-soft: rgba(95,211,147,0.09);
   --accent-line: rgba(95,211,147,0.34);
   --amber: #d9b374; --amber-soft: rgba(217,179,116,0.09);
   --red: #dd8f8a; --red-soft: rgba(221,143,138,0.10);
   --blue: #8fafcf; --blue-soft: rgba(143,175,207,0.09);
-  --line: rgb(230 240 235 / 8%);
-  --line-strong: rgb(230 240 235 / 13%);
-  --mono: ui-monospace, "Cascadia Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --motion: 160ms ease-out;
+  --line: rgb(214 229 240 / 8%);
+  --line-strong: rgb(214 229 240 / 13%);
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --motion: 180ms ease-out;
   --card-shadow: none;
 }
 * { box-sizing:border-box; }
@@ -37,18 +63,18 @@ html { background:var(--bg); color-scheme:dark; }
 ::-webkit-scrollbar-thumb { background:var(--surface-3); border-radius:6px; border:2px solid var(--bg); }
 ::-webkit-scrollbar-track { background:transparent; }
 body { margin:0; color:var(--text); background:var(--bg);
-  font:14px/1.55 var(--sans); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+  font:14px/1.58 var(--sans); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
 .app { display:flex; min-height:100vh; }
 
 /* ---------- sidebar ---------- */
 .sidebar { width:218px; flex:none; padding:28px 12px 20px; display:flex; flex-direction:column; gap:4px;
-  position:sticky; top:0; height:100vh; background:#0b0f12; border-right:1px solid var(--line); }
+  position:sticky; top:0; height:100vh; background:#0a0f15; border-right:1px solid var(--line); }
 .brand { padding:0 10px 20px; display:flex; align-items:center; gap:11px;
   margin-bottom:12px; border-bottom:1px solid var(--line); }
 .brand svg { flex:none; width:30px; height:30px; padding:6px;
   border-radius:6px; background:var(--accent-soft); border:1px solid var(--accent-line); }
-.brand b { font-size:16px; font-weight:650; letter-spacing:-0.01em; display:block; line-height:1.2; font-family:var(--mono); }
-.brand span { font-size:11px; color:var(--muted); display:block; margin-top:2px; }
+.brand b { font-size:16px; font-weight:650; letter-spacing:-0.025em; display:block; line-height:1.2; font-family:var(--sans); }
+.brand span { font-size:11px; color:var(--muted); display:block; margin-top:2px; letter-spacing:0.01em; }
 .nav-item { position:relative; display:flex; align-items:center; gap:9px; padding:9px 11px; min-height:40px;
   border-radius:6px; color:var(--muted); text-decoration:none; font-size:13.5px; font-weight:550;
   transition:background-color var(--motion), color var(--motion); }
@@ -69,9 +95,9 @@ body { margin:0; color:var(--text); background:var(--bg);
 .content { max-width:960px; margin:0 auto; }
 .topbar { position:relative; isolation:isolate; display:flex; align-items:center; gap:16px; min-height:64px;
   padding:18px 0 16px; border-bottom:1px solid var(--line-strong); margin-bottom:6px; }
-.topbar h1 { font:600 15px/1.2 var(--mono); letter-spacing:0.005em;
+.topbar h1 { font:600 clamp(16px, 1.8vw, 18px)/1.25 var(--sans); letter-spacing:-0.02em;
   margin:0; text-wrap:balance; color:var(--text); }
-.topbar h1::before { content:"// "; color:var(--dim); font-weight:400; }
+.topbar h1::before { content:"// "; color:var(--dim); font-weight:400; font-family:var(--mono); font-size:0.82em; letter-spacing:0; }
 .topbar .spacer { flex:1; }
 .skyline { position:absolute; inset:0 -24px; width:calc(100% + 48px); height:100%;
   z-index:-1; pointer-events:none; background:radial-gradient(ellipse 55% 95% at 50% 0%, rgb(95 211 147 / 5%), transparent 70%); }
@@ -81,8 +107,8 @@ section[id^="view-"].view-entering { animation:viewin 200ms ease-out; }
 @keyframes viewin { from { opacity:0.65; transform:translateY(4px); } to { opacity:1; transform:none; } }
 
 /* ---------- shift status ---------- */
-.pill { display:inline-flex; flex:none; align-items:center; gap:7px; padding:6px 10px; border-radius:5px;
-  font:600 11px/1.4 var(--mono); letter-spacing:0.01em; background:var(--surface-2); color:var(--muted);
+.pill { display:inline-flex; flex:none; align-items:center; gap:7px; padding:5px 11px; border-radius:999px;
+  font:600 10.5px/1.4 var(--mono); letter-spacing:0.02em; background:var(--surface-2); color:var(--muted);
   border:1px solid var(--line); }
 .pill .dot { width:5px; height:5px; border-radius:50%; background:currentColor; flex:none; }
 .pill.running { color:var(--accent); background:var(--accent-soft); border-color:var(--accent-line); }
@@ -91,9 +117,9 @@ section[id^="view-"].view-entering { animation:viewin 200ms ease-out; }
   color:var(--muted); font-size:10px; font-weight:450; }
 
 /* ---------- cards & figures ---------- */
-.card { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:20px 22px; margin:0 0 14px;
+.card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:0 0 14px;
   box-shadow:var(--card-shadow); }
-.card h2 { font-size:15px; line-height:1.3; font-weight:620; margin:0 0 5px; letter-spacing:-0.012em; }
+.card h2 { font-family:var(--sans); font-size:16px; line-height:1.3; font-weight:600; margin:0 0 5px; letter-spacing:-0.015em; }
 .card .sub { color:var(--muted); font-size:12.5px; margin-bottom:14px; line-height:1.6; max-width:75ch; }
 .card .sub b { font-weight:650; }
 .card .sub code { font-family:var(--mono); font-size:11px; color:var(--dim); }
@@ -139,7 +165,7 @@ footer { color:var(--dim); font-size:11px; text-align:center; margin-top:34px; f
 [hidden] { display:none !important; }
 
 /* Section styles follow the shell, so scope shared type overrides to the card. */
-.card .fig b { font-size:clamp(30px, 3.2vw, 42px); font-weight:400; letter-spacing:-0.01em; font-family:var(--mono); }
+.card .fig b { font-size:clamp(30px, 3.2vw, 42px); font-weight:300; letter-spacing:-0.02em; font-family:var(--mono); }
 .card .fig span { font-size:13px; }
 .card .fig .delta { font-size:11px; margin-left:0; }
 
@@ -158,7 +184,7 @@ footer { color:var(--dim); font-size:11px; text-align:center; margin-top:34px; f
   .main { padding:0 16px 48px; }
   .topbar { min-height:56px; padding:12px 0; }
   .skyline { inset-inline:0; width:100%; }
-  .card { padding:16px; border-radius:10px; }
+  .card { padding:16px; border-radius:12px; }
   .card .figures { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
   .card .fig b { font-size:42px; }
   .msg { max-width:93%; }
@@ -172,6 +198,7 @@ footer { color:var(--dim); font-size:11px; text-align:center; margin-top:34px; f
   .pill .detail { display:inline; }
 }
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important; }
   section[id^="view-"].view-entering { animation:none; }
   :root { --motion:0s; }
 }
@@ -219,7 +246,7 @@ export function renderPage(model: ConsoleModel, generatedAt: Date): string {
   const awaiting = escalations.filter((e) => !e.answered).length;
   const directionCount = directions.reduce((s, f) => s + f.entries.length, 0);
 
-  const statsSection = renderStatsSection(aggregation, timeline, digest, activity, generatedAt);
+  const statsSection = renderStatsSection(aggregation, timeline, digest, activity, generatedAt, status);
   const chatSection = renderChatSection(directions, escalations, digest);
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -227,7 +254,7 @@ export function renderPage(model: ConsoleModel, generatedAt: Date): string {
 <meta name="color-scheme" content="dark">
 <title>nightcrew — operator console</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23090c0e'/%3E%3Cpath d='M21 6a10 10 0 1 0 5 18.7A12 12 0 0 1 21 6z' fill='%235fd393'/%3E%3C/svg%3E">
-<style>${PAGE_CSS}${STATS_CSS}${CHAT_CSS}</style></head><body>
+<style>${fontFaceCss()}${PAGE_CSS}${STATS_CSS}${CHAT_CSS}</style></head><body>
 <div class="app">
 <nav class="sidebar" aria-label="Console">
   <div class="brand"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 14.2A8.5 8.5 0 0 1 9.8 3.8a8.5 8.5 0 1 0 10.4 10.4Z" fill="var(--accent)" fill-opacity="0.9"/></svg><div><b>nightcrew</b><span>operator console</span></div></div>
