@@ -64,7 +64,15 @@ export function renderChatSection(
   escalations: Escalation[],
   digest: MorningDigest | null,
 ): string {
+  const awaitingCount = escalations.filter((e) => !e.answered).length;
+  const summary = escalations.length
+    ? `${escalations.length} escalation${escalations.length === 1 ? "" : "s"} from the morning report${awaitingCount ? ` · ${awaitingCount} awaiting you` : " · all answered"}`
+    : digest ? "the morning report raised no escalations" : "the first morning report lands after tonight's shift";
   return `<section class="chatframe" aria-label="conversation with the crew">
+  <header class="chat-head">
+    <div class="chat-head-title">the night shift</div>
+    <div class="chat-head-sub">${esc(summary)} — every word lands in the public ledger</div>
+  </header>
   <div class="chat-scroll">
     ${renderTimeline(directions, escalations, digest)}
   </div>
@@ -86,24 +94,40 @@ export function renderChatSection(
 // section-owned styles — the shell concatenates them into the page.
 export const CHAT_CSS = `
 /* ---------- chat ---------- */
-.chatframe { display:flex; flex-direction:column; }
-.chat-scroll { padding:6px 2px 18px; display:flex; flex-direction:column; gap:18px; }
+/* the frame fills the viewport below the topbar: even three messages read as a
+   conversation surface, not bubbles floating in a void. the composer sits at the
+   frame's bottom edge — and stays pinned to the viewport when the timeline grows. */
+.chatframe { display:flex; flex-direction:column; min-height:calc(100dvh - 155px); }
+.chat-head {
+  padding:2px 4px 14px;
+  border-bottom:1px solid rgb(175 195 226 / 8%);
+  margin-bottom:14px;
+}
+.chat-head-title { font-size:16.5px; font-weight:620; letter-spacing:-0.012em; color:var(--text); }
+.chat-head-sub { font-size:12px; color:var(--dim); margin-top:3px; }
+.chat-scroll { flex:1; padding:6px 2px 18px; display:flex; flex-direction:column; gap:16px; }
 
-.msg { display:flex; flex-direction:column; max-width:72%; }
+.msg { display:flex; flex-direction:column; max-width:min(72%, 560px); }
+.msg + .msg { margin-top:0; }
+.msg.crew + .msg.crew, .msg.you + .msg.you { margin-top:-9px; }
+.msg.crew + .msg.crew .bubble { border-top-left-radius:16px; }
+.msg.you + .msg.you .bubble { border-top-right-radius:16px; }
 .msg.crew { align-self:flex-start; margin-right:auto; }
 .msg.you { align-self:flex-end; margin-left:auto; align-items:flex-end; }
 
 .msg .bubble {
-  padding:11px 15px;
-  font-size:14.5px; line-height:1.58;
+  padding:12px 16px;
+  font-size:14.5px; line-height:1.62;
+  letter-spacing:0.001em;
   overflow-wrap:anywhere;
 }
 .msg .bubble p { margin:0 0 8px; } .msg .bubble p:last-child { margin:0; }
 .msg.crew .bubble {
-  background:var(--surface-2);
-  border:1px solid rgb(175 195 226 / 9%);
+  background:color-mix(in srgb, var(--surface-2) 96%, white 4%);
+  border:1px solid rgb(175 195 226 / 11%);
   border-radius:16px 16px 16px 5px;
   color:var(--text);
+  box-shadow:0 1px 2px rgb(0 0 0 / 18%);
 }
 .msg.you .bubble {
   background:color-mix(in srgb, var(--accent) 13%, var(--surface-2));
@@ -134,11 +158,15 @@ export const CHAT_CSS = `
 .state.answered { color:var(--accent); } .state.answered .dot { background:var(--accent); }
 
 .reply-link {
-  appearance:none; background:none; border:none; padding:2px 0; margin:0;
-  font:inherit; color:var(--accent); cursor:pointer;
-  border-bottom:1px solid transparent;
+  appearance:none; background:none; cursor:pointer;
+  padding:1px 7px; margin:0 0 0 2px;
+  font:inherit; font-size:9.5px; letter-spacing:0.04em;
+  color:color-mix(in srgb, var(--accent) 82%, var(--muted));
+  border:1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  border-radius:99px;
+  transition:color 150ms ease-out, background 150ms ease-out, border-color 150ms ease-out;
 }
-.reply-link:hover { border-bottom-color:currentColor; }
+.reply-link:hover { color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, transparent); border-color:color-mix(in srgb, var(--accent) 38%, transparent); }
 .reply-link:focus-visible { outline:2px solid color-mix(in srgb, var(--accent) 65%, transparent); outline-offset:2px; border-radius:2px; }
 
 .chat-empty {
@@ -150,16 +178,17 @@ export const CHAT_CSS = `
 /* ---------- composer: sticky at the viewport bottom while chatting ---------- */
 .composer {
   position:sticky; bottom:0; z-index:6;
-  margin:8px -6px -30px; padding:12px 6px 14px;
+  margin:auto -6px -30px; padding:12px 6px 14px;
   background:color-mix(in srgb, var(--bg) 78%, transparent);
   backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
   border-top:1px solid rgb(175 195 226 / 9%);
 }
 .composer-row { display:flex; gap:10px; align-items:flex-end; }
 .composer textarea {
-  flex:1; resize:vertical; min-height:46px; max-height:180px;
-  background:var(--surface-2);
-  border:1px solid rgb(175 195 226 / 13%);
+  flex:1; resize:vertical; min-height:48px; max-height:180px;
+  background:color-mix(in srgb, var(--surface-2) 97%, white 3%);
+  border:1px solid rgb(175 195 226 / 16%);
+  box-shadow:0 2px 10px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 4%);
   border-radius:13px;
   color:var(--text);
   font:inherit; font-size:14px; line-height:1.5;
