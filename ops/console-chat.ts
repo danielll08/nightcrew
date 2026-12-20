@@ -33,8 +33,7 @@ function renderTimeline(directions: DirectionFile[], escalations: Escalation[], 
       ? `<button type="button" class="reply-link" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">add to your answer</button>`
       : `<button type="button" class="reply-link" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">reply</button>`;
     parts.push(`<div class="msg crew ${e.answered ? "is-answered" : "is-awaiting"}" id="esc-${i + 1}">
-      <div class="meta"><span class="tag-crew">crew — escalation ${i + 1}</span>${state}${replyBtn}</div>
-      <div class="bubble">${mdLite(codeifyPaths(e.text))}</div>
+      <div class="bubble"><div class="meta"><span class="tag-crew">crew — escalation ${i + 1}</span>${state}${replyBtn}</div>${mdLite(codeifyPaths(e.text))}</div>
     </div>`);
     for (const a of e.answers) {
       parts.push(youBubble(a.text, a.when, "", e.evidenceFile || null));
@@ -263,54 +262,77 @@ export const CHAT_CSS = `
 .reply-cancel:hover { color:var(--text); background:rgb(175 195 226 / 18%); }
 
 
+
 /* ============================================================
-   THE WATCH FLOOR — redesign: dispatches, not bubbles.
-   crew escalations là công điện từ ca đêm, không phải tin nhắn.
+   DISPATCH CARDS — một thẻ liền mạch: header công điện + thân.
+   crew bên trái, operator bên phải — cuộc trò chuyện hai phía.
    ============================================================ */
 
-/* crew dispatch: bên trái, partial width — hai phía của một cuộc trò chuyện */
 .msg.crew { max-width:min(64%, 600px); }
 .msg.crew .bubble {
-  border-radius:4px 10px 10px 4px;
-  border:1px solid var(--line-strong);
-  border-left:3px solid color-mix(in srgb, var(--accent) 80%, transparent);
-  background:linear-gradient(180deg, #17212d 0%, #141d28 100%);
-  padding:16px 20px 15px;
-  font-size:14.5px;
-  box-shadow:0 2px 8px rgb(0 0 0 / 32%), inset 0 1px 0 rgb(230 240 235 / 4%);
+  position:relative;
+  border-radius:12px 12px 12px 5px;
+  border:1px solid color-mix(in srgb, var(--line-strong) 115%, transparent);
+  background:linear-gradient(175deg, #182230 0%, #131c27 55%, #121a24 100%);
+  padding:0 16px 13px 19px;
+  overflow:hidden;
+  box-shadow:
+    0 3px 12px rgb(0 0 0 / 38%),
+    0 1px 3px rgb(0 0 0 / 30%),
+    inset 0 1px 0 rgb(230 240 235 / 5%);
 }
-/* awaiting dispatches burn slightly brighter — the rail glows amber instead */
-.msg.crew.is-awaiting .bubble {
-  border-left-color:color-mix(in srgb, var(--amber) 85%, transparent);
+/* rail trái chạy dọc cả thẻ — amber đang chờ, phosphor đã xong */
+.msg.crew .bubble::before {
+  content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 90%, transparent),
+    color-mix(in srgb, var(--accent) 45%, transparent));
 }
-.msg.crew.is-answered .bubble { opacity:0.52; }
+.msg.crew.is-awaiting .bubble::before {
+  background:linear-gradient(180deg,
+    color-mix(in srgb, var(--amber) 95%, transparent),
+    color-mix(in srgb, var(--amber) 50%, transparent));
+}
+/* header công điện — nằm trong thẻ, hairline tách thân */
 .msg.crew .meta {
-  margin-bottom:6px;
-  padding:0 2px;
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  margin:0 -16px 11px -19px; padding:10px 16px 9px 19px;
+  border-bottom:1px solid rgb(175 195 226 / 8%);
+  background:rgb(175 195 226 / 3%);
+  font-family:var(--mono); font-size:10.5px; letter-spacing:0.01em;
+  color:var(--muted);
 }
-/* crew tag thành dispatch header — đậm hơn, như tem công điện */
 .msg.crew .tag-crew {
-  font-size:10.5px;
-  letter-spacing:0.12em;
+  font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase;
   color:color-mix(in srgb, var(--accent) 88%, var(--text));
 }
-.msg.crew.is-awaiting .tag-crew {
-  color:color-mix(in srgb, var(--amber) 88%, var(--text));
-}
+.msg.crew.is-awaiting .tag-crew { color:color-mix(in srgb, var(--amber) 90%, var(--text)); }
+.msg.crew .bubble { font-size:14px; line-height:1.62; }
 
-/* operator voice: compact annotation, lùi vào trong — không cạnh tranh với dispatch */
+/* answered: lùi hẳn xuống, hover sáng lại */
+.msg.crew.is-answered .bubble { opacity:0.5; }
+.msg.crew.is-answered:hover .bubble { opacity:0.88; }
+.msg.crew .bubble { transition:opacity 200ms ease-out; }
+
+/* operator: phía bên kia — accent gradient đậm chất phosphor đêm */
 .msg.you { max-width:min(64%, 600px); }
 .msg.you .bubble {
-  border-radius:10px 10px 4px 10px;
+  border-radius:12px 12px 5px 12px;
+  background:linear-gradient(170deg,
+    color-mix(in srgb, var(--accent) 22%, var(--surface-2)) 0%,
+    color-mix(in srgb, var(--accent) 14%, var(--surface-2)) 100%);
+  border:1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow:
+    0 2px 10px rgb(0 0 0 / 32%),
+    inset 0 1px 0 rgb(160 235 190 / 8%);
   font-size:13.5px;
-  padding:10px 14px;
+  padding:11px 15px;
 }
 
-/* composer như bàn phím trực: rail trái phosphor mỏng */
+/* composer: rail phosphor mỏng — bàn phím trực */
 .composer textarea {
   border-left:2px solid color-mix(in srgb, var(--accent) 45%, transparent);
 }
-
 
 @media (max-width:720px) {
   .msg { max-width:86%; }
