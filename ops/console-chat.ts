@@ -100,39 +100,38 @@ export const CHAT_CSS = `
 .chatframe { display:flex; flex-direction:column; min-height:calc(100dvh - 155px); }
 .chat-head {
   padding:2px 4px 14px;
-  border-bottom:1px solid rgb(175 195 226 / 8%);
+  border-bottom:1px solid var(--line);
   margin-bottom:14px;
 }
-.chat-head-title { font-size:16.5px; font-weight:620; letter-spacing:-0.012em; color:var(--text); }
-.chat-head-sub { font-size:12px; color:var(--dim); margin-top:3px; }
+.chat-head-title { font:600 12px/1.3 var(--mono); letter-spacing:0.06em; text-transform:uppercase; color:var(--muted); }
+.chat-head-title::before { content:"▸ "; color:var(--dim); }
+.chat-head-sub { font-size:12px; color:var(--dim); margin-top:4px; }
 .chat-scroll { flex:1; padding:6px 2px 18px; display:flex; flex-direction:column; gap:16px; }
 
 .msg { display:flex; flex-direction:column; max-width:min(72%, 560px); }
 .msg + .msg { margin-top:0; }
 .msg.crew + .msg.crew, .msg.you + .msg.you { margin-top:-9px; }
-.msg.crew + .msg.crew .bubble { border-top-left-radius:16px; }
-.msg.you + .msg.you .bubble { border-top-right-radius:16px; }
+.msg.crew + .msg.crew .bubble { border-top-left-radius:9px; }
+.msg.you + .msg.you .bubble { border-top-right-radius:9px; }
 .msg.crew { align-self:flex-start; margin-right:auto; }
 .msg.you { align-self:flex-end; margin-left:auto; align-items:flex-end; }
 
 .msg .bubble {
-  padding:12px 16px;
-  font-size:14.5px; line-height:1.62;
-  letter-spacing:0.001em;
+  padding:10px 14px;
+  font-size:13.5px; line-height:1.6;
   overflow-wrap:anywhere;
 }
 .msg .bubble p { margin:0 0 8px; } .msg .bubble p:last-child { margin:0; }
 .msg.crew .bubble {
-  background:color-mix(in srgb, var(--surface-2) 96%, white 4%);
-  border:1px solid rgb(175 195 226 / 11%);
-  border-radius:16px 16px 16px 5px;
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  border-radius:10px 10px 10px 3px;
   color:var(--text);
-  box-shadow:0 1px 2px rgb(0 0 0 / 18%);
 }
 .msg.you .bubble {
-  background:color-mix(in srgb, var(--accent) 13%, var(--surface-2));
-  border:1px solid color-mix(in srgb, var(--accent) 22%, transparent);
-  border-radius:16px 16px 5px 16px;
+  background:color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+  border:1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius:10px 10px 3px 10px;
   color:var(--text);
 }
 
@@ -179,20 +178,19 @@ export const CHAT_CSS = `
 .composer {
   position:sticky; bottom:0; z-index:6;
   margin:auto -6px -30px; padding:12px 6px 14px;
-  background:color-mix(in srgb, var(--bg) 78%, transparent);
-  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-  border-top:1px solid rgb(175 195 226 / 9%);
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border-top:1px solid var(--line-strong);
 }
 .composer-row { display:flex; gap:10px; align-items:flex-end; }
 .composer textarea {
-  flex:1; resize:vertical; min-height:48px; max-height:180px;
-  background:color-mix(in srgb, var(--surface-2) 97%, white 3%);
-  border:1px solid rgb(175 195 226 / 16%);
-  box-shadow:0 2px 10px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 4%);
-  border-radius:13px;
+  flex:1; resize:vertical; min-height:42px; max-height:180px;
+  background:var(--surface-2);
+  border:1px solid var(--line-strong);
+  border-radius:6px;
   color:var(--text);
-  font:inherit; font-size:14px; line-height:1.5;
-  padding:11px 14px;
+  font:inherit; font-size:13.5px; line-height:1.5;
+  padding:10px 12px;
   transition:border-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 .composer textarea::placeholder { color:var(--dim); }
@@ -204,8 +202,8 @@ export const CHAT_CSS = `
 .composer .send {
   appearance:none; border:none; cursor:pointer;
   background:var(--accent); color:#08120a;
-  font:inherit; font-weight:650; font-size:13.5px;
-  padding:12px 22px; border-radius:11px;
+  font:inherit; font-weight:650; font-size:13px;
+  padding:10px 18px; border-radius:6px;
   transition:transform 150ms ease-out, filter 150ms ease-out;
 }
 .composer .send:hover { filter:brightness(1.08); }

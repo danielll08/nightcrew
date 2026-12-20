@@ -172,11 +172,17 @@ export function renderStatsSection(
 
 // section-owned styles — the shell concatenates them into the page.
 export const STATS_CSS = `
-#view-stats .card { padding-block: 28px 23px; }
-#view-stats .card h2 {
-  font-size: 17px; font-weight: 650; margin: 0 0 5px; text-wrap: balance;
+#view-stats .card {
+  padding-block: 22px 20px; background: transparent; border: none; border-radius: 0;
+  border-bottom: 1px solid var(--line); margin: 0;
 }
-#view-stats .card .sub { margin-bottom: 20px; overflow-wrap: anywhere; }
+#view-stats .card:last-child { border-bottom: none; }
+#view-stats .card h2 {
+  font:600 12px/1.3 var(--mono); letter-spacing:0.06em; text-transform:uppercase;
+  color:var(--muted); margin: 0 0 6px; text-wrap: balance;
+}
+#view-stats .card h2::before { content:"▸ "; color:var(--dim); }
+#view-stats .card .sub { margin-bottom: 16px; overflow-wrap: anywhere; font-size:12.5px; }
 #view-stats code { font-family: var(--mono); }
 #view-stats .sub code { color: inherit; }
 
@@ -191,12 +197,12 @@ export const STATS_CSS = `
 }
 .fig:first-child { border-top-color: color-mix(in srgb, var(--accent) 44%, transparent); }
 .fig dt {
-  color: var(--muted); font-size: 12px; font-weight: 600;
+  color: var(--muted); font:600 10px/1.4 var(--mono); letter-spacing:0.07em; text-transform:uppercase;
 }
 .fig dd { margin: 4px 0 0; }
 .fig b {
-  display: block; font-size: clamp(36px, 5vw, 72px); font-weight: 300;
-  letter-spacing: -0.055em; line-height: 1.04; font-variant-numeric: tabular-nums;
+  display: block; font-size: clamp(30px, 3.2vw, 42px); font-weight: 400;
+  letter-spacing: -0.01em; line-height: 1.05; font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .fig .delta {
@@ -217,7 +223,7 @@ export const STATS_CSS = `
 .stats-empty strong { color: var(--text); }
 
 /* Morning report */
-.digest-prose { max-width: 66ch; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+.digest-prose { max-width: 66ch; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
 .digest-prose p { margin: 0; }
 .digest-prose p + p { margin-top: 1em; }
 .digest-prose strong { font-weight: 650; }
@@ -274,7 +280,7 @@ export const STATS_CSS = `
 }
 @media (max-width: 720px) {
   #view-stats .card { padding-block: 22px 18px; }
-  .fig b { font-size: clamp(38px, 12vw, 54px); }
+  .fig b { font-size: clamp(30px, 10vw, 38px); }
   .act-row {
     grid-template-columns: max-content minmax(0, 1fr) max-content;
     column-gap: 8px; padding-inline: 0;
