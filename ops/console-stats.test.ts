@@ -146,13 +146,16 @@ describe("console shell typography", () => {
       aggregation: emptyLedger,
       timeline: [],
     }, generatedAt);
+    ok(html.includes('font-family: "Inter"'), "Inter face embedded");
     ok(html.includes('font-family: "Space Grotesk"'), "Space Grotesk face embedded");
     ok(html.includes('font-family: "JetBrains Mono"'), "JetBrains Mono face embedded");
     ok(html.includes("data:font/woff2;base64,"), "fonts inlined as data URIs");
     match(html, /font-weight: 300 700/);
     match(html, /font-weight: 100 800/);
     match(html, /font-display: swap/);
-    match(html, /--sans: "Space Grotesk"/);
+    match(html, /--sans: "Inter"/);
+    match(html, /--display: "Space Grotesk"/);
+    match(html, /font-weight: 100 900/);
     match(html, /--mono: "JetBrains Mono"/);
     doesNotMatch(html, /<link[^>]+href="https?:/);
   });
