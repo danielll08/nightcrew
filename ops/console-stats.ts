@@ -168,7 +168,7 @@ function renderFigures(aggregation: NightAggregation, timeline: CycleEntry[]): s
     <div class="fig-cap">${esc(aggregation.nights[0]?.date ?? "")} – ${esc(last?.date ?? "")}</div>
   </div>
 </section>
-${aggregation.openIssuesSeries.length < 2 ? "" : ""}${timeline.length < 2 ? "" : ""}`;
+`;
 }
 
 
