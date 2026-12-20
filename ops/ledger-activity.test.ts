@@ -98,6 +98,27 @@ describe("readRecentActivity", () => {
   it("a missing runs directory yields an empty feed, not an error", () => {
     strictEqual(readRecentActivity(join(tmpdir(), "definitely-not-here-xyz"), 5).length, 0);
   });
+
+  it("selects the two newest ledger files regardless of insertion order", () => {
+    const dir = mkRuns();
+    // created newest, oldest, middle — directory order must not decide the selection
+    writeFileSync(
+      join(dir, "nightshift-2026-12-19.md"),
+      "## Cycle cyc-20261219-001 — 2026-12-19T10:00:00.000Z\n- triage: {\"action\": \"wait\"}\n",
+    );
+    writeFileSync(
+      join(dir, "nightshift-2026-12-17.md"),
+      "## Cycle cyc-20261217-001 — 2026-12-17T10:00:00.000Z\n- triage: {\"action\": \"wait\"}\n",
+    );
+    writeFileSync(
+      join(dir, "nightshift-2026-12-18.md"),
+      "## Cycle cyc-20261218-001 — 2026-12-18T10:00:00.000Z\n- triage: {\"action\": \"wait\"}\n",
+    );
+    const act = readRecentActivity(dir, 12);
+    strictEqual(act.length, 2);
+    strictEqual(act[0].cycleId, "cyc-20261219-001");
+    strictEqual(act[1].cycleId, "cyc-20261218-001");
+  });
 });
 
 describe("readShiftStatus", () => {
@@ -190,6 +211,25 @@ describe("aggregateNights", () => {
     writeFileSync(join(dir, "nightshift-2026-12-18.md"), LOG);
     strictEqual(aggregateNights(join(tmpdir(), "definitely-not-here-xyz")).nights.length, 0);
   });
+
+  it("orders nights by ascending ledger date regardless of insertion order", () => {
+    const dir = mkRuns();
+    // created newest, oldest, middle — charts must still read left to right by date
+    writeFileSync(
+      join(dir, "nightshift-2026-12-19.md"),
+      "## Cycle cyc-20261219-001 — 2026-12-19T10:00:00.000Z\n- triage: {\"action\": \"wait\"}\n",
+    );
+    writeFileSync(
+      join(dir, "nightshift-2026-12-17.md"),
+      "## Cycle cyc-20261217-001 — 2026-12-17T10:00:00.000Z\n- triage: {\"action\": \"wait\"}\n",
+    );
+    writeFileSync(
+      join(dir, "nightshift-2026-12-18.md"),
+      "## Cycle cyc-20261218-001 — 2026-12-18T10:00:00.000Z\n- triage: {\"action\": \"wait\"}\n",
+    );
+    const agg = aggregateNights(dir);
+    strictEqual(agg.nights.map((n) => n.date).join(","), "2026-12-17,2026-12-18,2026-12-19");
+  });
 });
 
 describe("shiftTimeline", () => {
@@ -204,6 +244,28 @@ describe("shiftTimeline", () => {
     strictEqual(tl.length, 6);
     strictEqual(tl[0].cycleId, "cyc-20261219-230");
     strictEqual(tl[tl.length - 1].cycleId, "cyc-20261219-235");
+  });
+
+  it("selects the newest ledger file regardless of insertion order", () => {
+    const dir = mkRuns();
+    // created newest, oldest, middle — and newest entries written out of chronological order
+    writeFileSync(
+      join(dir, "nightshift-2026-12-19.md"),
+      "## Cycle cyc-20261219-002 — 2026-12-19T21:00:00.000Z\n- triage: {\"action\": \"wait\"}\n" +
+        "## Cycle cyc-20261219-001 — 2026-12-19T20:00:00.000Z\n- triage: {\"action\": \"wait\"}\n",
+    );
+    writeFileSync(
+      join(dir, "nightshift-2026-12-17.md"),
+      "## Cycle cyc-20261217-100 — 2026-12-17T10:00:00.000Z\n- triage: {\"action\": \"wait\"}\n",
+    );
+    writeFileSync(
+      join(dir, "nightshift-2026-12-18.md"),
+      "## Cycle cyc-20261218-100 — 2026-12-18T10:00:00.000Z\n- triage: {\"action\": \"wait\"}\n",
+    );
+    const tl = shiftTimeline(dir);
+    strictEqual(tl.length, 2);
+    strictEqual(tl[0].cycleId, "cyc-20261219-001");
+    strictEqual(tl[1].cycleId, "cyc-20261219-002");
   });
 });
 
