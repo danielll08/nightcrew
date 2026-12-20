@@ -63,7 +63,7 @@ interface ParsedShortStat {
 function parseShortStat(stdout: string): ParsedShortStat {
   const files = /(?:^|\D)(\d+) files? changed/.exec(stdout);
   const insertions = /(?:^|\D)(\d+) insertions?\(\+\)/.exec(stdout);
-  const deletions = /(\d+) deletions?\(-\)/.exec(stdout);
+  const deletions = /(?:^|\D)(\d+) deletions?\(-\)/.exec(stdout);
   return {
     filesChanged: files === null ? null : Number(files[1]),
     insertions: insertions === null ? null : Number(insertions[1]),
