@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Stage production files outside the dev server's docs/ root.
+mkdir -p dist
+cp docs/index.html docs/organism.js docs/events.json docs/cycle-124-receipt.png dist/
+exec figma make deploy --build-dir dist
