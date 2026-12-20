@@ -44,6 +44,7 @@ export interface DelegationWorkOrder {
 
 export type FixerBuildStatus =
   | "built"
+  | "verification-failed"
   | "cli-failed"
   | "no-commits"
   | "worktree-failed"
@@ -321,6 +322,7 @@ function isTriageRisk(value: unknown): value is TriageRisk {
 function isFixerBuildStatus(value: unknown): value is FixerBuildStatus {
   return (
     value === "built" ||
+    value === "verification-failed" ||
     value === "cli-failed" ||
     value === "no-commits" ||
     value === "worktree-failed" ||
@@ -479,18 +481,18 @@ export function validateFixerBuildReceipt(
       status = rawStatus;
     } else {
       errors.push(
-        'status: must be one of "built", "cli-failed", "no-commits", "worktree-failed", "model-unavailable"',
+        'status: must be one of "built", "verification-failed", "cli-failed", "no-commits", "worktree-failed", "model-unavailable"',
       );
     }
   }
 
   if (status !== undefined) {
-    if (status === "built") {
+    if (status === "built" || status === "verification-failed") {
       if (candidateSha === null) {
-        errors.push('candidateSha: must be a full SHA when status is "built"');
+        errors.push(`candidateSha: must be a full SHA when status is "${status}"`);
       }
       if (commitsVsMain !== undefined && commitsVsMain <= 0) {
-        errors.push('commitsVsMain: must be greater than 0 when status is "built"');
+        errors.push(`commitsVsMain: must be greater than 0 when status is "${status}"`);
       }
     } else {
       if (candidateSha !== null && candidateSha !== undefined) {
