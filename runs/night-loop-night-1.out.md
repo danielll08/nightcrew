@@ -467,3 +467,13 @@ Cycle cyc-20261220-281 complete.
 Orphan recovery: - recovery: deleted merged orphan night/cyc-20261220-280
 - recovery: deleted merged orphan night/cyc-20261220-279
 - recovery: deleted merged orphan night/cyc-20261220-278
+Cycle cyc-20261220-282 complete.
+nightcrew shift starting
+  model: google:gemini-3.1-flash-lite
+  cycle: every 15 minutes · shift length: 12h
+  watch live: tail -f runs/nightshift-2026-12-20.md
+  the morning report writes itself into runs/ when the shift ends — including what the crew could not do
+  stop: Ctrl-C — state is committed every cycle, restarting resumes where it left off
+Orphan recovery: - recovery: deleted merged orphan night/cyc-20261220-282
+- recovery: deleted merged orphan night/cyc-20261220-280
+- recovery: deleted merged orphan night/cyc-20261220-279
