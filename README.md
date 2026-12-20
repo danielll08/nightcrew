@@ -5,7 +5,7 @@
 nightcrew fixes tech debt in its own codebase while the team is away — the same repository that operates the crew. Omega agents triage SonarQube findings and hand safe fixes to Tirion workers in isolated git worktrees. Nothing merges unless verification passes: the merge guard refuses more often than it merges — 35 refusals against 18 merges at last count and still growing, all public. SonarQube reports the quality gate independently on the scanned commit.
 
 **Proof in one glance** — all links are real git objects, not screenshots of demos:
-- **Self-healing**: the crew triaged a security hotspot in its own operations code, reasoned that earlier failures were *infrastructure, not the task*, retried, and merged the fix itself — [`76c0a2b`](https://github.com/danielll08/nightcrew/commit/76c0a2b8cc7f2844f7d13ed6ba3eebbc082dbbd6)
+- **Self-healing**: the crew triaged a security hotspot in its own operations code (cycle `cyc-20261218-172`), reasoned that earlier failures were *infrastructure, not the task*, retried, and merged the fix itself — [`76c0a2b`](https://github.com/danielll08/nightcrew/commit/76c0a2b8cc7f2844f7d13ed6ba3eebbc082dbbd6)
 - **Pull-the-plug, live**: SIGKILL mid-delegation at 05:56:27 UTC ([supervisor log, public, to the second](runs/supervisor-night-1.md)) → restart in 15s → orphaned work recovered → merge guard *refused* the oversized diff three cycles in a row → human review merged after independent verification — [`929ffa9`](https://github.com/danielll08/nightcrew/commit/929ffa9)
 - **The memory quote**, verbatim from the shift log: *"prior delegations failed due to infrastructure cli-failed rather than code verification failure"* — memory with semantics, not a log file
 
@@ -21,7 +21,7 @@ nightcrew fixes tech debt in its own codebase while the team is away — the sam
 - **Delegation seam**: Safe delegation to headless coding CLI workers operating in isolated git worktrees.
 - **Crash-safe design**: Exactly-once journal execution with robust crash recovery.
 - **Honest morning reports**: Automated transparent reporting committed directly to the repo.
-- **Observable autonomy**: `ops/event-stream.ts` parses the crew's logs into a typed event stream (delegations, memory reads/writes, merges, refusals, crashes, restarts — 1,206+ events across five nights) with 100% line coverage, and `docs/organism.js` renders that stream as a living ecosystem — the creature on the evidence page. Both are zero-dependency and reusable for your own agents: `node ops/event-stream.ts your-shift-log.md --out events.jsonl`.
+- **Observable autonomy**: `ops/event-stream.ts` parses the crew's logs into a typed event stream (delegations, memory reads/writes, merges, refusals, crashes, restarts — 2,980 events across the four nightshift ledgers, 2026-12-16 through 2026-12-19, as of 2026-12-20) with 100% line coverage, and `docs/organism.js` renders that stream as a living ecosystem — the creature on the evidence page. Both are zero-dependency and reusable for your own agents: `node ops/event-stream.ts your-shift-log.md --out events.jsonl`.
 
 ## Architecture
 ```
@@ -31,11 +31,11 @@ nightcrew fixes tech debt in its own codebase while the team is away — the sam
                      (Supervisor restarts on crash; durable journal)
 ```
 
-![The five stations of one real cycle — verbatim artifacts](assets/cycle-anatomy.png)
+![The five stations of one real cycle — typeset artifacts](assets/cycle-anatomy.png)
 
-## Anatomy of one real cycle — verbatim
+## Anatomy of one real cycle — typeset excerpts
 
-Not a diagram of what the crew *should* do — what it actually did, copied character-for-character from the public shift log (`runs/`, cycle `cyc-20261217-124`). Every line is inspectable in the git history of this repo.
+Not a diagram of what the crew *should* do — what it actually did, faithfully excerpted and typeset for readability from the public shift log (`runs/`, cycle `cyc-20261217-124`); excerpts are rewrapped, and truncated ones end with `...`. Every line is inspectable in the git history of this repo.
 
 **1. FIND — SonarQube opens an issue on the crew's own code**
 ```
@@ -106,17 +106,17 @@ With no keys configured, the loop runs in honest degradation: triage uses the of
 npm run inbox        # serves the morning report + escalations as a chat surface
 ```
 
-The morning digest renders as the crew wrote it; each escalation is a message bubble with a reply box. Your answer is appended to `runs/human-response-<date>.md` — the same file you could edit by hand, written in the same public format — and the loop's regular cycle commit carries it into git, so the crew's next cycles read it like any other ledger entry. Nothing is stored in the server: restart it, lose nothing, because there is nothing to lose. Binding is `127.0.0.1` by default; `NIGHT_INBOX_HOST`/`NIGHT_INBOX_PORT` override — binding beyond localhost means anyone who can reach the port can write into your ledger, which is your call to make.
+The morning digest renders as the crew wrote it; each escalation is a message bubble with a reply box. Your answer is appended to `runs/human-response-<date>.md` — the same file you could edit by hand, written in the same public format — and the loop's regular cycle commit carries it into git as a public record; the inbox and the shift-complete email read it to mark escalations answered. Escalation answers are not part of the triage scan's input path: only the direction box below feeds future scans. Nothing is stored in the server: restart it, lose nothing, because there is nothing to lose. Binding is `127.0.0.1` by default; `NIGHT_INBOX_HOST`/`NIGHT_INBOX_PORT` override — binding beyond localhost means anyone who can reach the port can write into your ledger, which is your call to make.
 
 The inbox is also where you point the night: the direction box at the top takes your own words — "lean on the remaining regex debt", whatever matters — and appends them to `runs/operator-direction-<date>.md`. The next scan reads direction files less than two days old into the triage digest as the section that *outranks every other signal*; the triager still chooses the concrete work and the guard still decides what merges. You set the lean, the crew picks the cuts — direction, not a task list, because a 60-line-diff crew cannot take large assignments no matter how they arrive.
 
-One page, two sections, zero hidden state. **Overview** re-reads the nightshift ledgers on every load into the numbers of the nights: a figures row, a debt-burndown chart of sonar open issues (degraded scans excluded — a broken thermometer is not a measurement), the shape of each night in outcomes, the rhythm of the last shift one tick per cycle, and the activity feed — merges with their shas, refusals with their reasons, quota walls collapsed into honest `×18` rows. **Chat** is the human half: the direction box and the escalation threads, crew bubbles on the left, your answers on the right. Every chart is hand-drawn SVG computed from `runs/` — no chart library, no framework, no hidden state — and `grep` always agrees with what you see: a live status pill derives the shift's phase from ledger freshness alone, because there is no status file to drift out of sync. The morning report itself is composed by a model each night and four nights of production ledger carry four different title spellings; the console parses all of them tolerantly, because the ledger is immutable history and the reader is what adapts.
+One page, two sections, zero hidden state. **Overview** re-reads the nightshift ledgers on every load into the numbers of the nights: a figures row, a debt-burndown chart of sonar open issues (degraded scans excluded — a broken thermometer is not a measurement), the shape of each night in outcomes, the rhythm of the last shift one tick per cycle, and the activity feed — merges with their shas, refusals with their reasons, quota walls collapsed into honest `×18` rows. **Chat** is the human half: the direction box and the escalation threads, crew bubbles on the left, your answers on the right. Every chart is hand-drawn SVG computed from `runs/` — no chart library, no framework, no hidden state — and `grep` always agrees with what you see: a live status pill derives the shift's phase from ledger freshness alone, because there is no status file to drift out of sync. The morning report is composed by a model when one is available, with a deterministic fallback that opens by stating it was composed without model assistance; the console parses the report files tolerantly, because the ledger is immutable history and the reader is what adapts.
 
 **Email notifications, optional** — when the shift completes, the loop can push one digest email (cycles, what happened, which escalations need you) so the report comes to you instead of waiting for you to look. Configure `NIGHT_SMTP_USER` + `NIGHT_SMTP_PASS` + `NIGHT_NOTIFY_TO` (a Gmail [app password](https://myaccount.google.com/apppasswords) works — no OAuth setup), or a full `NIGHT_SMTP_URL` for another provider. Unconfigured, the loop logs `notifications unconfigured` and carries on — silence is honest, not an error, the same degradation philosophy as the echo model. The email is the doorbell, not the conversation: replies still land in the ledger, by hand or through the inbox. One email per shift, never per escalation — scarcity applies to attention too.
 
 **Operational warnings, honestly:**
 - The loop **commits into the repository it runs in** (bookkeeping `night-run:` commits plus whatever the gate merges). Run it against a repository and branch you own, ideally a clone — never against a working tree with uncommitted work you care about.
-- Delegation workers spawn the coding CLI (`CODING_CLI`, default `tirion`) as a real process with real token spend on your configured endpoint. Cap it with `NIGHT_MAX_DELEGATIONS` — scarcity is a design feature, not a limitation.
+- Delegation workers spawn the coding CLI named by `CODING_CLI` as a real process with real token spend on your configured endpoint. The night loop supplies no default: if `CODING_CLI` is unset, no worker process spawns and the cycle records `delegation: failed` (a separate legacy helper in `crew/tirion-subagent.ts` falls back to `echo`). Cap it with `NIGHT_MAX_DELEGATIONS` — scarcity is a design feature, not a limitation.
 - The loop is a long-running process; production shifts here run it under a supervising script with automatic restart (machine-specific scaffolding, disclosed in Limitations). For a first shift, a terminal window and the echo model are enough.
 
 ## Reproduction — pinned versions
@@ -137,19 +137,24 @@ npm install && npm run test:coverage && node ops/pull-the-plug.ts
 | `NIGHT_CYCLE_MINUTES` | `20` | Minutes per cycle |
 | `NIGHT_SHIFT_HOURS` | `6.5` | Total shift duration |
 | `NIGHT_MAX_DELEGATIONS` | `3` | Max delegations per shift |
-| `CODING_CLI` | `tirion` | Headless coding CLI |
+| `CODING_CLI` | (unset) | Headless coding CLI command; no built-in default — unset spawns no worker and the cycle logs `delegation: failed` |
 | `GEMINI_API_KEY` | (empty) | API key for Gemini (echo works offline with zero keys) |
+| `GOOGLE_API_KEY` | (empty) | Alternate Gemini API key name, checked alongside `GEMINI_API_KEY` |
 | `NIGHT_INBOX_PORT` | `7749` | Operator inbox port |
 | `NIGHT_INBOX_HOST` | `127.0.0.1` | Operator inbox bind address |
 | `NIGHT_SMTP_USER` / `NIGHT_SMTP_PASS` | (empty) | SMTP credentials for shift-complete digest email |
+| `NIGHT_SMTP_HOST` | `smtp.gmail.com` | SMTP host for the credentials form |
+| `NIGHT_SMTP_PORT` | `465` | SMTP port for the credentials form |
 | `NIGHT_NOTIFY_TO` | (empty) | Digest recipient — usually yourself |
 | `NIGHT_SMTP_URL` | (empty) | Alternative single-url form: `smtps://user:pass@host[:port]` |
 
+`.env.example` also lists `SONAR_PROJECT_KEY`, `SONAR_ORG_KEY` and `TARGET_REPO`. The two `SONAR_*` names are consumed as GitHub Actions repository variables by the verify workflow (`vars.SONAR_ORG_KEY` / `vars.SONAR_PROJECT_KEY`), not by `core/`, `crew/` or `ops/` code; `TARGET_REPO` is not read anywhere and remains a reserved placeholder.
+
 ## Limitations — what's real and what isn't
 
-- **The quality gate evaluates new code.** Legacy open issues (20+, mostly minor) don't block merges — requiring a green overall gate before merging fixes would deadlock the crew against the very debt it exists to burn down. What is enforced per merge: tests pass in the worktree and the diff stays small enough to review. Main-branch CI then scans every merge with `qualitygate.wait=true` — if a merge degraded new-code quality, the verify pipeline goes red in public.
-- **Memory is bespoke markdown, not `omega-memory`.** Both packages are installed; the crew deliberately uses prose memory files because the agents *reason over them in language* — the cycle-87 self-heal (reading prior failures, classifying them as infrastructure-not-code) is the evidence that this choice carries weight. `omega-core` runs the agents, the durable workflows and the subagent delegation; `omega-memory`/`omega-sdk` are currently unused.
-- **The organism on the evidence page is a replay, not a live feed.** It replays the canonical SIGKILL night's events extracted verbatim into `docs/events.json`. The stats beside it (cycles, merges, gate) *are* live — regenerated from git history every two hours.
+- **The quality gate evaluates new code.** Legacy open issues (17 at last audit on 2026-12-20 — all MAJOR `typescript:S8786` code smells, 16 in `ops/event-stream.ts` and 1 in `ops/inbox-server.ts`; the overall gate is green) don't block merges — requiring a green overall gate before merging fixes would deadlock the crew against the very debt it exists to burn down. What is enforced per merge: tests pass in the worktree and the diff stays small enough to review. Main-branch CI then scans every merge with `qualitygate.wait=true` — if a merge degraded new-code quality, the verify pipeline goes red in public.
+- **Memory is bespoke markdown, not `omega-memory`.** Both packages are installed; the crew deliberately uses prose memory files because the agents *reason over them in language* — the cycle 172 (`cyc-20261218-172`) self-heal (reading prior failures, classifying them as infrastructure-not-code) is the evidence that this choice carries weight. `omega-core` runs the triager and reporter agents and the drill workflow; production delegation calls the coding CLI directly (`safeSpawnSync`, `ops/night-loop.ts`) in a supervised worktree, with the merge guard deciding what merges. `omega-memory`/`omega-sdk` are currently unused.
+- **The organism on the evidence page is a replay, not a live feed.** It replays the canonical SIGKILL night's 40 compressed events for the 2026-12-18 window stored in `docs/events.json`. The stats beside it (cycles, merges, gate) *are* live — regenerated from git history every two hours.
 - **Verification is conservative by construction.** If a delegation's worktree lacks installed dependencies, verification counts as failed and the merge is refused. This produces honest refusals at the cost of some good work dying in the guard — visible in the refusal count.
 - **Free-tier model quota is the binding operational constraint.** When the daily cap is hit, cycles continue but triage logs `unavailable` verbatim instead of fabricating decisions — the morning report of night three documents a quota-dead shift honestly rather than hiding it.
 - **The night supervisor script (`night-supervisor.sh`) lives outside this repo** because it is machine-specific operational scaffolding; the crash/restart evidence it produced is in the public logs.
@@ -160,7 +165,7 @@ npm install && npm run test:coverage && node ops/pull-the-plug.ts
 No secrets are committed anywhere in this repo's history. `SONAR_TOKEN`, model API keys and the target-repo configuration live only in local environment files on the operating machine (see `.env.example` for the shape). SonarCloud project configuration is in `sonar-project.properties` — it contains no secrets.
 
 ## Honest build disclosure
-Product code authored by Tirion (headless coding agent) executing machine-written work orders during the hackathon window. The orchestrating machine wrote prompts and operational scripts (`night-supervisor.sh` lives outside this repo, disclosed). Every commit carries the `Built-with: Tirion` trailer. Triage ran on Gemini free tier; delegation workers ran deepseek-v4.1-flash through an OpenAI-compatible endpoint. No secrets are committed. MIT license.
+Product code authored by Tirion (headless coding agent) executing machine-written work orders during the hackathon window. The orchestrating machine wrote prompts and operational scripts (`night-supervisor.sh` lives outside this repo, disclosed). Crew-authored commits carry the `Built-with: Tirion` trailer; merge commits and some hand-written commits do not (391 of the 501 commits in this history carried it as of the 2026-12-20 audit — count with `git log --format=%B | grep -c '^Built-with: Tirion$'`). Triage ran on Gemini free tier; delegation workers ran deepseek-v4.1-flash through an OpenAI-compatible endpoint. No secrets are committed. MIT license.
 
 ## The evidence chain
 The `runs/` folder contains cycle reports committed live during shifts (including failures) and morning reports (`runs/morning-report-*.md`). The log is the product's honesty surface.
