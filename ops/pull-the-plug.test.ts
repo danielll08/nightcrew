@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
 import { join } from "node:path";
-import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { evaluateEffectRecord, readEffectRecord, runDrill } from "./pull-the-plug.ts";
+import { recordDrillEffect } from "./drill-worker.ts";
 
 test("effect record proof requires k1..k4 each present and counted exactly once", () => {
   const complete = evaluateEffectRecord({ k1: 1, k2: 1, k3: 1, k4: 1 });
@@ -98,7 +99,21 @@ test("pull-the-plug completes the drill successfully (happy path green)", async 
 });
 
 test("failure injection: doubled effect count produces red verdict and non-zero exit", async () => {
-  const fake = makeFailingWorker("drill-fail-double-", JSON.stringify({ k1: 2, k2: 1, k3: 1, k4: 1 }));
+  // Produce the doubled state through the real production write path so the
+  // regression from increment to overwrite falsifies this test as well.
+  const stateDir = mkdtempSync(join(tmpdir(), "drill-fail-double-state-"));
+  let doubledState: string;
+  try {
+    recordDrillEffect(stateDir, "k1");
+    recordDrillEffect(stateDir, "k1");
+    recordDrillEffect(stateDir, "k2");
+    recordDrillEffect(stateDir, "k3");
+    recordDrillEffect(stateDir, "k4");
+    doubledState = readFileSync(join(stateDir, "drill-state.json"), "utf-8");
+  } finally {
+    rmSync(stateDir, { recursive: true, force: true });
+  }
+  const fake = makeFailingWorker("drill-fail-double-", doubledState);
   try {
     await assert.rejects(() => runDrill(fake.workerPath), /Drill verification failed/);
     const script = `import { runDrill } from ${JSON.stringify(pathToFileURL(join(process.cwd(), "ops/pull-the-plug.ts")).href)}; runDrill(${JSON.stringify(fake.workerPath)}).then(() => process.exit(0)).catch(e => { console.error(e); process.exit(1); });`;

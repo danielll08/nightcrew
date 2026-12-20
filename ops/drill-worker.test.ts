@@ -3,7 +3,8 @@ import { strict as assert } from "node:assert";
 import { join } from "node:path";
 import { mkdtempSync, rmSync, existsSync, readFileSync, readdirSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { performDrill } from "./drill-worker.ts";
+import { performDrill, recordDrillEffect } from "./drill-worker.ts";
+import { evaluateEffectRecord } from "./pull-the-plug.ts";
 
 function readLog(dir: string): string {
   const logFiles = readdirSync(dir).filter(f => f.startsWith("nightshift-")).sort();
@@ -76,6 +77,23 @@ test("drill-worker guard absorbs re-execution on a full restart and keeps counts
     const guardHits = log.split("\n").filter(l => l.includes("guard hit ")).length;
     assert.equal(attempts, 8);
     assert.equal(guardHits, 4);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("recordDrillEffect counts two real writes for one key as 2 and the verdict rejects it red", () => {
+  const dir = mkdtempSync(join(tmpdir(), "drill-test-"));
+  try {
+    // Simulate an unguarded omega re-run writing the same effect twice through the
+    // production write path. Reverting the increment to an assignment of 1 must fail here.
+    recordDrillEffect(dir, "k1");
+    recordDrillEffect(dir, "k1");
+    const state = JSON.parse(readFileSync(join(dir, "drill-state.json"), "utf-8"));
+    assert.equal(state.k1, 2);
+    const verdict = evaluateEffectRecord(state);
+    assert.equal(verdict.counts.k1, 2);
+    assert.equal(verdict.exactlyOnce, false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

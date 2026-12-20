@@ -9,37 +9,43 @@ const K3_GATE_ENV = "NIGHT_DRILL_K3_GATE_FILE";
 const K3_WAIT_MESSAGE = "waiting test k3 for go-ahead";
 const K3_GATE_TIMEOUT_MS = 60000;
 
+type DrillState = Record<string, number>;
+
+function readDrillState(stateFile: string): DrillState {
+  if (!existsSync(stateFile)) return {};
+  const parsed: unknown = JSON.parse(readFileSync(stateFile, "utf-8"));
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`DRILL STATE CORRUPT: ${stateFile} is not a JSON object`);
+  }
+  return parsed as DrillState;
+}
+
+// Each effect execution increments its durable key, so a broken idempotency guard
+// surfaces as a count > 1 instead of collapsing back to a boolean true.
+// Exported so tests drive the real production write path rather than a copy.
+export function recordDrillEffect(runsDir: string, key: string): void {
+  const stateFile = join(runsDir, "drill-state.json");
+  const state = readDrillState(stateFile);
+  const current = state[key];
+  if (current !== undefined && (typeof current !== "number" || !Number.isInteger(current) || current < 0)) {
+    throw new Error(`DRILL STATE CORRUPT: ${key} has invalid count ${JSON.stringify(current)}`);
+  }
+  state[key] = (current ?? 0) + 1;
+  const tmp = `${stateFile}.tmp`;
+  writeFileSync(tmp, JSON.stringify(state));
+  const fd = openSync(tmp, "r+");
+  fsyncSync(fd);
+  closeSync(fd);
+  renameSync(tmp, stateFile);
+}
+
 export async function performDrill(runsDir: string) {
   const journal = new Journal(runsDir);
   const checkpointFile = join(runsDir, "checkpoint.json");
   const stateFile = join(runsDir, "drill-state.json");
 
-  type DrillState = Record<string, number>;
-
   function getDrillState(): DrillState {
-    if (!existsSync(stateFile)) return {};
-    const parsed: unknown = JSON.parse(readFileSync(stateFile, "utf-8"));
-    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new Error(`DRILL STATE CORRUPT: ${stateFile} is not a JSON object`);
-    }
-    return parsed as DrillState;
-  }
-
-  // Each effect execution increments its durable key, so a broken idempotency guard
-  // surfaces as a count > 1 instead of collapsing back to a boolean true.
-  function updateDrillState(key: string) {
-    const state = getDrillState();
-    const current = state[key];
-    if (current !== undefined && (typeof current !== "number" || !Number.isInteger(current) || current < 0)) {
-      throw new Error(`DRILL STATE CORRUPT: ${key} has invalid count ${JSON.stringify(current)}`);
-    }
-    state[key] = (current ?? 0) + 1;
-    const tmp = `${stateFile}.tmp`;
-    writeFileSync(tmp, JSON.stringify(state));
-    const fd = openSync(tmp, 'r+');
-    fsyncSync(fd);
-    closeSync(fd);
-    renameSync(tmp, stateFile);
+    return readDrillState(stateFile);
   }
 
   // Deterministic crash point: when the parent supplies a gate file, k3 announces
@@ -76,7 +82,7 @@ export async function performDrill(runsDir: string) {
         if (idempotencyKey === "k3") await waitForK3GoAhead();
 
         await new Promise(r => setTimeout(r, 10)); // Reduced for testing
-        updateDrillState(idempotencyKey);
+        recordDrillEffect(runsDir, idempotencyKey);
         journal.write("step", `${name} completed ${idempotencyKey}`);
         return { ok: true, key: idempotencyKey };
       }
