@@ -1,7 +1,8 @@
-import { match, doesNotMatch, strictEqual } from "node:assert";
+import { match, doesNotMatch, strictEqual, ok } from "node:assert";
 import { describe, it } from "node:test";
 import type { CycleEntry, NightAggregation } from "./ledger-activity.ts";
 import { renderStatsSection } from "./console-stats.ts";
+import { renderPage } from "./console-shell.ts";
 
 const emptyLedger: NightAggregation = {
   nights: [],
@@ -69,5 +70,83 @@ describe("renderStatsSection", () => {
     match(html, /<time class="act-when" datetime="2026-12-20T06:43:00Z"/);
     match(html, /#027–#028 <span class="act-count" aria-label="2 cycles">×2/);
     match(html, /title="check &quot;quoted&quot; &lt;entries&gt; (then inspect the ledger ){5}"/);
+  });
+
+  it("leads with the shift hero and states its phase, cycle and last-cycle time", () => {
+    const running = renderStatsSection(emptyLedger, [], null, [], generatedAt, {
+      phase: "running", cycleSeq: 12, reportToday: false,
+    });
+    match(running, /^<div class="card shift-hero running">/);
+    match(running, /<span class="pill running"><span class="dot"><\/span>running<\/span>/);
+    match(running, /The crew is working tonight — cycle 12, last cycle unknown\./);
+    match(running, /<dt>cycle<\/dt><dd>12<\/dd>/);
+
+    const quiet = renderStatsSection(emptyLedger, [], null, [], generatedAt, { phase: "quiet", reportToday: false });
+    match(quiet, /^<div class="card shift-hero quiet">/);
+    match(quiet, /Quiet — no active shift is running\./);
+  });
+
+  it("summarizes a completed shift from the last night's ledger outcomes", () => {
+    const night = { date: "2026-12-19", cycles: 14, merged: 3, refused: 1, quotaSkipped: 8, cliFailed: 0, delegatedOpen: 0, idle: 2 };
+    const aggregation: NightAggregation = {
+      nights: [night],
+      totals: { cycles: 14, merged: 3, refused: 1, nights: 1 },
+      openIssuesSeries: [],
+    };
+    const html = renderStatsSection(aggregation, [], null, [], new Date("2026-12-20T07:00:00Z"), {
+      phase: "completed", lastCycleAt: "2026-12-20T06:40:00Z", reportToday: true,
+    });
+    match(html, /<span class="pill completed"><span class="dot"><\/span>completed<\/span>/);
+    match(html, /The last shift completed — 14 cycles, 3 merges, 1 guard refusal\./);
+    match(html, /<dt>night<\/dt><dd>2026-12-19<\/dd>/);
+  });
+
+  it("orders the page shift → outcomes → evidence", () => {
+    const aggregation: NightAggregation = {
+      nights: [{ date: "2026-12-19", cycles: 10, merged: 2, refused: 1, quotaSkipped: 4, cliFailed: 0, delegatedOpen: 0, idle: 3 }],
+      totals: { cycles: 10, merged: 2, refused: 1, nights: 1 },
+      openIssuesSeries: [{ at: "2026-12-18T10:00:00Z", count: 20 }, { at: "2026-12-19T10:00:00Z", count: 16 }],
+    };
+    const timeline: CycleEntry[] = [
+      { cycleId: "cyc-20261219-001", at: "2026-12-19T10:00:00Z", outcome: "merged" },
+      { cycleId: "cyc-20261219-002", at: "2026-12-19T11:00:00Z", outcome: "refused" },
+    ];
+    const digest = { date: "2026-12-19", path: "runs/morning-report-2026-12-19.md", elapsedHours: "8", cycles: "12", happened: "ok", needsAttention: [], stats: [] as Array<[string, string]> };
+    const html = renderStatsSection(aggregation, timeline, digest, timeline, generatedAt, { phase: "completed", reportToday: true });
+    const order = ["the shift", "the nights in numbers", "morning digest", "debt burndown", "supporting evidence", "shape of each night", "rhythm of the last shift", "activity — newest first"];
+    const positions = order.map((label) => html.indexOf(label));
+    for (let i = 0; i < positions.length; i++) ok(positions[i] >= 0, `missing ${order[i]}`);
+    for (let i = 1; i < positions.length; i++) ok(positions[i - 1] < positions[i], `${order[i - 1]} should precede ${order[i]}`);
+  });
+
+  it("keeps empty states honest and in the same order", () => {
+    const html = renderStatsSection(emptyLedger, [], null, [], generatedAt);
+    const order = ["the shift", "the nights in numbers", "morning digest", "supporting evidence", "activity"];
+    const positions = order.map((label) => html.indexOf(label));
+    for (let i = 0; i < positions.length; i++) ok(positions[i] >= 0, `missing ${order[i]}`);
+    for (let i = 1; i < positions.length; i++) ok(positions[i - 1] < positions[i], `${order[i - 1]} should precede ${order[i]}`);
+  });
+});
+
+describe("console shell typography", () => {
+  it("embeds the vendored fonts as data URIs with no external fetch", () => {
+    const html = renderPage({
+      digest: null,
+      escalations: [],
+      directions: [],
+      activity: [],
+      status: null,
+      aggregation: emptyLedger,
+      timeline: [],
+    }, generatedAt);
+    ok(html.includes('font-family: "Space Grotesk"'), "Space Grotesk face embedded");
+    ok(html.includes('font-family: "JetBrains Mono"'), "JetBrains Mono face embedded");
+    ok(html.includes("data:font/woff2;base64,"), "fonts inlined as data URIs");
+    match(html, /font-weight: 300 700/);
+    match(html, /font-weight: 100 800/);
+    match(html, /font-display: swap/);
+    match(html, /--sans: "Space Grotesk"/);
+    match(html, /--mono: "JetBrains Mono"/);
+    doesNotMatch(html, /<link[^>]+href="https?:/);
   });
 });

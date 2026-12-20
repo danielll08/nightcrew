@@ -19,6 +19,14 @@ describe("svgBurndown", () => {
     ok(svg.includes("burndown-dot"), "final dot");
   });
 
+  it("carries an accessible title, text fallback summary and static first paint", () => {
+    const svg = svgBurndown(series);
+    ok(svg.includes('role="img" aria-label="open issues over time"'));
+    ok(svg.includes("<title>open issues over time</title>"));
+    ok(svg.includes("<desc>4 measuring scans; open issues moved from 22 on 2026-12-17 to 16 on 2026-12-19.</desc>"));
+    ok(!svg.includes("<animate") && !svg.includes("@keyframes"), "no entry animation on first paint");
+  });
+
   it("a falling series ends lower than it starts", () => {
     const svg = svgBurndown(series);
     // y coordinates grow downward in svg — the last point's cy should be LARGER
@@ -107,6 +115,13 @@ describe("svgOutcomeBars", () => {
   it("empty input yields empty string", () => {
     strictEqual(svgOutcomeBars([]), "");
   });
+
+  it("publishes an accessible name and per-night text summary", () => {
+    const svg = svgOutcomeBars(nights);
+    ok(svg.includes('role="img" aria-label="outcomes per night"'));
+    ok(svg.includes("<title>outcomes per night</title>"));
+    ok(svg.includes("<desc>2026-12-18: 10 cycles, 2 merged, 3 refused, 4 quota-skipped; 2026-12-19: 20 cycles, 5 merged, 2 refused, 8 quota-skipped.</desc>"));
+  });
 });
 
 describe("svgTickTimeline", () => {
@@ -150,5 +165,12 @@ describe("svgTickTimeline", () => {
 
   it("empty input yields empty string", () => {
     strictEqual(svgTickTimeline([]), "");
+  });
+
+  it("publishes an accessible name and cycle-span text summary", () => {
+    const svg = svgTickTimeline(entries);
+    ok(svg.includes('role="img" aria-label="last shift timeline"'));
+    ok(svg.includes("<title>last shift timeline</title>"));
+    ok(svg.includes("<desc>3 cycles from 2026-12-19T12:00:00Z to 2026-12-19T14:00:00Z; 1 merged.</desc>"));
   });
 });
