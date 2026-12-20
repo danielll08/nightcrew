@@ -516,7 +516,7 @@ export const STATS_CSS = `
 .shift-hero .hero-main { flex:1; min-width:0; }
 .shift-hero .hero-head { margin-bottom:14px; }
 #view-stats .card.shift-hero h2.hero-display {
-  font:650 clamp(30px, 3.6vw, 44px)/1.08 var(--sans) !important;
+  font:650 clamp(30px, 3.6vw, 44px)/1.08 var(--display) !important;
   letter-spacing:-0.03em !important;
   text-transform:none !important;
   color:var(--text);

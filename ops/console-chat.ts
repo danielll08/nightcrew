@@ -273,7 +273,7 @@ export const CHAT_CSS = `
   position:relative;
   border-radius:12px 12px 12px 5px;
   border:1px solid color-mix(in srgb, var(--line-strong) 115%, transparent);
-  background:linear-gradient(175deg, #182230 0%, #131c27 55%, #121a24 100%);
+  background:linear-gradient(175deg, #1a2433 0%, #151e2b 55%, #131c27 100%);
   padding:0 16px 13px 19px;
   overflow:hidden;
   box-shadow:
@@ -296,7 +296,7 @@ export const CHAT_CSS = `
 /* header công điện — nằm trong thẻ, hairline tách thân */
 .msg.crew .meta {
   display:flex; align-items:center; gap:10px; flex-wrap:wrap;
-  margin:0 -16px 11px -19px; padding:10px 16px 9px 19px;
+  margin:0 -16px 11px -19px; padding:10px 15px 9px 19px;
   border-bottom:1px solid rgb(175 195 226 / 8%);
   background:rgb(175 195 226 / 3%);
   font-family:var(--mono); font-size:10.5px; letter-spacing:0.01em;
@@ -306,8 +306,9 @@ export const CHAT_CSS = `
   font-size:10.5px; letter-spacing:0.12em; text-transform:uppercase;
   color:color-mix(in srgb, var(--accent) 88%, var(--text));
 }
+.msg.crew .meta .reply-link { margin-left:auto; }
 .msg.crew.is-awaiting .tag-crew { color:color-mix(in srgb, var(--amber) 90%, var(--text)); }
-.msg.crew .bubble { font-size:14px; line-height:1.62; }
+.msg.crew .bubble { font-size:14px; line-height:1.6; letter-spacing:-0.006em; }
 
 /* answered: lùi hẳn xuống, hover sáng lại */
 .msg.crew.is-answered .bubble { opacity:0.5; }

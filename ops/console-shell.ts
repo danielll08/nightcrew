@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 // render, embedded as data URIs so the console stays one self-contained HTML document,
 // and cached in module state. If an asset is missing the system stacks render silently.
 const FONT_FACES = [
+  { family: "Inter", file: "./fonts/Inter-var.woff2", weight: "100 900" },
   { family: "Space Grotesk", file: "./fonts/SpaceGrotesk-var.woff2", weight: "300 700" },
   { family: "JetBrains Mono", file: "./fonts/JetBrainsMono-var.woff2", weight: "100 800" },
 ] as const;
@@ -52,7 +53,8 @@ const PAGE_CSS = `
   --line: rgb(214 229 240 / 8%);
   --line-strong: rgb(214 229 240 / 13%);
   --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  --sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
   --motion: 180ms ease-out;
   --card-shadow: none;
 }
