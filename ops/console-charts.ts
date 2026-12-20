@@ -1,156 +1,176 @@
-// console-charts.ts — hand-rolled SVG builders for the operator console. Zero-dep by
-// principle: every chart is a deterministic string of geometry computed from ledger
-// data. No animation, no framework, no invented points — missing data is a gap.
-import type { NightAggregate } from "./ledger-activity.ts";
-import type { CycleEntry } from "./ledger-activity.ts";
+// Geometry is computed from the ledger. SVG viewports let the plot stretch
+// horizontally while type, label gutters, and row heights stay readable.
+import type { CycleEntry, NightAggregate } from "./ledger-activity.ts";
+import { esc } from "./console-shared.ts";
 
-const FONT = `font-family="ui-monospace, SFMono-Regular, Menlo, monospace"`;
+const LABEL = 'fill="currentColor" fill-opacity="0.88"';
+const show = (value: number) => Number(value.toFixed(4));
+const percent = (fraction: number) => `${show(fraction * 100)}%`;
+
+// The plot is fluid and its margins reserve room for fixed-size labels.
+function chart(width: number, height: number, label: string, left: number, right: number, body: string): string {
+  return `<svg width="${width}" height="${height}" class="chart" role="img" aria-label="${label}"
+  style="width:calc(100% - ${left + right}px);height:${height}px;margin-inline:${left}px ${right}px;overflow:visible;font:11px var(--mono, monospace);font-variant-numeric:tabular-nums">
+${body}
+</svg>`;
+}
+
+function timeScale(times: number[]) {
+  const start = times[0];
+  const span = times[times.length - 1] - start;
+  return (time: number) => span > 0 ? (time - start) / span : 0.5;
+}
 
 export interface BurndownPoint {
   at: string;
   count: number;
 }
 
-// Step-line of open Sonar issues over time. Steps because the count is a state, not a
-// sample — it holds its value until the next scan says otherwise. The current value
-// carries the accent and a label; everything else stays quiet.
-export function svgBurndown(series: BurndownPoint[], width = 640, height = 150): string {
+// This ledger scan measured the expanded Sonar scope.
+const SCOPE_CHANGE_AT = Date.parse("2026-12-18T17:03:55.542Z");
+
+export function svgBurndown(series: BurndownPoint[], width = 640, height = 172): string {
   if (series.length < 2) return "";
-  const padL = 30;
-  const padR = 44;
-  const padT = 14;
-  const padB = 20;
-  const w = width - padL - padR;
-  const h = height - padT - padB;
-  const t0 = new Date(series[0].at).getTime();
-  const t1 = new Date(series[series.length - 1].at).getTime();
-  const span = Math.max(t1 - t0, 1);
-  const maxV = Math.max(...series.map((p) => p.count), 1);
-  const x = (at: string) => padL + ((new Date(at).getTime() - t0) / span) * w;
-  const y = (v: number) => padT + h - (v / maxV) * h;
+  const first = series[0];
+  const last = series[series.length - 1];
+  const times = series.map((point) => Date.parse(point.at));
+  const position = timeScale(times);
+  const max = Math.max(1, ...series.map((point) => point.count));
+  const yTicks = [...new Set([0, Math.round(max / 2), max])];
+  const left = 13 + String(max).length * 7;
+  const right = 16 + String(last.count).length * 8;
 
-  let d = `M ${x(series[0].at).toFixed(1)} ${y(series[0].count).toFixed(1)}`;
-  for (let i = 1; i < series.length; i++) {
-    // step-after: horizontal at the previous value, then vertical to the new one
-    d += ` H ${x(series[i].at).toFixed(1)} V ${y(series[i].count).toFixed(1)}`;
-  }
-  const lastX = x(series[series.length - 1].at);
-  const lastY = y(series[series.length - 1].count);
-  const areaD = `${d} L ${lastX.toFixed(1)} ${(padT + h).toFixed(1)} L ${x(series[0].at).toFixed(1)} ${(padT + h).toFixed(1)} Z`;
-
-  // annotate the largest upward jump, when there is one worth annotating — in the production
-  // ledger that is the moment sonar's measuring scope widened after the security fix.
-  let jumpX = 0;
-  let jumpSize = 0;
+  let jump = 0;
+  let increase = 0;
   for (let i = 1; i < series.length; i++) {
     const delta = series[i].count - series[i - 1].count;
-    if (delta > jumpSize) {
-      jumpSize = delta;
-      jumpX = x(series[i].at);
+    if (delta > increase) {
+      increase = delta;
+      jump = i;
     }
   }
-  const annotation =
-    jumpSize >= 5
-      ? `<line x1="${jumpX.toFixed(1)}" y1="${padT}" x2="${jumpX.toFixed(1)}" y2="${padT + h}" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="2.5 3.5"/>
-  <text x="${(jumpX + 5).toFixed(1)}" y="${padT + 9}" font-size="8.5" fill="currentColor" fill-opacity="0.65" ${FONT}>scope widens — not new debt</text>`
-      : "";
+  const top = increase >= 5 ? 42 : 14;
+  height = Math.max(height, top + 64);
+  const bottom = height - 28;
+  const y = (value: number) => show(bottom - (value / max) * (bottom - top));
+  const x = (time: number) => show(position(time) * width);
+  const firstX = x(times[0]);
+  const lastX = x(times[times.length - 1]);
+  const lastPosition = percent(position(times[times.length - 1]));
+  const lastY = y(last.count);
+  let step = `M ${firstX} ${y(first.count)}`;
+  for (let i = 1; i < series.length; i++) {
+    step += ` H ${x(times[i])} V ${y(series[i].count)}`;
+  }
+  const area = lastX > firstX
+    ? `<path d="${step} L ${lastX} ${bottom} H ${firstX} Z" fill="url(#bd-fade)"/>`
+    : "";
+  const grid = yTicks.map((value) => `
+  <line x2="100%" y1="${y(value)}" y2="${y(value)}" stroke="currentColor" stroke-opacity="${value === 0 ? 0.32 : 0.18}"/>
+  <text x="-9" y="${y(value)}" dy=".35em" text-anchor="end" ${LABEL}>${value}</text>`).join("");
+  const jumpPosition = position(times[jump]);
+  const noteX = percent(jumpPosition);
+  const noteAnchor = jumpPosition > 0.5 ? "end" : "start";
+  const noteText = times[jump] === SCOPE_CHANGE_AT ? "scope widens" : `+${increase} issues`;
+  const note = increase >= 5
+    ? `<text x="${noteX}" y="13" text-anchor="${noteAnchor}" ${LABEL}>${noteText}</text>
+  <line x1="${noteX}" y1="21" x2="${noteX}" y2="${top - 5}" stroke="currentColor" stroke-opacity="0.55" stroke-dasharray="2 3"/>`
+    : "";
+  const date = (time: number) => new Date(time).toISOString().slice(5, 10);
+  const labels = firstX === lastX
+    ? `<text x="${lastPosition}" y="${height - 7}" text-anchor="middle" ${LABEL}>${date(times[0])}</text>`
+    : `<text y="${height - 7}" ${LABEL}>${date(times[0])}</text>
+  <text x="100%" y="${height - 7}" text-anchor="end" ${LABEL}>${date(times[times.length - 1])}</text>`;
 
-  const ticks = [0, 0.5, 1].map((f) => {
-    const v = Math.round(maxV * f);
-    const yy = y(v);
-    return `<line x1="${padL}" y1="${yy.toFixed(1)}" x2="${(padL + w).toFixed(1)}" y2="${yy.toFixed(1)}" stroke="currentColor" stroke-opacity="${f === 0 ? 0.18 : 0.07}" stroke-width="1"/>
-    <text x="${padL - 6}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.55" ${FONT}>${v}</text>`;
-  }).join("");
-
-  const dateLabel = (iso: string) => iso.slice(5, 10);
-  return `<svg viewBox="0 0 ${width} ${height}" class="chart" role="img" aria-label="open issues over time">
-  <defs><linearGradient id="bd-fade" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0%" stop-color="currentColor" stop-opacity="0.14" class="burndown-area"/>
-    <stop offset="100%" stop-color="currentColor" stop-opacity="0" class="burndown-area"/>
-  </linearGradient></defs>
-  <path d="${areaD}" fill="url(#bd-fade)"/>
-  ${ticks}
-  ${annotation}
-  <path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" class="burndown-line"/>
-  <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="6.5" fill="currentColor" fill-opacity="0.14" class="burndown-area"/>
-  <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.2" class="burndown-dot"/>
-  <text x="${Math.min(lastX + 7, width - 30).toFixed(1)}" y="${(lastY + 3).toFixed(1)}" font-size="11" font-weight="700" class="burndown-num" ${FONT}>${series[series.length - 1].count}</text>
-  <text x="${padL}" y="${(height - 5).toFixed(1)}" font-size="9" fill="currentColor" fill-opacity="0.5" ${FONT}>${dateLabel(series[0].at)}</text>
-  <text x="${(padL + w).toFixed(1)}" y="${(height - 5).toFixed(1)}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.5" ${FONT}>${dateLabel(series[series.length - 1].at)}</text>
-</svg>`;
+  return chart(width, height, "open issues over time", left, right, `
+  <defs>
+    <linearGradient id="bd-fade" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${top}" y2="${bottom}">
+      <stop offset="0%" stop-color="currentColor" stop-opacity="0.20" class="burndown-area"/>
+      <stop offset="100%" stop-color="currentColor" stop-opacity="0.015" class="burndown-area"/>
+    </linearGradient>
+  </defs>
+  ${grid}
+  <svg width="100%" height="${height}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" style="overflow:visible">
+    ${area}
+    <path d="${step}" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" class="burndown-line" fill="none"/>
+  </svg>
+  ${note}
+  <circle cx="${lastPosition}" cy="${lastY}" r="5.5" fill="var(--surface)" stroke="currentColor" stroke-opacity="0.58" class="burndown-area"/>
+  <circle cx="${lastPosition}" cy="${lastY}" r="3" class="burndown-dot"/>
+  <text x="${lastPosition}" dx="11" y="${lastY}" dy=".35em" font-size="13" font-weight="650" class="burndown-num">${last.count}</text>
+  ${labels}`);
 }
 
-// Composition of each night: one horizontal stacked bar per night, segments sized by
-// outcome count. Merges carry the accent; the rest of the palette stays muted — the
-// honest shape of the night (including the paralysis) is visible at a glance.
+// Continuous stacks share one scale. The full-length track makes the unused
+// portion of that common scale visible without adding any outcome data.
 export function svgOutcomeBars(nights: NightAggregate[], width = 640): string {
   if (!nights.length) return "";
-  const rowH = 30;
-  const padL = 52;
-  const padR = 42;
-  const padT = 4;
-  const height = padT + nights.length * rowH + 4;
-  const w = width - padL - padR;
-  const maxTotal = Math.max(...nights.map((n) => n.cycles), 1);
+  const rowHeight = 31;
+  const barHeight = 13;
+  const height = nights.length * rowHeight + 4;
+  const maxTotal = Math.max(1, ...nights.map((night) => night.cycles));
+  const counts = nights.map((night) => `${night.merged}m  ${night.refused}r`);
+  const right = 14 + Math.max(...counts.map((count) => count.length)) * 7;
+  const rows = nights.map((night, i) => {
+    const center = 2 + (i + 0.5) * rowHeight;
+    const top = center - barHeight / 2;
+    const outcomes = [
+      [night.merged, "ob-merged"],
+      [night.refused, "ob-refused"],
+      [night.quotaSkipped, "ob-quota"],
+      [night.cliFailed, "ob-failed"],
+      [night.delegatedOpen + night.idle, "ob-idle"],
+    ] as const;
+    let offset = 0;
+    const segments = outcomes.filter(([count]) => count > 0).map(([count, cls]) => {
+      const start = percent(offset / maxTotal);
+      offset += count;
+      return `<rect x="${start}" y="${top}" width="${percent(count / maxTotal)}" height="${barHeight}" rx="2" class="${cls}"/>`;
+    }).join("");
+    return `<text x="-48" y="${center}" dy=".35em" ${LABEL}>${esc(night.date.slice(5))}</text>
+  <rect y="${top}" width="100%" height="${barHeight}" rx="4" fill="var(--surface-3)" opacity="0.55"/>
+  ${segments}
+  <text x="100%" dx="${right - 2}" y="${center}" dy=".35em" text-anchor="end" xml:space="preserve" ${LABEL}>${counts[i]}</text>`;
+  }).join("\n");
 
-  const rows = nights
-    .map((n, i) => {
-      const y = padT + i * rowH + 5;
-      const barH = 15;
-      const scale = (v: number) => (v / maxTotal) * w;
-      let cx = padL;
-      const segs: string[] = [];
-      const seg = (v: number, cls: string) => {
-        if (v <= 0) return;
-        const sw = scale(v);
-        segs.push(`<rect x="${cx.toFixed(1)}" y="${y}" width="${sw.toFixed(1)}" height="${barH}" rx="2.5" class="${cls}"/>`);
-        cx += sw;
-      };
-      seg(n.merged, "ob-merged");
-      seg(n.refused, "ob-refused");
-      seg(n.quotaSkipped, "ob-quota");
-      seg(n.cliFailed, "ob-failed");
-      seg(n.delegatedOpen + n.idle, "ob-idle");
-      const label = `${n.date.slice(5)}`;
-      const counts = `${n.merged}m ${n.refused}r`;
-      return `<text x="${padL - 8}" y="${y + barH - 3.5}" text-anchor="end" font-size="9.5" fill="currentColor" fill-opacity="0.6" ${FONT}>${label}</text>
-${segs.join("\n")}
-<text x="${(padL + scale(n.cycles) + 6).toFixed(1)}" y="${y + barH - 3.5}" font-size="9" fill="currentColor" fill-opacity="0.5" ${FONT}>${counts}</text>`;
-    })
-    .join("\n");
-  return `<svg viewBox="0 0 ${width} ${height}" class="chart" role="img" aria-label="outcomes per night">
-${rows}
-</svg>`;
+  return chart(width, height, "outcomes per night", 50, right, rows);
 }
 
-// One tick per cycle of the last shift along a time axis — the rhythm of the night.
-// Tick color carries outcome; a merge is slightly taller, because that is the point
-// of the night, not decoration.
-export function svgTickTimeline(entries: CycleEntry[], width = 640, height = 56): string {
-  if (entries.length < 2) return "";
-  const padL = 8;
-  const padR = 8;
-  const padT = 8;
-  const axisY = height - 16;
-  const w = width - padL - padR;
-  const t0 = new Date(entries[0].at).getTime();
-  const t1 = new Date(entries[entries.length - 1].at).getTime();
-  const span = Math.max(t1 - t0, 1);
-  const x = (at: string) => padL + ((new Date(at).getTime() - t0) / span) * w;
+// Use elapsed time for spacing. All ticks land on the same baseline, and merges
+// are painted last to keep them visible in dense groups.
+export function svgTickTimeline(entries: CycleEntry[], width = 640, height = 72): string {
+  if (!entries.length) return "";
+  height = Math.max(height, 62);
+  const times = entries.map((entry) => Date.parse(entry.at));
+  const position = timeScale(times);
+  const axisY = height - 27;
+  const first = times[0];
+  const last = times[times.length - 1];
+  const tick = (entry: CycleEntry, time: number) => {
+    const merge = entry.outcome === "merged";
+    const x = percent(position(time));
+    const top = axisY - (merge ? 29 : 12);
+    const outcome = esc(entry.outcome);
+    return `<line x1="${x}" y1="${top}" x2="${x}" y2="${axisY}" stroke="currentColor" stroke-width="${merge ? 3 : 1.5}" stroke-linecap="round" class="tt-${outcome}"><title>${esc(entry.cycleId)} — ${outcome} · ${esc(entry.at)}</title></line>`;
+  };
+  const regular: string[] = [];
+  const merges: string[] = [];
+  entries.forEach((entry, i) => {
+    (entry.outcome === "merged" ? merges : regular).push(tick(entry, times[i]));
+  });
+  const label = (time: number, anchor: string) => {
+    const x = percent(position(time));
+    const utc = new Date(time).toISOString().slice(11, 16);
+    return `<line x1="${x}" x2="${x}" y1="${axisY + 4}" y2="${axisY + 7}" stroke="currentColor" stroke-opacity="0.38"/>
+  <text x="${x}" y="${height - 3}" text-anchor="${anchor}" ${LABEL}>${utc}z</text>`;
+  };
+  const labels = first === last
+    ? label(first, "middle")
+    : label(first, "start") + (last - first >= 120_000 ? label((first + last) / 2, "middle") : "") + label(last, "end");
 
-  const ticks = entries
-    .map((e) => {
-      const tall = e.outcome === "merged";
-      const hgt = tall ? 22 : 14;
-      const cls = `tt-${e.outcome}`;
-      return `<line x1="${x(e.at).toFixed(1)}" y1="${axisY - hgt}" x2="${x(e.at).toFixed(1)}" y2="${axisY}" stroke-width="${tall ? 2.8 : 1.7}" stroke-linecap="round" class="${cls}"><title>${e.cycleId} — ${e.outcome}</title></line>`;
-    })
-    .join("\n");
-  const fmt = (iso: string) => iso.slice(11, 16) + "z";
-  return `<svg viewBox="0 0 ${width} ${height}" class="chart" role="img" aria-label="last shift timeline">
-${ticks}
-<line x1="${padL}" y1="${axisY}" x2="${(padL + w).toFixed(1)}" y2="${axisY}" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"/>
-<text x="${padL}" y="${(height - 3).toFixed(1)}" font-size="9" fill="currentColor" fill-opacity="0.5" ${FONT}>${fmt(entries[0].at)}</text>
-<text x="${(padL + w).toFixed(1)}" y="${(height - 3).toFixed(1)}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.5" ${FONT}>${fmt(entries[entries.length - 1].at)}</text>
-</svg>`;
+  return chart(width, height, "last shift timeline", 3, 3, `
+  <line x1="${percent(position(first))}" x2="${percent(position(last))}" y1="${axisY}" y2="${axisY}" stroke="currentColor" stroke-opacity="0.30"/>
+  ${regular.join("\n")}
+  ${merges.join("\n")}
+  ${labels}`);
 }
