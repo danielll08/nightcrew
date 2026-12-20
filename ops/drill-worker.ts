@@ -14,19 +14,32 @@ export async function performDrill(runsDir: string) {
   const checkpointFile = join(runsDir, "checkpoint.json");
   const stateFile = join(runsDir, "drill-state.json");
 
-  function getDrillState(): Record<string, boolean> {
+  type DrillState = Record<string, number>;
+
+  function getDrillState(): DrillState {
     if (!existsSync(stateFile)) return {};
-    return JSON.parse(readFileSync(stateFile, "utf-8"));
+    const parsed: unknown = JSON.parse(readFileSync(stateFile, "utf-8"));
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error(`DRILL STATE CORRUPT: ${stateFile} is not a JSON object`);
+    }
+    return parsed as DrillState;
   }
 
+  // Each effect execution increments its durable key, so a broken idempotency guard
+  // surfaces as a count > 1 instead of collapsing back to a boolean true.
   function updateDrillState(key: string) {
     const state = getDrillState();
-    state[key] = true;
-    const data = JSON.stringify(state);
-    writeFileSync(stateFile, data);
-    const fd = openSync(stateFile, 'r+');
+    const current = state[key];
+    if (current !== undefined && (typeof current !== "number" || !Number.isInteger(current) || current < 0)) {
+      throw new Error(`DRILL STATE CORRUPT: ${key} has invalid count ${JSON.stringify(current)}`);
+    }
+    state[key] = (current ?? 0) + 1;
+    const tmp = `${stateFile}.tmp`;
+    writeFileSync(tmp, JSON.stringify(state));
+    const fd = openSync(tmp, 'r+');
     fsyncSync(fd);
     closeSync(fd);
+    renameSync(tmp, stateFile);
   }
 
   // Deterministic crash point: when the parent supplies a gate file, k3 announces
@@ -56,7 +69,7 @@ export async function performDrill(runsDir: string) {
         // Narrative evidence only: attempts and guard hits show re-executions on resume.
         journal.write("step", `attempt ${name} ${idempotencyKey}`);
         const state = getDrillState();
-        if (state[idempotencyKey]) {
+        if ((state[idempotencyKey] ?? 0) > 0) {
           journal.write("step", `guard hit ${name} ${idempotencyKey}`);
           return { ok: true, key: idempotencyKey };
         }
@@ -94,10 +107,11 @@ export async function performDrill(runsDir: string) {
     runtime: new OmegaRuntime({ tools, providers: new ProviderRegistry().register(createProviderFromModel("echo")) }),
     agents: [],
     onEvent: async (event) => {
-      if (event.type === "workflow.checkpointed") {
+      if (event.kind === "workflow.checkpointed" && event.checkpoint) {
         const tmp = `${checkpointFile}.tmp`;
         writeFileSync(tmp, JSON.stringify(event.checkpoint));
         renameSync(tmp, checkpointFile);
+        journal.write("step", `checkpoint saved superstep ${event.checkpoint.superstep}`);
       }
     }
   });
@@ -106,8 +120,10 @@ export async function performDrill(runsDir: string) {
   const savedCheckpoint = existsSync(checkpointFile) ? JSON.parse(readFileSync(checkpointFile, "utf-8")) : undefined;
 
   if (savedCheckpoint) {
+    journal.write("resume", `resuming from checkpoint superstep ${savedCheckpoint.superstep}`);
     await runner.resume(workflow, { input }, { checkpoint: savedCheckpoint });
   } else {
+    journal.write("resume", "starting fresh run (no checkpoint)");
     await runner.run(workflow, { input });
   }
 }
