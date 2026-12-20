@@ -214,3 +214,44 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261220-278 — 2026-12-20T13:23:02.661Z
+- Cycle cyc-20261220-278 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+
+- coverage: 95% (fresh)
+- incomplete-seams: crew/fixer-build.ts, ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 2
+    
+
+## sonar
+- gate: OK
+- open-issues: 20 — top:
+  - [MAJOR] typescript:S8786 crew/verifier-tools.ts:64 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 crew/verifier-tools.ts:65 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 crew/verifier-tools.ts:66 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 93.1%
+
+
+## delegation memory
+- cyc-20261220-273: merged — Simplify the regular expression in crew/verifier-tools.ts:64 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-274: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:65 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-275: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:65 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-276: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:65 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-277: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:64 to comply with typescript:S8786 by reducing potential ba...
+
+
+- git log: 8b6ed36 night-run: cycle cyc-20261220-277 | 6c6be73 feat(console): sidebar night-pulse panel — live cycle, activity ticks, totals; fix card shadow override | 7a0e27b polish(console): starfield canopy, answered recedes, codeified paths, material cards
+- triage: {
+  "action": "delegate",
+  "risk": "safe",
+  "task": "hygiene-candidate: cleanup 2 stale worktrees by removing the listed worktrees and verifying the result with `git worktree list`",
+  "reason": "The delegation infrastructure has repeatedly failed on the regex tasks despite valid intent, suggesting environmental instability; I will perform a safe hygiene task instead."
+}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 1, branch night/cyc-20261220-278, +0 commits vs main
+- verification: passed
+- cli tail: ctive choice; --prompt-permission-mode allow-and-record allows this request once and records it, --prompt-permission-mode auto-approve-ask allows each request once without saving rules, and a matching PermissionRequest hook can answer the request","effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion
