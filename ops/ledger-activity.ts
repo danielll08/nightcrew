@@ -56,7 +56,10 @@ export function parseNightshiftLog(content: string): CycleEntry[] {
 
     const gateLine = block.match(/^- gate: (\S+)/m);
     if (gateLine) entry.gate = gateLine[1];
-    const issuesLine = block.match(/^- open-issues: (\d+)/m);
+    // a scan only measures when it carried the issue detail ("— top: …"); bare lines are
+    // degraded-scan artifacts — in the production ledger all 48 of them read zero alongside
+    // gate ERROR. a broken thermometer is not a measurement, so it never enters the series.
+    const issuesLine = block.match(/^- open-issues: (\d+) — top/m);
     if (issuesLine) entry.openIssues = Number.parseInt(issuesLine[1], 10);
 
     // outcome precedence: a merge line is final; otherwise the first hard signal wins
@@ -146,4 +149,102 @@ export function readShiftStatus(runsDir: string, stateDir: string, now = new Dat
   const phase: ShiftStatus["phase"] =
     minutesSinceLastCycle !== undefined && minutesSinceLastCycle < 25 ? "running" : reportToday ? "completed" : "quiet";
   return { phase, cycleSeq, delegationsUsed, shiftStartedAt, lastCycleAt, minutesSinceLastCycle, reportToday };
+}
+
+// ---------- aggregation for the console's statistics section ----------
+
+export interface NightAggregate {
+  date: string;
+  cycles: number;
+  merged: number;
+  refused: number;
+  quotaSkipped: number;
+  cliFailed: number;
+  delegatedOpen: number;
+  idle: number;
+}
+
+export interface NightAggregation {
+  nights: NightAggregate[]; // oldest first — charts read left to right
+  totals: { cycles: number; merged: number; refused: number; nights: number };
+  // every scan line that carried an open-issues count, chronological across nights.
+  // nights without scan lines simply contribute no points — a gap, never an invention.
+  openIssuesSeries: Array<{ at: string; count: number }>;
+}
+
+export function aggregateNights(runsDir: string): NightAggregation {
+  const empty = {
+    nights: [],
+    totals: { cycles: 0, merged: 0, refused: 0, nights: 0 },
+    openIssuesSeries: [],
+  } satisfies NightAggregation;
+  let names: string[] = [];
+  try {
+    names = readdirSync(runsDir);
+  } catch {
+    return empty;
+  }
+  const logs = names.filter((f) => /^nightshift-\d{4}-\d{2}-\d{2}\.md$/.test(f)).sort();
+  const nights: NightAggregate[] = [];
+  const openIssuesSeries: Array<{ at: string; count: number }> = [];
+  for (const name of logs) {
+    const date = name.slice("nightshift-".length, -3);
+    let entries: CycleEntry[] = [];
+    try {
+      entries = parseNightshiftLog(readFileSync(join(runsDir, name), "utf-8"));
+    } catch {
+      continue; // an unreadable night is absent from the chart, not a zero — zeros would lie
+    }
+    const agg: NightAggregate = {
+      date,
+      cycles: entries.length,
+      merged: 0,
+      refused: 0,
+      quotaSkipped: 0,
+      cliFailed: 0,
+      delegatedOpen: 0,
+      idle: 0,
+    };
+    for (const e of entries) {
+      if (e.outcome === "merged") agg.merged += 1;
+      else if (e.outcome === "refused") agg.refused += 1;
+      else if (e.outcome === "quota-skipped") agg.quotaSkipped += 1;
+      else if (e.outcome === "cli-failed") agg.cliFailed += 1;
+      else if (e.outcome === "delegated-open") agg.delegatedOpen += 1;
+      else agg.idle += 1;
+      if (typeof e.openIssues === "number") openIssuesSeries.push({ at: e.at, count: e.openIssues });
+    }
+    nights.push(agg);
+  }
+  openIssuesSeries.sort((a, b) => a.at.localeCompare(b.at));
+  return {
+    nights,
+    totals: {
+      cycles: nights.reduce((s, n) => s + n.cycles, 0),
+      merged: nights.reduce((s, n) => s + n.merged, 0),
+      refused: nights.reduce((s, n) => s + n.refused, 0),
+      nights: nights.length,
+    },
+    openIssuesSeries,
+  };
+}
+
+// The newest night's cycles in chronological order — the timeline strip of the last shift.
+export function shiftTimeline(runsDir: string): CycleEntry[] {
+  let names: string[] = [];
+  try {
+    names = readdirSync(runsDir);
+  } catch {
+    return [];
+  }
+  const newest = names
+    .filter((f) => /^nightshift-\d{4}-\d{2}-\d{2}\.md$/.test(f))
+    .sort()
+    .pop();
+  if (!newest) return [];
+  try {
+    return parseNightshiftLog(readFileSync(join(runsDir, newest), "utf-8")).sort((a, b) => a.at.localeCompare(b.at));
+  } catch {
+    return [];
+  }
 }

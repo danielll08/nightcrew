@@ -14,6 +14,19 @@ import {
   createInboxServer,
 } from "./inbox-server.ts";
 
+function mkModel(overrides: Record<string, unknown> = {}) {
+  return {
+    digest: null,
+    escalations: [],
+    directions: [],
+    activity: [],
+    status: null,
+    aggregation: { nights: [], totals: { cycles: 0, merged: 0, refused: 0, nights: 0 }, openIssuesSeries: [] },
+    timeline: [],
+    ...overrides,
+  } as never;
+}
+
 const SAMPLE_REPORT = `# Morning Report: Nightshift 2026-12-18
 
 **Shift Date:** 2026-12-18  
@@ -146,7 +159,7 @@ describe("inbox-server: page rendering", () => {
   it("renders the digest with metrics and honest empty states", () => {
     const d = parseMorningReport(SAMPLE_REPORT, "runs/x.md")!;
     const escs = buildEscalations(d, []);
-    const html = renderPage(d, escs, new Date("2026-12-19T08:00:00Z"));
+    const html = renderPage(mkModel({ digest: d, escalations: escs }), new Date("2026-12-19T08:00:00Z"));
     ok(html.includes("morning digest — 2026-12-18"));
     ok(html.includes("awaiting you"));
     ok(html.includes("crew — escalation 1"));
@@ -154,7 +167,7 @@ describe("inbox-server: page rendering", () => {
   });
 
   it("renders an honest empty state when no report exists", () => {
-    const html = renderPage(null, [], new Date());
+    const html = renderPage(mkModel(), new Date());
     ok(html.includes("no morning report yet"));
     ok(html.includes("npm run night"));
   });
@@ -163,7 +176,7 @@ describe("inbox-server: page rendering", () => {
     const d = parseMorningReport(SAMPLE_REPORT, "runs/x.md")!;
     const evil = { ...d, needsAttention: ["<script>alert(1)</script>"] };
     const escs = buildEscalations(evil, []);
-    const html = renderPage(evil, escs, new Date());
+    const html = renderPage(mkModel({ digest: evil, escalations: escs }), new Date());
     ok(!html.includes("<script>alert(1)</script>"));
     ok(html.includes("&lt;script&gt;"));
   });
@@ -180,7 +193,7 @@ describe("inbox-server: http surface", () => {
       const page = await fetch(`http://127.0.0.1:${port}/`);
       strictEqual(page.status, 200);
       const html = await page.text();
-      ok(html.includes("operator inbox"));
+      ok(html.includes("operator console"));
 
       const bad = await fetch(`http://127.0.0.1:${port}/answer`, {
         method: "POST",
@@ -332,30 +345,101 @@ No title at all this night.
 
 describe("activity feed rendering", () => {
   it("collapses consecutive identical outcomes into one row with count and cycle span", () => {
-    const html = renderPage(null, [], new Date("2026-12-20T02:00:00Z"), [], [
-      { cycleId: "cyc-20261219-271", at: "2026-12-19T22:51:00Z", outcome: "quota-skipped", triageTask: "Fix regex", outcomeDetail: "x" },
-      { cycleId: "cyc-20261219-270", at: "2026-12-19T22:31:00Z", outcome: "quota-skipped", triageTask: "Fix regex", outcomeDetail: "x" },
-      { cycleId: "cyc-20261219-269", at: "2026-12-19T22:11:00Z", outcome: "quota-skipped", triageTask: "Fix regex", outcomeDetail: "x" },
-      { cycleId: "cyc-20261219-243", at: "2026-12-19T19:00:00Z", outcome: "merged", triageTask: "Fix regex at :405", mergeSha: "56d6296aaaa" },
-    ] as never);
+    const html = renderPage(
+      mkModel({
+        activity: [
+          { cycleId: "cyc-20261219-271", at: "2026-12-19T22:51:00Z", outcome: "quota-skipped", triageTask: "Fix regex", outcomeDetail: "x" },
+          { cycleId: "cyc-20261219-270", at: "2026-12-19T22:31:00Z", outcome: "quota-skipped", triageTask: "Fix regex", outcomeDetail: "x" },
+          { cycleId: "cyc-20261219-269", at: "2026-12-19T22:11:00Z", outcome: "quota-skipped", triageTask: "Fix regex", outcomeDetail: "x" },
+          { cycleId: "cyc-20261219-243", at: "2026-12-19T19:00:00Z", outcome: "merged", triageTask: "Fix regex at :405", mergeSha: "56d6296aaaa" },
+        ],
+      }),
+      new Date("2026-12-20T02:00:00Z"),
+    );
     ok(html.includes("×3"), "count chip rendered");
     ok(html.includes("#270–#271") === false, "span uses first and last of group");
     ok(html.includes("merged 56d6296"), "merge sha still visible");
-    const quotaRows = html.split("quota").length - 1;
-    ok(quotaRows <= 3, `quota rows compressed (got ${quotaRows})`);
+    const quotaRows = html.split('class="badge quota"').length - 1;
+    strictEqual(quotaRows, 1, "the three identical quota rows collapse to one badge");
   });
 
   it("renders the live strip for a running shift", () => {
-    const html = renderPage(null, [], new Date(), [], [], {
-      phase: "running", cycleSeq: 12, delegationsUsed: 3, reportToday: false, minutesSinceLastCycle: 4,
-    } as never);
+    const html = renderPage(
+      mkModel({ status: { phase: "running", cycleSeq: 12, delegationsUsed: 3, reportToday: false, minutesSinceLastCycle: 4 } }),
+      new Date(),
+    );
     ok(html.includes("shift running"), "running label");
     ok(html.includes("cycle 12"), "cycle number");
   });
 
   it("renders the quiet strip when nothing is happening", () => {
-    const html = renderPage(null, [], new Date(), [], [], { phase: "quiet", reportToday: false } as never);
+    const html = renderPage(mkModel({ status: { phase: "quiet", reportToday: false } }), new Date());
     ok(html.includes("quiet"), "quiet label");
     ok(!html.includes("shift running"), "not running");
+  });
+});
+
+describe("stats section rendering", () => {
+  const agg = {
+    nights: [
+      { date: "2026-12-18", cycles: 63, merged: 4, refused: 12, quotaSkipped: 41, cliFailed: 0, delegatedOpen: 0, idle: 6 },
+      { date: "2026-12-19", cycles: 42, merged: 8, refused: 4, quotaSkipped: 28, cliFailed: 0, delegatedOpen: 0, idle: 2 },
+    ],
+    totals: { cycles: 105, merged: 12, refused: 16, nights: 2 },
+    openIssuesSeries: [
+      { at: "2026-12-18T10:00:00Z", count: 20 },
+      { at: "2026-12-19T10:00:00Z", count: 16 },
+    ],
+  };
+
+  it("renders the figures card with honest totals and neutral deltas", () => {
+    const html = renderPage(mkModel({ aggregation: agg }), new Date());
+    ok(html.includes(">105<"), "total cycles");
+    ok(html.includes(">12<"), "total merges");
+    ok(html.includes(">16<"), "total refusals");
+    ok(html.includes("+4 vs last night"), "merge delta honest and neutral");
+    ok(!html.includes('class="delta up"'), "no verdict colors on deltas");
+  });
+
+  it("renders burndown and outcome charts when data exists, omits them when empty", () => {
+    const html = renderPage(mkModel({ aggregation: agg }), new Date());
+    ok(html.includes("debt burndown"), "burndown card");
+    ok(html.includes("shape of each night"), "outcomes card");
+    const empty = renderPage(mkModel(), new Date());
+    ok(!empty.includes("debt burndown"), "no empty chart cards");
+    ok(!empty.includes("shape of each night"), "no empty outcome card");
+  });
+
+  it("renders the rhythm strip only with a timeline of at least two cycles", () => {
+    const html = renderPage(
+      mkModel({
+        timeline: [
+          { cycleId: "cyc-20261219-230", at: "2026-12-19T12:00:00Z", outcome: "merged" },
+          { cycleId: "cyc-20261219-231", at: "2026-12-19T13:00:00Z", outcome: "refused" },
+        ],
+      }),
+      new Date(),
+    );
+    ok(html.includes("rhythm of the last shift"), "strip present");
+    ok(html.includes("1 merge"), "merge count in copy");
+  });
+
+  it("sidebar carries the awaiting-answers badge and both nav targets", () => {
+    const escs = [
+      { text: "one", answered: false, answers: [] },
+      { text: "two", answered: false, answers: [] },
+      { text: "three", answered: true, answers: [] },
+    ] as never;
+    const html = renderPage(mkModel({ escalations: escs }), new Date());
+    ok(html.includes('data-view="stats"'), "stats nav");
+    ok(html.includes('data-view="chat"'), "chat nav");
+    ok(html.includes('class="count attn">2<'), "two awaiting shown on chat nav");
+  });
+
+  it("both sections render in one page load — the toggle is client-side only", () => {
+    const html = renderPage(mkModel({ aggregation: agg }), new Date());
+    ok(html.includes('id="view-stats"'), "stats section present");
+    ok(html.includes('id="view-chat"'), "chat section present");
+    ok(html.includes("hashchange"), "client-side toggle, no hidden server state");
   });
 });

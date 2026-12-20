@@ -3,13 +3,13 @@ import { describe, it } from "node:test";
 import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { parseNightshiftLog, readRecentActivity, readShiftStatus } from "./ledger-activity.ts";
+import { parseNightshiftLog, readRecentActivity, readShiftStatus, aggregateNights, shiftTimeline } from "./ledger-activity.ts";
 
 const LOG = `# night shift — 2026-12-19
 
 ## Cycle cyc-20261219-230 — 2026-12-19T20:00:00.000Z
 - gate: OK
-- open-issues: 19
+- open-issues: 19 — top:
 - triage: {"action": "delegate", "risk": "safe", "task": "Fix the regex in event-stream.ts:280", "reason": "small diff"}
 - model: google:gemini-3.1-flash-lite
 - delegation: spawned - cli exit 0, branch night/cyc-20261219-230, +1 commits vs main
@@ -18,7 +18,7 @@ const LOG = `# night shift — 2026-12-19
 
 ## Cycle cyc-20261219-231 — 2026-12-19T20:20:00.000Z
 - gate: ERROR
-- open-issues: 19
+- open-issues: 19 — top:
 - triage: {"action": "delegate", "risk": "safe", "task": "Fix the regex in event-stream.ts:288", "reason": "small diff"}
 - delegation: spawned - cli exit 0, branch night/cyc-20261219-231, +1 commits vs main
 - verification: failed/exit 1
@@ -149,5 +149,73 @@ describe("readShiftStatus", () => {
     strictEqual(st.cycleSeq, 42);
     strictEqual(st.delegationsUsed, 7);
     strictEqual(st.shiftStartedAt, "2026-12-19T11:05:00.000Z");
+  });
+});
+
+describe("aggregateNights", () => {
+  it("counts outcomes per night, oldest first, with honest totals", () => {
+    const dir = mkRuns();
+    writeFileSync(join(dir, "nightshift-2026-12-19.md"), LOG);
+    writeFileSync(
+      join(dir, "nightshift-2026-12-18.md"),
+      "## Cycle cyc-20261218-100 — 2026-12-18T10:00:00.000Z\n- triage: {\"action\": \"wait\"}\n- open-issues: 22 — top:\n",
+    );
+    const agg = aggregateNights(dir);
+    strictEqual(agg.nights.length, 2);
+    strictEqual(agg.nights[0].date, "2026-12-18");
+    strictEqual(agg.nights[1].date, "2026-12-19");
+    strictEqual(agg.nights[1].merged, 1);
+    strictEqual(agg.nights[1].refused, 1);
+    strictEqual(agg.nights[1].quotaSkipped, 1);
+    strictEqual(agg.nights[1].cliFailed, 1);
+    strictEqual(agg.totals.cycles, 7);
+    strictEqual(agg.totals.merged, 1);
+    strictEqual(agg.totals.nights, 2);
+  });
+
+  it("collects the open-issues series chronologically and tolerates nights without scans", () => {
+    const dir = mkRuns();
+    writeFileSync(
+      join(dir, "nightshift-2026-12-18.md"),
+      "## Cycle cyc-20261218-100 — 2026-12-18T10:00:00.000Z\n- open-issues: 22 — top:\n## Cycle cyc-20261218-101 — 2026-12-18T10:20:00.000Z\n- open-issues: 21 — top:\n",
+    );
+    const agg = aggregateNights(dir);
+    strictEqual(agg.openIssuesSeries.length, 2);
+    strictEqual(agg.openIssuesSeries[0].count, 22);
+    strictEqual(agg.openIssuesSeries[1].count, 21);
+  });
+
+  it("an unreadable night is absent, never a zero", () => {
+    const dir = mkRuns();
+    writeFileSync(join(dir, "nightshift-2026-12-18.md"), LOG);
+    strictEqual(aggregateNights(join(tmpdir(), "definitely-not-here-xyz")).nights.length, 0);
+  });
+});
+
+describe("shiftTimeline", () => {
+  it("returns the newest night's cycles in chronological order", () => {
+    const dir = mkRuns();
+    writeFileSync(join(dir, "nightshift-2026-12-19.md"), LOG);
+    writeFileSync(
+      join(dir, "nightshift-2026-12-18.md"),
+      "## Cycle cyc-20261218-100 — 2026-12-18T10:00:00.000Z\n- triage: {\"action\": \"wait\"}\n",
+    );
+    const tl = shiftTimeline(dir);
+    strictEqual(tl.length, 6);
+    strictEqual(tl[0].cycleId, "cyc-20261219-230");
+    strictEqual(tl[tl.length - 1].cycleId, "cyc-20261219-235");
+  });
+});
+
+describe("open-issues measurement validity", () => {
+  it("bare zero lines never enter the series — a broken thermometer is not a measurement", () => {
+    const dir = mkRuns();
+    writeFileSync(
+      join(dir, "nightshift-2026-12-18.md"),
+      "## Cycle cyc-20261218-100 — 2026-12-18T10:00:00.000Z\n- gate: ERROR\n- open-issues: 0\n## Cycle cyc-20261218-101 — 2026-12-18T10:20:00.000Z\n- gate: OK\n- open-issues: 20 — top:\n",
+    );
+    const agg = aggregateNights(dir);
+    strictEqual(agg.openIssuesSeries.length, 1);
+    strictEqual(agg.openIssuesSeries[0].count, 20);
   });
 });

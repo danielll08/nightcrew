@@ -2,7 +2,16 @@ import { createServer, type Server, type IncomingMessage, type ServerResponse } 
 import { existsSync, readFileSync, readdirSync, writeFileSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
 import { writeDirection, readRecentDirections, type DirectionFile } from "./operator-direction.ts";
-import { readRecentActivity, readShiftStatus, type CycleEntry, type ShiftStatus } from "./ledger-activity.ts";
+import {
+  readRecentActivity,
+  readShiftStatus,
+  aggregateNights,
+  shiftTimeline,
+  type CycleEntry,
+  type ShiftStatus,
+  type NightAggregation,
+} from "./ledger-activity.ts";
+import { svgBurndown, svgOutcomeBars, svgTickTimeline } from "./console-charts.ts";
 import { pathToFileURL } from "node:url";
 
 const REPO_ROOT = process.cwd();
@@ -76,7 +85,10 @@ export function parseMorningReport(md: string, path: string): MorningDigest | nu
     .map((l) => l.trim())
     .filter((l) => l.startsWith("*") || l.startsWith("-"))
     .map((l) => stripMd(l.replace(/^[*-]\s+/, "").trim()))
-    .filter((l) => l.length > 0);
+    .filter((l) => l.length > 0)
+    // a bare list header ("Critical Action Items:") is report structure, not a message —
+    // its nested bullets arrive as their own escalations, so nothing is lost by dropping it
+    .filter((l) => !/^[A-Z][^.。!?\n]{2,48}:$/.test(l));
 
   const statsRaw = sections["stats appendix"] || "";
   const stats: Array<[string, string]> = statsRaw
@@ -204,75 +216,172 @@ function mdLite(s: string): string {
 }
 
 const PAGE_CSS = `
-:root { --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e;
-  --green:#56d364; --amber:#d29922; --blue:#79c0ff; --dim:#5d7a66; }
+:root {
+  --bg: #1b1a17; --surface: #242220; --surface-2: #2c2a26; --surface-3: #33302b;
+  --text: #e8e6e1; --muted: #a39d91; --dim: #6f6a5f;
+  --accent: #7ec58a; --accent-soft: rgba(126,197,138,0.13);
+  --amber: #cfa35c; --amber-soft: rgba(207,163,92,0.13);
+  --red: #d4837a; --red-soft: rgba(212,131,122,0.12);
+  --blue: #8ba7c7; --blue-soft: rgba(139,167,199,0.12);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
 * { box-sizing: border-box; }
 html { background: var(--bg); }
-body { margin:0; color:var(--text); background:
-  radial-gradient(circle at 20% -10%, rgba(121,192,255,0.10), transparent 34rem),
-  radial-gradient(circle at 85% 0%, rgba(86,211,100,0.07), transparent 28rem), var(--bg);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height:1.55;
-  font-size: 15px; }
-.shell { width: min(760px, calc(100% - 24px)); margin: 0 auto; padding: 22px 0 60px; }
-.card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-  padding: 18px 20px; margin: 14px 0; }
-h1 { font-size: 20px; margin: 6px 0 2px; letter-spacing: -0.01em; }
-.sub { color: var(--muted); font-size: 12.5px; }
-.digest-head { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:12px; }
-.metric b { color: var(--green); font-size: 17px; }
-.metric span { display:block; color: var(--muted); font-size: 11px; }
-.happened p { margin: 8px 0; color:#c8cdd4; font-size: 13.5px; }
-.bubble { border-radius: 14px; padding: 13px 16px; margin: 12px 0; font-size: 14px; }
-.crew { background: rgba(22,27,34,0.9); border: 1px solid var(--border); border-left: 3px solid var(--amber); }
-.crew .who { color: var(--amber); font-size: 11px; letter-spacing: 0.06em; display:block; margin-bottom:5px; }
-.you { background: rgba(86,211,100,0.07); border: 1px solid #1f3a28; border-right: 3px solid var(--green); margin-left: 8%; }
-.you .who { color: var(--green); font-size: 11px; letter-spacing: 0.06em; display:block; margin-bottom:5px; }
-.answered-tag { color: var(--green); font-size: 11.5px; }
-.open-tag { color: var(--amber); font-size: 11.5px; }
-textarea { width: 100%; min-height: 68px; margin-top: 10px; padding: 10px 12px; color: var(--text);
-  background: #0d1117; border: 1px solid var(--border); border-radius: 10px; resize: vertical;
-  font-family: inherit; font-size: 13.5px; }
-textarea:focus { outline: none; border-color: var(--blue); }
-button { margin-top: 8px; padding: 9px 20px; background: rgba(86,211,100,0.14); color: var(--green);
-  border: 1px solid #2f5c3e; border-radius: 10px; font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; }
-button:hover { background: rgba(86,211,100,0.22); }
-button:disabled { opacity: 0.4; cursor: default; }
-.stat-row { display:flex; flex-wrap:wrap; gap:6px 16px; color:var(--muted); font-size:12px; margin-top:10px; }
-.stat-row b { color: #c8cdd4; font-weight: 600; }
-.hint { color: var(--muted); font-size: 11.5px; margin-top: 6px; }
-.empty { color: var(--muted); text-align:center; padding: 30px 10px; }
-footer { color: var(--dim); font-size: 11px; text-align: center; margin-top: 26px; }
-.status-flash { color: var(--green); font-size: 12.5px; margin-top:6px; min-height: 16px; }
-.direction-card { border-color: #2f5c3e; }
-.direction-card h1 { color: var(--green); }
-.live-strip { display:flex; align-items:center; gap:9px; padding:10px 16px; border-radius:11px;
-  font-size:13px; margin:12px 0 2px; border:1px solid var(--border); background:var(--panel); color:var(--muted); }
-.live-strip b { color:var(--text); flex:none; white-space:nowrap; }
-.live-strip .dot { width:9px; height:9px; border-radius:50%; background:#3d4450; flex:none; }
-.live-strip.running { border-color:#2f5c3e; color:#9dd7a8; }
-.live-strip.running .dot { background:var(--green); box-shadow:0 0 8px rgba(86,211,100,0.7); animation:pulse 2s infinite; }
-.live-strip.running b { color:var(--green); }
-.live-strip.completed { border-color:#2b4a6b; color:#9db8d4; }
-.live-strip.completed .dot { background:var(--blue); }
-.live-strip.completed b { color:var(--blue); }
-@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.45; } }
-.activity h1 { font-size:16px; }
-.act-row { display:flex; align-items:baseline; gap:9px; padding:5px 2px; font-size:12.5px;
-  border-bottom:1px solid rgba(48,54,61,0.4); font-family:'JetBrainsMono NF', ui-monospace, monospace; }
+::selection { background: rgba(126,197,138,0.28); color: var(--text); }
+body { margin:0; color:var(--text); background:var(--bg); font-family:var(--sans);
+  line-height:1.55; font-size:15px; -webkit-font-smoothing:antialiased; }
+.app { display:flex; min-height:100vh; }
+
+/* ---------- sidebar ---------- */
+.sidebar { width:196px; flex:none; padding:22px 12px; display:flex; flex-direction:column; gap:2px;
+  position:sticky; top:0; height:100vh; }
+.brand { padding:2px 10px 18px; }
+.brand b { font-size:15.5px; font-weight:650; letter-spacing:-0.01em; display:block; }
+.brand span { font-family:var(--mono); font-size:10px; color:var(--dim); letter-spacing:0.02em; }
+.nav-item { display:flex; align-items:baseline; gap:8px; padding:8px 10px; border-radius:10px;
+  color:var(--muted); text-decoration:none; font-size:13.5px; font-weight:500; transition:background 140ms, color 140ms; }
+.nav-item:hover { background:var(--surface); color:var(--text); }
+.nav-item.active { background:var(--surface-2); color:var(--text); }
+.nav-item .count { margin-left:auto; font-family:var(--mono); font-size:10.5px; color:var(--dim);
+  background:var(--surface); padding:1px 7px; border-radius:8px; min-width:20px; text-align:center; }
+.nav-item.active .count { background:var(--surface-3); color:var(--muted); }
+.nav-item .count.attn { color:var(--amber); background:var(--amber-soft); }
+.nav-label { font-size:10px; letter-spacing:0.09em; text-transform:uppercase; color:var(--dim);
+  padding:14px 10px 5px; }
+.sidebar-foot { margin-top:auto; padding:12px 10px 2px; font-family:var(--mono); font-size:9.5px;
+  color:var(--dim); line-height:1.7; }
+
+/* ---------- main ---------- */
+.main { flex:1; min-width:0; padding:20px 26px 70px; }
+.content { max-width:860px; margin:0 auto; }
+.topbar { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+.topbar h1 { font-size:17px; font-weight:650; margin:0; letter-spacing:-0.01em; }
+.topbar .spacer { flex:1; }
+
+/* live status pill — the pulse, visible in both sections */
+.pill { display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:99px;
+  font-size:12px; font-weight:550; background:var(--surface); color:var(--muted); }
+.pill .dot { width:7px; height:7px; border-radius:50%; background:var(--dim); flex:none; }
+.pill.running { color:var(--accent); background:var(--accent-soft); }
+.pill.running .dot { background:var(--accent); animation:pulse 2s infinite; }
+.pill.completed { color:var(--blue); background:var(--blue-soft); }
+.pill.completed .dot { background:var(--blue); }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+.pill .detail { font-weight:400; color:inherit; opacity:0.75; font-size:11.5px; }
+
+/* ---------- cards & figures ---------- */
+.card { background:var(--surface); border-radius:18px; padding:20px 22px; margin:0 0 14px;
+  box-shadow:0 1px 2px rgba(0,0,0,0.18), 0 8px 24px rgba(0,0,0,0.12); }
+.card h2 { font-size:14px; font-weight:650; margin:0 0 2px; letter-spacing:-0.005em; }
+.card .sub { color:var(--muted); font-size:12px; margin-bottom:12px; line-height:1.5; }
+.card .sub code { font-family:var(--mono); font-size:11px; color:var(--dim); }
+
+.figures { display:flex; gap:8px; padding:6px 0 2px; }
+.fig { flex:1; min-width:0; }
+.fig b { display:block; font-size:32px; font-weight:300; letter-spacing:-0.02em; line-height:1.1;
+  font-variant-numeric:tabular-nums; }
+.fig b em { font-style:normal; font-size:15px; font-weight:450; color:var(--muted); margin-left:2px; }
+.fig span { display:block; font-size:11px; color:var(--muted); margin-top:5px; }
+.fig .delta { font-family:var(--mono); font-size:10px; margin-left:7px; font-weight:600; }
+.fig .delta.up { color:var(--accent); }
+.fig .delta.down { color:var(--red); }
+.fig .delta.flat { color:var(--dim); }
+
+.chart { width:100%; height:auto; display:block; color:var(--muted); }
+.burndown-line { stroke:var(--accent); opacity:0.85; }
+.burndown-area { color:var(--accent); }
+.burndown-dot { fill:var(--accent); }
+.burndown-num { fill:var(--accent); }
+.ob-merged { fill:var(--accent); }
+.ob-refused { fill:var(--red); opacity:0.55; }
+.ob-quota { fill:var(--amber); opacity:0.45; }
+.ob-failed { fill:var(--red); opacity:0.8; }
+.ob-idle { fill:var(--muted); opacity:0.22; }
+.tt-merged { stroke:var(--accent); }
+.tt-refused { stroke:var(--red); opacity:0.7; }
+.tt-quota-skipped { stroke:var(--amber); opacity:0.55; }
+.tt-cli-failed { stroke:var(--red); }
+.tt-delegated-open { stroke:var(--blue); opacity:0.8; }
+.tt-idle-or-wait { stroke:var(--muted); opacity:0.4; }
+.legend { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; font-size:11px; color:var(--muted); }
+.legend i { display:inline-block; width:8px; height:8px; border-radius:3px; margin-right:5px; vertical-align:0; }
+
+/* ---------- digest ---------- */
+.digest-prose { max-width:68ch; font-size:14px; color:#cfcbc2; }
+.digest-prose p { margin:9px 0; }
+.digest-stats { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.spill { font-family:var(--mono); font-size:10.5px; color:var(--muted); background:var(--surface-2);
+  padding:3px 9px; border-radius:8px; }
+.spill b { color:var(--text); font-weight:550; }
+
+/* ---------- activity feed ---------- */
+.act-row { display:flex; align-items:baseline; gap:9px; padding:5.5px 2px; font-size:12.5px;
+  border-bottom:1px solid rgba(255,255,255,0.04); font-family:var(--mono); }
 .act-row:last-child { border-bottom:none; }
-.act-when { color:var(--dim); flex:none; width:72px; font-size:11px; }
-.act-cycle { color:var(--muted); flex:none; font-size:11px; }
-.act-task { color:#b9c0c9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.badge { flex:none; font-size:10px; font-weight:700; padding:2px 8px; border-radius:6px; letter-spacing:0.03em; }
-.badge.merged { background:rgba(86,211,100,0.14); color:var(--green); }
-.badge.refused { background:rgba(248,81,73,0.12); color:#f85149; }
-.badge.quota { background:rgba(210,153,34,0.13); color:var(--amber); }
-.badge.failed { background:rgba(248,81,73,0.12); color:#f85149; }
-.badge.open { background:rgba(121,192,255,0.12); color:var(--blue); }
-.badge.idle { background:rgba(139,148,158,0.1); color:var(--muted); }
-@media (max-width: 600px) { .act-task { white-space:normal; } .act-row { flex-wrap:wrap; } }
-.bubble.you.dir { margin: 10px 0 10px 8%; }
-.evidence-line { color: var(--dim); font-size: 10.5px; margin-top: 5px; font-family: 'JetBrainsMono NF', ui-monospace, monospace; }
+.act-when { color:var(--dim); flex:none; width:70px; font-size:10.5px; }
+.act-cycle { color:var(--muted); flex:none; font-size:10.5px; }
+.act-task { color:#c4bfb4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px; }
+.badge { flex:none; font-size:9.5px; font-weight:700; padding:2px 8px; border-radius:7px; letter-spacing:0.02em; }
+.badge.merged { background:var(--accent-soft); color:var(--accent); }
+.badge.refused { background:var(--red-soft); color:var(--red); }
+.badge.quota { background:var(--amber-soft); color:var(--amber); }
+.badge.failed { background:var(--red-soft); color:var(--red); }
+.badge.open { background:var(--blue-soft); color:var(--blue); }
+.badge.idle { background:rgba(163,157,145,0.1); color:var(--muted); }
+
+/* ---------- chat ---------- */
+.thread { display:flex; flex-direction:column; gap:10px; margin:4px 0 6px; }
+.msg { max-width:82%; padding:11px 15px; border-radius:16px; font-size:13.5px; line-height:1.55; }
+.msg .who { display:block; font-size:10px; letter-spacing:0.05em; margin-bottom:4px; font-family:var(--mono); }
+.msg.crew { align-self:flex-start; background:var(--surface-2); color:var(--text);
+  border-bottom-left-radius:5px; }
+.msg.crew .who { color:var(--amber); }
+.msg.you { align-self:flex-end; background:var(--accent-soft); color:var(--text);
+  border-bottom-right-radius:5px; }
+.msg.you .who { color:var(--accent); text-align:right; }
+.msg .evidence-line { font-family:var(--mono); font-size:9.5px; color:var(--dim); margin-top:6px; }
+.msg p { margin:6px 0; }
+.answered-tag { color:var(--accent); }
+.open-tag { color:var(--amber); }
+
+.composer textarea, .replybox textarea { width:100%; min-height:64px; padding:11px 13px; color:var(--text);
+  background:var(--bg); border:1px solid var(--surface-3); border-radius:12px; resize:vertical;
+  font-family:var(--sans); font-size:13.5px; line-height:1.5; transition:border-color 150ms; }
+textarea:focus { outline:none; border-color:var(--accent); }
+textarea::placeholder { color:var(--dim); }
+button { margin-top:9px; padding:9px 20px; background:var(--accent); color:#16210f;
+  border:none; border-radius:11px; font-family:var(--sans); font-weight:650; font-size:13px;
+  cursor:pointer; transition:filter 140ms, transform 100ms; }
+button:hover { filter:brightness(1.09); }
+button:active { transform:scale(0.98); }
+button:disabled { opacity:0.45; cursor:default; }
+.status-flash { color:var(--accent); font-size:12px; margin-top:7px; min-height:15px; }
+details summary { cursor:pointer; color:var(--muted); font-size:12px; padding:6px 0; user-select:none; }
+details summary:hover { color:var(--text); }
+details[open] summary { margin-bottom:2px; }
+
+.empty { color:var(--muted); text-align:center; padding:28px 14px; font-size:13.5px; line-height:1.7; }
+.empty code { font-family:var(--mono); font-size:12px; color:var(--dim); }
+footer { color:var(--dim); font-size:10.5px; text-align:center; margin-top:30px; font-family:var(--mono); }
+[hidden] { display:none !important; }
+
+/* ---------- responsive: sidebar folds into a top bar ---------- */
+@media (max-width: 720px) {
+  .pill .detail { display:none; }
+  .topbar h1 { font-size:15px; }
+  .app { flex-direction:column; }
+  .sidebar { width:auto; height:auto; position:static; flex-direction:row; flex-wrap:wrap;
+    align-items:center; padding:10px 12px; gap:4px; }
+  .brand { padding:2px 8px 2px 4px; }
+  .nav-label, .sidebar-foot { display:none; }
+  .main { padding:14px 12px 50px; }
+  .figures { flex-wrap:wrap; }
+  .fig { flex:1 1 40%; }
+  .msg { max-width:92%; }
+  .act-task { white-space:normal; }
+  .act-row { flex-wrap:wrap; }
+}
 `;
 
 function relTime(iso: string, now: Date): string {
@@ -284,21 +393,84 @@ function relTime(iso: string, now: Date): string {
   return `${Math.round(h / 24)}d ago`;
 }
 
-function renderLiveStrip(status: ShiftStatus, generatedAt: Date): string {
+function statusPill(status: ShiftStatus, generatedAt: Date): string {
   if (status.phase === "running") {
     const mins = status.minutesSinceLastCycle !== undefined ? Math.round(status.minutesSinceLastCycle) : "?";
-    return `<div class="live-strip running"><span class="dot"></span><b>shift running</b> — cycle ${status.cycleSeq ?? "?"} · delegations used ${status.delegationsUsed ?? "?"}/${esc(process.env.NIGHT_MAX_DELEGATIONS || "3")} · last cycle ${mins} min ago · the crew is working right now</div>`;
+    return `<span class="pill running"><span class="dot"></span>shift running<span class="detail">cycle ${status.cycleSeq ?? "?"} · last cycle ${mins} min ago</span></span>`;
   }
   if (status.phase === "completed") {
-    return `<div class="live-strip completed"><span class="dot"></span><b>shift completed</b> — the report is below · last cycle ${status.lastCycleAt ? relTime(status.lastCycleAt, generatedAt) : "unknown"} · next shift when the loop starts again</div>`;
+    return `<span class="pill completed"><span class="dot"></span>shift completed<span class="detail">last cycle ${status.lastCycleAt ? relTime(status.lastCycleAt, generatedAt) : "unknown"}</span></span>`;
   }
-  return `<div class="live-strip quiet"><span class="dot"></span><b>quiet</b> — no active shift · the crew writes here when the loop runs</div>`;
+  return `<span class="pill"><span class="dot"></span>quiet<span class="detail">no active shift</span></span>`;
 }
 
-function renderActivity(entries: CycleEntry[], generatedAt: Date): string {
-  if (!entries.length) return "";
+function deltaHtml(current: number, previous: number | undefined): string {
+  // neutral by design: the console reports the delta, it does not grade it — fewer
+  // cycles is not bad, fewer refusals is not good; the night they came from decides that.
+  if (previous === undefined) return "";
+  const d = current - previous;
+  if (d === 0) return `<span class="delta flat">±0 vs last night</span>`;
+  return `<span class="delta flat">${d > 0 ? "+" : "−"}${Math.abs(d)} vs last night</span>`;
+}
+
+function renderFigures(aggregation: NightAggregation): string {
+  const t = aggregation.totals;
+  if (!t.nights) return "";
+  const last = aggregation.nights[aggregation.nights.length - 1];
+  const prev = aggregation.nights.length > 1 ? aggregation.nights[aggregation.nights.length - 2] : undefined;
+  return `<div class="card">
+  <h2>the nights in numbers</h2>
+  <div class="sub">counted from the outcome lines of ${t.nights} nightshift ledgers — every figure greppable in <code>runs/</code></div>
+  <div class="figures">
+    <div class="fig"><b>${t.cycles}</b><span>cycles run${deltaHtml(last?.cycles ?? 0, prev?.cycles)}</span></div>
+    <div class="fig"><b>${t.merged}</b><span>merges recorded${deltaHtml(last?.merged ?? 0, prev?.merged)}</span></div>
+    <div class="fig"><b>${t.refused}</b><span>refusals by the guard${deltaHtml(last?.refused ?? 0, prev?.refused)}</span></div>
+    <div class="fig"><b>${t.nights}</b><span>nights on ledger</span></div>
+  </div>
+</div>`;
+}
+
+function renderBurndown(aggregation: NightAggregation): string {
+  const svg = svgBurndown(aggregation.openIssuesSeries);
+  if (!svg) return "";
+  const cur = aggregation.openIssuesSeries[aggregation.openIssuesSeries.length - 1]?.count;
+  return `<div class="card">
+  <h2>debt burndown</h2>
+  <div class="sub">sonar open issues at each measuring scan — degraded scans are excluded, because a broken thermometer is not a measurement. the rise on 12-18 is not new debt: the regexes were always there — they entered sonar's scope after the crew fixed the critical security hotspot. now at <b style="color:var(--accent)">${cur}</b>.</div>
+  ${svg}
+</div>`;
+}
+
+function renderOutcomes(aggregation: NightAggregation): string {
+  const svg = svgOutcomeBars(aggregation.nights);
+  if (!svg) return "";
+  return `<div class="card">
+  <h2>shape of each night</h2>
+  <div class="sub">what the cycles came to — merges in accent, the rest muted. the amber nights are the quota wall, recorded honestly.</div>
+  ${svg}
+  <div class="legend">
+    <span><i style="background:var(--accent)"></i>merged</span>
+    <span><i style="background:var(--red);opacity:0.55"></i>refused</span>
+    <span><i style="background:var(--amber);opacity:0.6"></i>quota-capped</span>
+    <span><i style="background:var(--muted);opacity:0.3"></i>idle / waiting</span>
+  </div>
+</div>`;
+}
+
+function renderShiftStrip(timeline: CycleEntry[]): string {
+  const svg = svgTickTimeline(timeline);
+  if (!svg) return "";
+  const merges = timeline.filter((e) => e.outcome === "merged").length;
+  return `<div class="card">
+  <h2>rhythm of the last shift</h2>
+  <div class="sub">one tick per cycle, left to right — taller green ticks are the ${merges} merge${merges === 1 ? "" : "s"} that landed. hover a tick for its cycle.</div>
+  ${svg}
+</div>`;
+}
+
+function collapseActivity(entries: CycleEntry[]): Array<{ first: CycleEntry; last: CycleEntry; count: number }> {
   // collapse consecutive rows that tell the exact same story (same outcome, same task) —
-  // a night stuck against a quota wall is one row saying "×9", not nine identical rows.
+  // a night stuck against a quota wall is one row saying "×18", not eighteen identical rows.
   // nothing is hidden: the count and the cycle span stay on the row.
   const groups: Array<{ first: CycleEntry; last: CycleEntry; count: number }> = [];
   for (const e of entries) {
@@ -310,7 +482,12 @@ function renderActivity(entries: CycleEntry[], generatedAt: Date): string {
       groups.push({ first: e, last: e, count: 1 });
     }
   }
-  const rows = groups
+  return groups;
+}
+
+function renderActivity(entries: CycleEntry[], generatedAt: Date): string {
+  if (!entries.length) return "";
+  const rows = collapseActivity(entries)
     .slice(0, 15)
     .map(({ first: e, last, count }) => {
       const action = e.triageAction || "scan";
@@ -326,7 +503,7 @@ function renderActivity(entries: CycleEntry[], generatedAt: Date): string {
                 : e.outcome === "delegated-open"
                   ? `<span class="badge open">working</span>`
                   : `<span class="badge idle">${esc(action)}</span>`;
-      const task = e.triageTask ? esc(e.triageTask.length > 110 ? e.triageTask.slice(0, 110) + "…" : e.triageTask) : "";
+      const task = e.triageTask ? esc(e.triageTask.length > 100 ? e.triageTask.slice(0, 100) + "…" : e.triageTask) : "";
       const cycleSpan =
         count > 1
           ? `${esc(last.cycleId.replace(/cyc-\d{8}-/, "#"))}–${esc(e.cycleId.replace(/cyc-\d{8}-/, "#"))}`
@@ -335,57 +512,67 @@ function renderActivity(entries: CycleEntry[], generatedAt: Date): string {
       return `<div class="act-row"><span class="act-when">${relTime(e.at, generatedAt)}</span>${countChip}${outcomeBadge}<span class="act-cycle">${cycleSpan}</span><span class="act-task">${task}</span></div>`;
     })
     .join("");
-  return `<div class="card activity"><h1>activity — from the ledger, newest first</h1>
-    <div class="sub">what the crew actually did, re-read from runs/nightshift-*.md every time you open this page</div>
+  return `<div class="card"><h2>activity — newest first</h2>
+    <div class="sub">what the crew actually did, re-read from <code>runs/nightshift-*.md</code> every time you open this page</div>
     ${rows}</div>`;
 }
 
-export function renderPage(digest: MorningDigest | null, escalations: Escalation[], generatedAt: Date, directions: DirectionFile[] = [], activity: CycleEntry[] = [], status: ShiftStatus | null = null): string {
+function renderDigest(digest: MorningDigest | null): string {
+  if (!digest) {
+    return `<div class="card empty">no morning report yet — the crew writes <code>runs/morning-report-*.md</code> when a shift completes.<br>run <code>npm run night</code> first; this page renders whatever the ledger holds, nothing more.</div>`;
+  }
+  return `<div class="card">
+    <h2>morning digest — ${esc(digest.date)}</h2>
+    <div class="sub"><code>${esc(digest.path)}</code> — written by the crew, rendered as-is</div>
+    <div class="digest-prose">${digest.happened ? `<p>${mdLite(digest.happened)}</p>` : ""}</div>
+    ${digest.stats.length ? `<div class="digest-stats">${digest.stats.map(([k, v]) => `<span class="spill"><b>${esc(k)}</b> ${esc(v)}</span>`).join("")}</div>` : ""}
+  </div>`;
+}
+
+// ---------- chat section ----------
+
+function renderDirectionCard(directions: DirectionFile[]): string {
   const dirBubbles = directions
     .flatMap((f) => f.entries.map((e) => ({ ...e, file: f.file })))
     .sort((a, b) => a.when.localeCompare(b.when))
     .map(
       (d) => `
-    <div class="bubble you dir"><span class="who">you — direction · ${esc(d.when)}</span>${mdLite(d.text)}
-      <div class="evidence-line">evidence: runs/${esc(d.file)} — the crew's scan reads this file within two days of writing</div>
+    <div class="msg you"><span class="who">you — direction · ${esc(d.when)}</span>${mdLite(d.text)}
+      <div class="evidence-line">evidence: runs/${esc(d.file)} — the scan reads this file within two days of writing</div>
     </div>`,
     )
     .join("");
-  const directionBlock = `<div class="card direction-card">
-    <h1>direction for the crew</h1>
-    <div class="sub">what should the night shift lean toward? written into runs/operator-direction-&lt;date&gt;.md — the same public ledger, your own words. the scan picks it up within two days; triage still chooses the concrete work, the guard still decides what merges.</div>
-    ${dirBubbles}
-    <form onsubmit="return sendDirection(this)">
-      <textarea name="direction" placeholder="e.g. lean on the remaining regex debt in event-stream — or whatever matters to you, in your own words" required></textarea>
-      <button type="submit">commit direction</button>
-      <div class="status-flash"></div>
-    </form>
-  </div>`;
-  const digestBlock = digest
-    ? `<div class="card">
-      <h1>morning digest — ${esc(digest.date)}</h1>
-      <div class="sub">${esc(digest.path)} — written by the crew, rendered as-is</div>
-      <div class="digest-head">
-        ${digest.cycles ? `<div class="metric"><b>${esc(digest.cycles)}</b><span>cycles</span></div>` : ""}
-        ${digest.elapsedHours ? `<div class="metric"><b>${esc(digest.elapsedHours)}h</b><span>shift length</span></div>` : ""}
-        <div class="metric"><b>${escalations.filter((e) => !e.answered).length}</b><span>awaiting you</span></div>
-        <div class="metric"><b>${escalations.filter((e) => e.answered).length}</b><span>answered</span></div>
-      </div>
-      ${digest.stats.length ? `<div class="stat-row">${digest.stats.map(([k, v]) => `<span><b>${esc(k)}</b> ${esc(v)}</span>`).join("")}</div>` : ""}
-    </div>
-    ${digest.happened ? `<div class="card happened"><p>${mdLite(digest.happened)}</p></div>` : ""}`
-    : `<div class="card empty">no morning report yet — the crew writes runs/morning-report-*.md when a shift completes.<br>run <code>npm run night</code> first; this page renders whatever the ledger holds, nothing more.</div>`;
+  return `<div class="card composer">
+  <h2>direction for the crew</h2>
+  <div class="sub">what should the night shift lean toward? written into <code>runs/operator-direction-&lt;date&gt;.md</code> — the same public ledger, your own words. the scan picks it up within two days; triage still chooses the concrete work, the guard still decides what merges.</div>
+  ${dirBubbles ? `<div class="thread">${dirBubbles}</div>` : ""}
+  <form onsubmit="return sendDirection(this)">
+    <textarea name="direction" placeholder="e.g. lean on the remaining regex debt in event-stream — or whatever matters to you, in your own words" required></textarea>
+    <button type="submit">commit direction</button>
+    <div class="status-flash"></div>
+  </form>
+</div>`;
+}
 
-  const escBlocks = escalations.length
-    ? escalations
-        .map(
-          (e, i) => `
-    <div class="bubble crew">
-      <span class="who">crew — escalation ${i + 1} · ${e.answered ? `<span class="answered-tag">answered ✓${e.evidenceFile ? ` — evidence: runs/${esc(e.evidenceFile)}` : ""}</span>` : '<span class="open-tag">awaiting your answer</span>'}</span>
-      ${mdLite(e.text)}
-      ${e.answers.map((a) => `<div class="bubble you"><span class="who">you — ${esc(a.when)}</span>${mdLite(a.text)}</div>`).join("")}
-      <details${e.answered ? "" : " open"}>
-        <summary class="hint">${e.answered ? "add to your answer" : "answer this — written into runs/human-response, the public ledger"}</summary>
+function renderThreads(escalations: Escalation[], digest: MorningDigest | null): string {
+  if (!escalations.length) {
+    return digest ? `<div class="card empty">nothing needs you — the crew reported no escalations.</div>` : "";
+  }
+  const threads = escalations
+    .map((e, i) => {
+      const state = e.answered
+        ? `<span class="answered-tag">answered ✓${e.evidenceFile ? ` — evidence: runs/${esc(e.evidenceFile)}` : ""}</span>`
+        : '<span class="open-tag">awaiting your answer</span>';
+      const answers = e.answers
+        .map((a) => `<div class="msg you"><span class="who">you — ${esc(a.when)}</span>${mdLite(a.text)}</div>`)
+        .join("");
+      return `<div class="card">
+      <div class="thread">
+        <div class="msg crew"><span class="who">crew — escalation ${i + 1} · ${state}</span>${mdLite(e.text)}</div>
+        ${answers}
+      </div>
+      <details${e.answered ? "" : " open"} class="replybox">
+        <summary>${e.answered ? "add to your answer" : "answer this — written into runs/human-response, the public ledger"}</summary>
         <form onsubmit="return sendAnswer(this)">
           <input type="hidden" name="escalation" value="${esc(e.text)}">
           <textarea name="answer" placeholder="your answer, in your own words — it lands verbatim in the ledger" required></textarea>
@@ -393,38 +580,74 @@ export function renderPage(digest: MorningDigest | null, escalations: Escalation
           <div class="status-flash"></div>
         </form>
       </details>
-    </div>`,
-        )
-        .join("")
-    : digest
-      ? `<div class="card empty">nothing needs you — the crew reported no escalations.</div>`
-      : "";
+    </div>`;
+    })
+    .join("");
+  return threads;
+}
+
+export interface ConsoleModel {
+  digest: MorningDigest | null;
+  escalations: Escalation[];
+  directions: DirectionFile[];
+  activity: CycleEntry[];
+  status: ShiftStatus | null;
+  aggregation: NightAggregation;
+  timeline: CycleEntry[];
+}
+
+export function renderPage(model: ConsoleModel, generatedAt: Date): string {
+  const { digest, escalations, directions, activity, status, aggregation, timeline } = model;
+  const awaiting = escalations.filter((e) => !e.answered).length;
+  const directionCount = directions.reduce((s, f) => s + f.entries.length, 0);
+
+  const statsSection = `${renderFigures(aggregation)}${renderBurndown(aggregation)}${renderOutcomes(aggregation)}${renderShiftStrip(timeline)}${renderDigest(digest)}${renderActivity(activity, generatedAt)}`;
+  const chatSection = `${renderDirectionCard(directions)}${renderThreads(escalations, digest)}`;
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>nightcrew — operator inbox</title>
-<style>${PAGE_CSS}</style></head><body><main class="shell">
-<div class="sub" style="margin-bottom:4px">nightcrew — operator console · the human half of the loop</div>
-${status ? renderLiveStrip(status, generatedAt) : ""}
-${directionBlock}
-${digestBlock}
-${escBlocks}
-${renderActivity(activity, generatedAt)}
-<footer>the ledger is the source of truth — this page is only a view over runs/ · generated ${generatedAt.toISOString()}</footer>
-</main>
+<title>nightcrew — operator console</title>
+<style>${PAGE_CSS}</style></head><body>
+<div class="app">
+<nav class="sidebar">
+  <div class="brand"><b>nightcrew</b><span>operator console</span></div>
+  <div class="nav-label">console</div>
+  <a class="nav-item" data-view="stats" href="#/stats">overview<span class="count">${aggregation.totals.nights || ""}</span></a>
+  <a class="nav-item" data-view="chat" href="#/chat">chat${awaiting ? `<span class="count attn">${awaiting}</span>` : directionCount ? `<span class="count">${directionCount}</span>` : ""}</a>
+  <div class="sidebar-foot">the ledger is the source of truth —<br>this page is only a view over runs/</div>
+</nav>
+<div class="main"><div class="content">
+  <div class="topbar">
+    <h1>the human half of the loop</h1>
+    <div class="spacer"></div>
+    ${status ? statusPill(status, generatedAt) : ""}
+  </div>
+  <section id="view-stats">${statsSection}</section>
+  <section id="view-chat">${chatSection}</section>
+  <footer>generated ${generatedAt.toISOString()} · grep the ledger and this page agrees</footer>
+</div></div>
+</div>
 <script>
-async function sendAnswer(form) {
+function syncView() {
+  const v = location.hash === '#/chat' ? 'chat' : 'stats';
+  document.getElementById('view-stats').hidden = v !== 'stats';
+  document.getElementById('view-chat').hidden = v !== 'chat';
+  document.querySelectorAll('.nav-item').forEach(a => a.classList.toggle('active', a.dataset.view === v));
+}
+window.addEventListener('hashchange', syncView);
+syncView();
+async function postForm(form, url, payload, okText) {
   const btn = form.querySelector('button');
   const status = form.querySelector('.status-flash');
   btn.disabled = true;
   try {
-    const res = await fetch('/answer', { method: 'POST',
+    const res = await fetch(url, { method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ escalation: form.escalation.value, answer: form.answer.value }) });
+      body: JSON.stringify(payload) });
     const data = await res.json();
     if (res.ok && data.ok) {
-      status.textContent = 'committed to the ledger — reloading';
+      status.textContent = okText;
       setTimeout(() => location.reload(), 900);
     } else {
       status.textContent = 'refused: ' + (data.error || res.status);
@@ -436,31 +659,16 @@ async function sendAnswer(form) {
   }
   return false;
 }
-async function sendDirection(form) {
-  const btn = form.querySelector('button');
-  const status = form.querySelector('.status-flash');
-  btn.disabled = true;
-  try {
-    const res = await fetch('/direction', { method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ direction: form.direction.value }) });
-    const data = await res.json();
-    if (res.ok && data.ok) {
-      status.textContent = 'direction committed — the crew reads it tonight';
-      setTimeout(() => location.reload(), 900);
-    } else {
-      status.textContent = 'refused: ' + (data.error || res.status);
-      btn.disabled = false;
-    }
-  } catch (e) {
-    status.textContent = 'network error — nothing written';
-    btn.disabled = false;
-  }
-  return false;
+function sendAnswer(form) {
+  return postForm(form, '/answer', { escalation: form.escalation.value, answer: form.answer.value }, 'committed to the ledger — reloading');
+}
+function sendDirection(form) {
+  return postForm(form, '/direction', { direction: form.direction.value }, 'direction committed — the crew reads it tonight');
 }
 </script>
 </body></html>`;
 }
+
 
 // ---------- the server ----------
 
@@ -479,7 +687,7 @@ function readBody(req: IncomingMessage, limit = 16384): Promise<string> {
   });
 }
 
-export function buildModel(runsDir: string) {
+export function buildModel(runsDir: string): ConsoleModel {
   const digest = latestMorningReport(runsDir);
   const responses = loadResponses(runsDir);
   const escalations = digest ? buildEscalations(digest, responses) : [];
@@ -487,7 +695,9 @@ export function buildModel(runsDir: string) {
   const activity = readRecentActivity(runsDir, 60);
   const stateDir = process.env.NIGHT_STATE_DIR || join(REPO_ROOT, ".omega");
   const status = readShiftStatus(runsDir, stateDir);
-  return { digest, escalations, directions, activity, status };
+  const aggregation = aggregateNights(runsDir);
+  const timeline = shiftTimeline(runsDir);
+  return { digest, escalations, directions, activity, status, aggregation, timeline };
 }
 
 export function createInboxServer(runsDir = RUNS_DIR()): Server {
@@ -495,9 +705,8 @@ export function createInboxServer(runsDir = RUNS_DIR()): Server {
     void (async () => {
       try {
         if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) {
-          const { digest, escalations, directions, activity, status } = buildModel(runsDir);
           res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-          res.end(renderPage(digest, escalations, new Date(), directions, activity, status));
+          res.end(renderPage(buildModel(runsDir), new Date()));
           return;
         }
         if (req.method === "GET" && req.url === "/api/model") {

@@ -10,3 +10,4 @@ runs/local-only/
 runs/drill/
 runs/drill-state.json
 runs/drill-test*
+.ui-gate/
