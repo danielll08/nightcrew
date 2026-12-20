@@ -144,7 +144,11 @@ export async function runDrill(workerScriptPath: string) {
       const parsed = JSON.parse(readFileSync(file, "utf-8"));
       if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return null;
       if (typeof parsed.superstep !== "number" || !Array.isArray(parsed.completedNodeIds)) return null;
-      return { superstep: parsed.superstep, completedNodeIds: parsed.completedNodeIds.filter((id: unknown): id is string => typeof id === "string") };
+      // A checkpoint written after full completion cannot stand in for mid-run evidence.
+      if (parsed.phase === "finished") return null;
+      const completedNodeIds = parsed.completedNodeIds.filter((id: unknown): id is string => typeof id === "string");
+      if (completedNodeIds.includes("test")) return null;
+      return { superstep: parsed.superstep, completedNodeIds };
     } catch {
       return null;
     }
@@ -224,11 +228,12 @@ export async function runDrill(workerScriptPath: string) {
   const validResume = checkpointBeforeKill !== null && checkpointResumeIdx > resumeIdx && k4DoneIdx > checkpointResumeIdx;
 
   console.log("Note: omega emits [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] because this drill configures no durable " +
-    "tool journal. The resume child genuinely loads the saved checkpoint and skips completed steps, but the " +
-    "step interrupted mid-flight re-executes (omega re-runs idempotent tool calls on resume without a journal); " +
-    "the application-level idempotency guard in drill-worker.ts is what keeps effect writes exactly-once even " +
-    "when an effect had already landed before the crash. This drill demonstrates that layering: genuine " +
-    "checkpoint resume + idempotent re-run + guard-protected effect counts (see attempt/guard-hit journal lines).");
+    "tool journal. In this drill k3 re-runs on resume because it had not finished in the superstep-2 checkpoint; " +
+    "per omega-core's workflow-tool-node-journal.js, tools declared idempotent: true (or read-only) re-run " +
+    "without journaling even when a journal is configured. The application-level idempotency guard in " +
+    "drill-worker.ts keeps effect writes exactly-once despite that re-run. Guard hits are deterministically 0 " +
+    "in this live drill (the pre-write k3 gate means the resumed run never reaches the guard); guard-hit " +
+    "absorption is demonstrated by the unit test instead.");
   console.log("PROOF SUMMARY:");
   DRILL_KEYS.forEach(k => console.log(`- ${k} count: ${counts[k]}`));
   console.log(`- Effect record (drill-state.json): k1..k4 ${exactlyOnce ? "exactly-once" : "NOT exactly-once"}`);

@@ -20,6 +20,17 @@ function readDrillState(stateFile: string): DrillState {
   return parsed as DrillState;
 }
 
+// Atomic replace with fsync on the temp file before rename, so a crash
+// can never expose a partially written durable JSON file.
+function writeJsonAtomicWithFsync(file: string, contents: string): void {
+  const tmp = `${file}.tmp`;
+  writeFileSync(tmp, contents);
+  const fd = openSync(tmp, "r+");
+  fsyncSync(fd);
+  closeSync(fd);
+  renameSync(tmp, file);
+}
+
 // Each effect execution increments its durable key, so a broken idempotency guard
 // surfaces as a count > 1 instead of collapsing back to a boolean true.
 // Exported so tests drive the real production write path rather than a copy.
@@ -31,12 +42,7 @@ export function recordDrillEffect(runsDir: string, key: string): void {
     throw new Error(`DRILL STATE CORRUPT: ${key} has invalid count ${JSON.stringify(current)}`);
   }
   state[key] = (current ?? 0) + 1;
-  const tmp = `${stateFile}.tmp`;
-  writeFileSync(tmp, JSON.stringify(state));
-  const fd = openSync(tmp, "r+");
-  fsyncSync(fd);
-  closeSync(fd);
-  renameSync(tmp, stateFile);
+  writeJsonAtomicWithFsync(stateFile, JSON.stringify(state));
 }
 
 export async function performDrill(runsDir: string) {
@@ -114,9 +120,7 @@ export async function performDrill(runsDir: string) {
     agents: [],
     onEvent: async (event) => {
       if (event.kind === "workflow.checkpointed" && event.checkpoint) {
-        const tmp = `${checkpointFile}.tmp`;
-        writeFileSync(tmp, JSON.stringify(event.checkpoint));
-        renameSync(tmp, checkpointFile);
+        writeJsonAtomicWithFsync(checkpointFile, JSON.stringify(event.checkpoint));
         journal.write("step", `checkpoint saved superstep ${event.checkpoint.superstep}`);
       }
     }
