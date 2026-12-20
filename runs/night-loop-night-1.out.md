@@ -427,3 +427,7 @@ nightcrew shift starting
 Orphan recovery: - recovery: deleted merged orphan night/cyc-20261220-001
 - recovery: deleted merged orphan night/cyc-20261220-002
 - recovery: deleted merged orphan night/cyc-20261219-238
+Cycle cyc-20261220-272 complete.
+Orphan recovery: - recovery: deleted merged orphan night/cyc-20261220-272
+- recovery: deleted merged orphan night/cyc-20261220-001
+- recovery: deleted merged orphan night/cyc-20261220-002
