@@ -342,10 +342,15 @@ export function createFixerBuildTool(deps: FixerBuildDeps): OmegaAgentTool {
         throw new TypeError("spawn_coding_cli requires an object payload");
       }
       const raw = input as Record<string, unknown>;
-      const validation = validateTriageToFixerPayload({
+      // The runtime passes transport keys such as `callId` inside the execute
+      // snapshot (see pinned reference pitfall 2): whitelist only schema fields.
+      const candidate: Record<string, unknown> = {
         schemaVersion: HANDOFF_SCHEMA_VERSION,
-        ...raw,
-      });
+      };
+      for (const key of ["cycleId", "task", "baseSha", "reason"]) {
+        if (Object.hasOwn(raw, key)) candidate[key] = raw[key];
+      }
+      const validation = validateTriageToFixerPayload(candidate);
       if (!validation.ok) {
         throw new TypeError(
           `invalid triage->fixer payload: ${validation.errors.join("; ")}`,

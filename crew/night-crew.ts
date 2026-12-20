@@ -1,7 +1,8 @@
 import { createOmega, createProviderFromModel } from "@future-agi/omega-core";
 import type { HandoffRoutePolicy, ModelProvider } from "@future-agi/omega-core";
 import { buildCrew } from "./agents.ts";
-import { createFixerBuildTool } from "./fixer-build.ts";
+import { createFixerBuildTool, defaultSpawnImpl } from "./fixer-build.ts";
+import { createVerifierTools } from "./verifier-tools.ts";
 import {
   FIXER_TO_VERIFIER_PAYLOAD_SCHEMA,
   TRIAGE_TO_FIXER_PAYLOAD_SCHEMA,
@@ -106,11 +107,16 @@ export function createNightCrewOmega(config: NightCrewConfig): NightCrewOmega {
     worktreeRoot: config.worktreeRoot,
     maxBuildMs: config.maxBuildMs,
   });
+  const verifierTools = createVerifierTools({
+    repoRoot: config.repoRoot,
+    store: config.store,
+    spawn: config.spawnImpl ?? defaultSpawnImpl,
+  });
   const crew = buildCrew(config.modelId, {
     triagerHandoffPolicies: [policies.triagerToFixer],
     fixerHandoffPolicies: [policies.fixerToVerifier],
     fixerTools: [fixerBuildTool],
-    verifierTools: [],
+    verifierTools,
   });
 
   const omegaOptions: {
