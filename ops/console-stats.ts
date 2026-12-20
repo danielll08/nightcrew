@@ -3,7 +3,7 @@
 // The reading order is the night watch's: the shift, the outcomes, then the evidence.
 import type { NightAggregation, CycleEntry, ShiftStatus } from "./ledger-activity.ts";
 import type { MorningDigest } from "./console-shared.ts";
-import { esc, mdLite, relTime } from "./console-shared.ts";
+import { esc, mdLite, relTime, codeifyPaths } from "./console-shared.ts";
 import { svgBurndown, svgOutcomeBars, svgTickTimeline } from "./console-charts.ts";
 
 function deltaHtml(current: number, previous: number | undefined): string {
@@ -206,7 +206,7 @@ function renderDigest(digest: MorningDigest | null): string {
   return `<div class="card">
     <h2>morning digest — ${esc(digest.date)}</h2>
     <div class="sub"><code>${esc(digest.path)}</code></div>
-    ${digest.happened ? `<div class="digest-prose"><p>${mdLite(digest.happened)}</p></div>` : `<p class="stats-empty">This report has no overnight narrative. The source file above contains the full report.</p>`}
+    ${digest.happened ? `<div class="digest-prose"><p>${mdLite(codeifyPaths(digest.happened))}</p></div>` : `<p class="stats-empty">This report has no overnight narrative. The source file above contains the full report.</p>`}
     ${digest.stats.length ? `<dl class="digest-stats">${digest.stats.map(([k, v]) => v
       ? `<div class="spill"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`
       : `<div class="spill"><dt>${esc(k)}</dt><dd class="stats-unreported">Not reported</dd></div>`).join("")}</dl>` : ""}

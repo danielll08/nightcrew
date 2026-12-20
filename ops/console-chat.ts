@@ -3,7 +3,7 @@
 // your answers close the loop — one timeline, one composer.
 import type { DirectionFile } from "./operator-direction.ts";
 import type { MorningDigest, Escalation } from "./console-shared.ts";
-import { esc, mdLite } from "./console-shared.ts";
+import { esc, mdLite, codeifyPaths } from "./console-shared.ts";
 
 function youBubble(text: string, when: string, tag: string, evidence: string | null): string {
   return `<div class="msg you">
@@ -32,8 +32,8 @@ function renderTimeline(directions: DirectionFile[], escalations: Escalation[], 
     const replyBtn = e.answered
       ? `<button type="button" class="reply-link" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">add to your answer</button>`
       : `<button type="button" class="reply-link" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">reply</button>`;
-    parts.push(`<div class="msg crew">
-      <div class="bubble">${mdLite(e.text)}</div>
+    parts.push(`<div class="msg crew ${e.answered ? "is-answered" : "is-awaiting"}">
+      <div class="bubble">${mdLite(codeifyPaths(e.text))}</div>
       <div class="meta"><span class="tag-crew">crew — escalation ${i + 1}</span>${state}${replyBtn}</div>
     </div>`);
     for (const a of e.answers) {
@@ -123,6 +123,14 @@ export const CHAT_CSS = `
   box-shadow:0 1px 2px rgb(0 0 0 / 30%), inset 0 1px 0 rgb(230 240 235 / 4%);
 }
 .msg .bubble p { margin:0 0 8px; } .msg .bubble p:last-child { margin:0; }
+.msg .bubble code {
+  font-family:var(--mono); font-size:0.86em;
+  background:rgb(95 211 147 / 8%);
+  border:1px solid rgb(95 211 147 / 16%);
+  border-radius:4px; padding:1px 5px;
+  color:color-mix(in srgb, var(--accent) 72%, var(--text));
+  overflow-wrap:anywhere;
+}
 .msg.crew .bubble {
   background:#141d28;
   border:1px solid var(--line-strong);
@@ -145,6 +153,10 @@ export const CHAT_CSS = `
   font-variant-numeric:tabular-nums;
 }
 .msg.you .meta { justify-content:flex-end; }
+.msg.crew.is-answered .bubble { opacity:0.58; border-left-color:color-mix(in srgb, var(--accent) 30%, transparent); }
+.msg.crew.is-answered .meta { opacity:0.75; }
+.msg.crew .bubble { transition:opacity 200ms ease-out; }
+.msg.crew.is-answered:hover .bubble { opacity:0.9; }
 .msg.you.freeform { align-self:flex-start; margin-left:0; align-items:flex-start; }
 .msg.you.freeform .meta { justify-content:flex-start; font-style:italic; }
 .tag-crew {

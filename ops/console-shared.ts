@@ -33,6 +33,15 @@ export function mdLite(s: string): string {
 }
 
 
+export function codeifyPaths(text: string): string {
+  // file paths trong prose thành inline code trước khi mdLite — ops/night-loop.ts:64.
+  // skip vùng đã có backticks sẵn (ledger prose thường tự wrap) — tránh double-wrap.
+  return text
+    .split(/(`[^`]+`)/)
+    .map((seg, i) => (i % 2 === 1 ? seg : seg.replace(/\b((?:ops|crew|runs)\/[\w./-]+?\.\w+(?::\d+)?)/g, "`$1`")))
+    .join("");
+}
+
 export function relTime(iso: string, now: Date): string {
   const mins = Math.round((now.getTime() - new Date(iso).getTime()) / 60000);
   if (mins < 1) return "just now";

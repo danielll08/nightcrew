@@ -64,6 +64,34 @@ html { background:var(--bg); color-scheme:dark; }
 ::-webkit-scrollbar-track { background:transparent; }
 body { margin:0; color:var(--text); background:var(--bg);
   font:14px/1.58 var(--sans); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
+/* the night itself: a sparse starfield canopy over the console, fading into the dark.
+   stars are fixed decoration — content scrolls beneath an unmoving sky. */
+body::before {
+  content:""; position:fixed; inset:0 0 auto; height:44vh; z-index:0; pointer-events:none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 18%, rgb(230 240 235 / 50%), transparent 100%),
+    radial-gradient(1px 1px at 15% 42%, rgb(230 240 235 / 32%), transparent 100%),
+    radial-gradient(1px 1px at 22% 12%, rgb(143 175 207 / 45%), transparent 100%),
+    radial-gradient(1.5px 1.5px at 31% 30%, rgb(230 240 235 / 40%), transparent 100%),
+    radial-gradient(1px 1px at 38% 8%, rgb(230 240 235 / 30%), transparent 100%),
+    radial-gradient(1px 1px at 45% 36%, rgb(95 211 147 / 45%), transparent 100%),
+    radial-gradient(1.5px 1.5px at 52% 16%, rgb(230 240 235 / 48%), transparent 100%),
+    radial-gradient(1px 1px at 58% 44%, rgb(230 240 235 / 26%), transparent 100%),
+    radial-gradient(1px 1px at 64% 10%, rgb(143 175 207 / 40%), transparent 100%),
+    radial-gradient(1.5px 1.5px at 71% 26%, rgb(230 240 235 / 42%), transparent 100%),
+    radial-gradient(1px 1px at 78% 48%, rgb(230 240 235 / 24%), transparent 100%),
+    radial-gradient(1px 1px at 84% 14%, rgb(95 211 147 / 38%), transparent 100%),
+    radial-gradient(1.5px 1.5px at 90% 32%, rgb(230 240 235 / 45%), transparent 100%),
+    radial-gradient(1px 1px at 95% 8%, rgb(230 240 235 / 30%), transparent 100%),
+    radial-gradient(1px 1px at 4% 55%, rgb(230 240 235 / 22%), transparent 100%),
+    radial-gradient(1px 1px at 26% 58%, rgb(230 240 235 / 20%), transparent 100%),
+    radial-gradient(1px 1px at 49% 60%, rgb(230 240 235 / 22%), transparent 100%),
+    radial-gradient(1px 1px at 68% 56%, rgb(230 240 235 / 18%), transparent 100%),
+    radial-gradient(1px 1px at 88% 62%, rgb(230 240 235 / 20%), transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom, black 30%, transparent 96%);
+  mask-image:linear-gradient(to bottom, black 30%, transparent 96%);
+}
+.app { position:relative; z-index:1; }
 .app { display:flex; min-height:100vh; }
 
 /* ---------- sidebar ---------- */
@@ -122,6 +150,7 @@ section[id^="view-"].view-entering { animation:viewin 200ms ease-out; }
 
 /* ---------- cards & figures ---------- */
 .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:0 0 14px;
+  box-shadow:0 1px 2px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(230 240 235 / 3%);
   box-shadow:var(--card-shadow); }
 .card h2 { font-family:var(--sans); font-size:16px; line-height:1.3; font-weight:600; margin:0 0 5px; letter-spacing:-0.015em; }
 .card .sub { color:var(--muted); font-size:12.5px; margin-bottom:14px; line-height:1.6; max-width:75ch; }
