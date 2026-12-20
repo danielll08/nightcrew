@@ -41,8 +41,8 @@ const PAGE_CSS = `
   --surface-2: #141c25;
   --surface-3: #1b2531;
   --text: #e7eae8;
-  --muted: #9aa69f;
-  --dim: #7f8a83;
+  --muted: #a5b1a9;
+  --dim: #8a958e;
   --accent: #5fd393;
   --accent-soft: rgba(95,211,147,0.09);
   --accent-line: rgba(95,211,147,0.34);
@@ -95,12 +95,12 @@ body { margin:0; color:var(--text); background:var(--bg);
 .content { max-width:960px; margin:0 auto; }
 .topbar { position:relative; isolation:isolate; display:flex; align-items:center; gap:16px; min-height:64px;
   padding:18px 0 16px; border-bottom:1px solid var(--line-strong); margin-bottom:6px; }
-.topbar h1 { font:600 clamp(16px, 1.8vw, 18px)/1.25 var(--sans); letter-spacing:-0.02em;
+.topbar h1 { font:600 clamp(17px, 1.9vw, 19px)/1.25 var(--sans); letter-spacing:-0.02em;
   margin:0; text-wrap:balance; color:var(--text); }
 .topbar h1::before { content:"// "; color:var(--dim); font-weight:400; font-family:var(--mono); font-size:0.82em; letter-spacing:0; }
 .topbar .spacer { flex:1; }
 .skyline { position:absolute; inset:0 -24px; width:calc(100% + 48px); height:100%;
-  z-index:-1; pointer-events:none; background:radial-gradient(ellipse 55% 95% at 50% 0%, rgb(95 211 147 / 5%), transparent 70%); }
+  z-index:-1; pointer-events:none; background:radial-gradient(ellipse 55% 95% at 50% 0%, rgb(95 211 147 / 9%), transparent 70%); }
 
 /* Animate only a change between views. */
 section[id^="view-"].view-entering { animation:viewin 200ms ease-out; }
