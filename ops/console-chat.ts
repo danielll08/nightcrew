@@ -103,7 +103,7 @@ export const CHAT_CSS = `
   border-bottom:1px solid var(--line);
   margin-bottom:14px;
 }
-.chat-head-title { font:600 12.5px/1.3 var(--mono); letter-spacing:0.08em; text-transform:uppercase; color:var(--text); }
+.chat-head-title { font:600 13px/1.3 var(--mono); letter-spacing:0.1em; text-transform:uppercase; color:var(--text); }
 .chat-head-title::before { content:"▸ "; color:var(--dim); }
 .chat-head-sub { font-size:12.5px; color:var(--muted); margin-top:5px; }
 .chat-scroll { flex:1; padding:10px 2px 20px; display:flex; flex-direction:column; gap:20px; }
@@ -120,13 +120,13 @@ export const CHAT_CSS = `
   padding:13px 17px;
   font-size:14px; line-height:1.62;
   overflow-wrap:anywhere;
-  box-shadow:0 1px 2px rgb(0 0 0 / 28%);
+  box-shadow:0 1px 2px rgb(0 0 0 / 30%), inset 0 1px 0 rgb(230 240 235 / 4%);
 }
 .msg .bubble p { margin:0 0 8px; } .msg .bubble p:last-child { margin:0; }
 .msg.crew .bubble {
-  background:#16202c;
+  background:#141d28;
   border:1px solid var(--line-strong);
-  border-left:2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-left:2px solid color-mix(in srgb, var(--accent) 78%, transparent);
   border-radius:12px 12px 12px 4px;
   color:var(--text);
 }
@@ -138,8 +138,8 @@ export const CHAT_CSS = `
 }
 
 .msg .meta {
-  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
-  margin-top:5px; padding:0 4px;
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  margin-top:6px; padding:0 4px;
   font-family:var(--mono); font-size:11px; letter-spacing:0.01em;
   color:var(--muted);
   font-variant-numeric:tabular-nums;
@@ -199,10 +199,11 @@ export const CHAT_CSS = `
   flex:1; resize:vertical; min-height:46px; max-height:180px;
   background:var(--surface-3);
   border:1px solid color-mix(in srgb, var(--line-strong) 130%, transparent);
+  box-shadow:inset 0 1px 0 rgb(230 240 235 / 3%);
   border-radius:6px;
   color:var(--text);
-  font:inherit; font-size:13.5px; line-height:1.5;
-  padding:10px 12px;
+  font:inherit; font-size:14px; line-height:1.5;
+  padding:11px 13px;
   transition:border-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 .composer textarea::placeholder { color:var(--dim); }
