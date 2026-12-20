@@ -327,3 +327,44 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261220-281 — 2026-12-20T14:25:22.401Z
+- Cycle cyc-20261220-281 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+
+- coverage: 0% (fresh)
+- incomplete-seams: crew/fixer-build.ts, ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 3
+    
+
+## sonar
+- gate: OK
+- open-issues: 18 — top:
+  - [MAJOR] typescript:S8786 crew/verifier-tools.ts:66 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/inbox-server.ts:45 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 ops/event-stream.ts:364 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 93.2%
+
+
+## delegation memory
+- cyc-20261220-276: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:65 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-277: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:64 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-278: cli-failed — hygiene-candidate: cleanup 2 stale worktrees by removing the listed worktrees and verifying the result with `git work...
+- cyc-20261220-279: cli-failed — hygiene-candidate: cleanup 2 stale worktrees by removing the listed worktrees and verifying the result with `git work...
+- cyc-20261220-280: cli-failed — hygiene-candidate: cleanup 3 stale worktrees by removing the listed worktrees and verifying the result with `git work...
+
+
+- git log: 79c4dcc night-run: cycle cyc-20261220-280 | e692810 docs: refresh live evidence page | 61812c5 redesign(console): the watch floor — instrument hero numeral, cycle tape, dispatches not bubbles
+- triage: {
+  "action": "delegate",
+  "risk": "safe",
+  "task": "Simplify the regular expression in crew/verifier-tools.ts:66 to comply with typescript:S8786 by reducing potential backtracking.",
+  "reason": "Previous attempts were marked as cli-failed, which does not indicate the task itself is risky or inherently difficult, just that the infrastructure failed."
+}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 0, branch night/cyc-20261220-281, +1 commits vs main
+- verification: passed
+- cli tail: ]}},"provider":"openai","configured_model":"deepseek-v4.1-flash","effective_model":"deepseek-v4.1-flash","memory_extraction_route":{"provider":"openai","model":"deepseek-v4.1-flash"},"model_steps":7,"sandbox_degraded":false,"approval_bypass":false,"effective_restrictions":{"max_model_requests":40}} 
+- merge: merged 48ebbd72d2285693f85e95230bf8981cb26b2cf6
+
+Built-with: Tirion
