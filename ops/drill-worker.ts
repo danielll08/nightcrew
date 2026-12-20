@@ -2,7 +2,12 @@ import { AgentWorkflowRunner, OmegaRuntime, ProviderRegistry, ToolRegistry, tool
 import { createProviderFromModel } from "@future-agi/omega-core";
 import { Journal } from "../core/journal.ts";
 import { writeFileSync, readFileSync, renameSync, existsSync, openSync, fsyncSync, closeSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const K3_GATE_ENV = "NIGHT_DRILL_K3_GATE_FILE";
+const K3_WAIT_MESSAGE = "waiting test k3 for go-ahead";
+const K3_GATE_TIMEOUT_MS = 60000;
 
 export async function performDrill(runsDir: string) {
   const journal = new Journal(runsDir);
@@ -24,21 +29,22 @@ export async function performDrill(runsDir: string) {
     closeSync(fd);
   }
 
-  const triage = tool({
-    name: "triage",
-    description: "triage step",
-    inputSchema: { type: "object", properties: { idempotencyKey: { type: "string" } }, required: ["idempotencyKey"] },
-    annotations: { idempotent: true, idempotencyKeyArgument: "idempotencyKey" },
-    execute: async ({ idempotencyKey }) => {
-      const state = getDrillState();
-      if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
-      
-      await new Promise(r => setTimeout(r, 10)); // Reduced for testing
-      updateDrillState(idempotencyKey);
-      journal.write("step", `triage completed ${idempotencyKey}`);
-      return { ok: true, key: idempotencyKey };
+  // Deterministic crash point: when the parent supplies a gate file, k3 announces
+  // that it is waiting for the kill and blocks until the parent creates the gate.
+  // The parent creates the gate only after SIGKILL, so the crash always lands while
+  // k3 is genuinely mid-workflow and can never race ahead to complete the run.
+  async function waitForK3GoAhead() {
+    const gateFile = process.env[K3_GATE_ENV];
+    if (!gateFile) return;
+    journal.write("step", K3_WAIT_MESSAGE);
+    const deadline = Date.now() + K3_GATE_TIMEOUT_MS;
+    while (!existsSync(gateFile)) {
+      if (Date.now() > deadline) {
+        throw new Error(`DRILL GATE TIMEOUT: k3 waited ${K3_GATE_TIMEOUT_MS / 1000}s for parent go-ahead`);
+      }
+      await new Promise(r => setTimeout(r, 10));
     }
-  });
+  }
 
   function createStep(name: string) {
     return tool({
@@ -47,9 +53,15 @@ export async function performDrill(runsDir: string) {
       inputSchema: { type: "object", properties: { idempotencyKey: { type: "string" } }, required: ["idempotencyKey"] },
       annotations: { idempotent: true, idempotencyKeyArgument: "idempotencyKey" },
       execute: async ({ idempotencyKey }) => {
+        // Narrative evidence only: attempts and guard hits show re-executions on resume.
+        journal.write("step", `attempt ${name} ${idempotencyKey}`);
         const state = getDrillState();
-        if (state[idempotencyKey]) return { ok: true, key: idempotencyKey };
-        
+        if (state[idempotencyKey]) {
+          journal.write("step", `guard hit ${name} ${idempotencyKey}`);
+          return { ok: true, key: idempotencyKey };
+        }
+        if (idempotencyKey === "k3") await waitForK3GoAhead();
+
         await new Promise(r => setTimeout(r, 10)); // Reduced for testing
         updateDrillState(idempotencyKey);
         journal.write("step", `${name} completed ${idempotencyKey}`);
@@ -58,6 +70,7 @@ export async function performDrill(runsDir: string) {
     });
   }
 
+  const triage = createStep("triage");
   const update = createStep("update");
   const testStep = createStep("test");
   const report = createStep("report");
@@ -99,7 +112,7 @@ export async function performDrill(runsDir: string) {
   }
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const runsDir = process.env.NIGHT_RUNS_DIR || join(process.cwd(), "runs");
   performDrill(runsDir).then(() => process.exit(0)).catch(err => { console.error(err); process.exit(1); });
 }
