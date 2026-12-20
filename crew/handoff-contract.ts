@@ -106,23 +106,21 @@ export interface VerifierDecision {
   reason: string;
 }
 
-export interface HandoffSchemaProperty {
-  type?: "string" | "integer";
-  const?: string | number;
-  pattern?: string;
-  minLength?: number;
-  enum?: string[];
-}
-
-export interface HandoffObjectSchema {
+export type HandoffJsonPrimitive = string | number | boolean | null;
+export type HandoffJsonValue =
+  | HandoffJsonPrimitive
+  | HandoffJsonValue[]
+  | { [key: string]: HandoffJsonValue };
+export type HandoffSchemaProperty = { [key: string]: HandoffJsonValue };
+export type HandoffObjectSchema = {
   type: "object";
   additionalProperties: false;
   required: string[];
-  properties: Record<string, HandoffSchemaProperty>;
-}
+  properties: { [key: string]: HandoffSchemaProperty };
+};
 
 /** JSON Schema for Omega `handoffPolicies[].inputSchema` on the triager -> fixer route. */
-export const TRIAGE_TO_FIXER_PAYLOAD_SCHEMA: HandoffObjectSchema = {
+export const TRIAGE_TO_FIXER_PAYLOAD_SCHEMA = {
   type: "object",
   additionalProperties: false,
   required: ["schemaVersion", "cycleId", "task", "baseSha"],
@@ -133,10 +131,10 @@ export const TRIAGE_TO_FIXER_PAYLOAD_SCHEMA: HandoffObjectSchema = {
     baseSha: { type: "string", pattern: FULL_SHA_PATTERN },
     reason: { type: "string", minLength: 1 },
   },
-};
+} satisfies HandoffObjectSchema;
 
 /** JSON Schema for Omega `handoffPolicies[].inputSchema` on the fixer -> verifier route. */
-export const FIXER_TO_VERIFIER_PAYLOAD_SCHEMA: HandoffObjectSchema = {
+export const FIXER_TO_VERIFIER_PAYLOAD_SCHEMA = {
   type: "object",
   additionalProperties: false,
   required: ["schemaVersion", "cycleId", "branch", "baseSha", "candidateSha"],
@@ -147,10 +145,10 @@ export const FIXER_TO_VERIFIER_PAYLOAD_SCHEMA: HandoffObjectSchema = {
     baseSha: { type: "string", pattern: FULL_SHA_PATTERN },
     candidateSha: { type: "string", pattern: FULL_SHA_PATTERN },
   },
-};
+} satisfies HandoffObjectSchema;
 
 /** JSON Schema for the verifier's final structured reply. */
-export const VERIFIER_DECISION_SCHEMA: HandoffObjectSchema = {
+export const VERIFIER_DECISION_SCHEMA = {
   type: "object",
   additionalProperties: false,
   required: ["schemaVersion", "cycleId", "candidateSha", "status", "reason"],
@@ -161,7 +159,7 @@ export const VERIFIER_DECISION_SCHEMA: HandoffObjectSchema = {
     status: { type: "string", enum: ["approved", "rejected"] },
     reason: { type: "string", minLength: 1 },
   },
-};
+} satisfies HandoffObjectSchema;
 
 export type ValidationResult<T> =
   | { ok: true; value: T }
@@ -347,16 +345,24 @@ export function validateTriageDecision(input: unknown): ValidationResult<TriageD
   checkRequired(input, required, errors);
   rejectUnexpected(input, required, errors);
 
-  if (Object.hasOwn(input, "action") && !isTriageAction(input.action)) {
+  const hasAction = Object.hasOwn(input, "action");
+  const action = hasAction ? input.action : undefined;
+  if (hasAction && !isTriageAction(action)) {
     errors.push('action: must be one of "delegate", "monitor", "needs-human", "idle"');
   }
-  if (Object.hasOwn(input, "risk") && !isTriageRisk(input.risk)) {
+  const hasRisk = Object.hasOwn(input, "risk");
+  const risk = hasRisk ? input.risk : undefined;
+  if (hasRisk && !isTriageRisk(risk)) {
     errors.push('risk: must be one of "safe", "risky"');
   }
-  if (Object.hasOwn(input, "task") && !isNonEmptyString(input.task)) {
+  const hasTask = Object.hasOwn(input, "task");
+  const task = hasTask ? input.task : undefined;
+  if (hasTask && !isNonEmptyString(task)) {
     errors.push("task: must be a non-empty string");
   }
-  if (Object.hasOwn(input, "reason") && !isNonEmptyString(input.reason)) {
+  const hasReason = Object.hasOwn(input, "reason");
+  const reason = hasReason ? input.reason : undefined;
+  if (hasReason && !isNonEmptyString(reason)) {
     errors.push("reason: must be a non-empty string");
   }
 
@@ -364,10 +370,10 @@ export function validateTriageDecision(input: unknown): ValidationResult<TriageD
   return {
     ok: true,
     value: {
-      action: input.action as TriageAction,
-      risk: input.risk as TriageRisk,
-      task: input.task as string,
-      reason: input.reason as string,
+      action: action as TriageAction,
+      risk: risk as TriageRisk,
+      task: task as string,
+      reason: reason as string,
     },
   };
 }
@@ -466,9 +472,11 @@ export function validateFixerBuildReceipt(
   }
 
   let status: FixerBuildStatus | undefined;
-  if (Object.hasOwn(input, "status")) {
-    if (isFixerBuildStatus(input.status)) {
-      status = input.status;
+  const hasStatus = Object.hasOwn(input, "status");
+  const rawStatus = hasStatus ? input.status : undefined;
+  if (hasStatus) {
+    if (isFixerBuildStatus(rawStatus)) {
+      status = rawStatus;
     } else {
       errors.push(
         'status: must be one of "built", "cli-failed", "no-commits", "worktree-failed", "model-unavailable"',
@@ -541,22 +549,27 @@ export function validateVerifierReceipt(
   const verifiedAt = validateTimestampField(input, "verifiedAt", errors);
 
   let status: VerifierStatus | undefined;
-  if (Object.hasOwn(input, "status")) {
-    if (isVerifierStatus(input.status)) {
-      status = input.status;
+  const hasStatus = Object.hasOwn(input, "status");
+  const rawStatus = hasStatus ? input.status : undefined;
+  if (hasStatus) {
+    if (isVerifierStatus(rawStatus)) {
+      status = rawStatus;
     } else {
       errors.push('status: must be one of "approved", "rejected"');
     }
   }
 
   let checks: VerificationCheck[] | undefined;
-  if (Object.hasOwn(input, "checks")) {
-    if (!Array.isArray(input.checks)) {
+  const hasChecks = Object.hasOwn(input, "checks");
+  const rawChecks = hasChecks ? input.checks : undefined;
+  if (hasChecks) {
+    if (!Array.isArray(rawChecks)) {
       errors.push("checks: must be an array");
     } else {
       const parsedChecks: VerificationCheck[] = [];
-      for (let index = 0; index < input.checks.length; index++) {
-        const rawCheck: unknown = input.checks[index];
+      const checksLength = rawChecks.length;
+      for (let index = 0; index < checksLength; index++) {
+        const rawCheck: unknown = rawChecks[index];
         const path = `checks[${index}]`;
         if (!isPlainObject(rawCheck)) {
           errors.push(`${path}: must be a plain object`);
@@ -568,13 +581,19 @@ export function validateVerifierReceipt(
         checkRequired(rawCheck, checkRequiredKeys, checkErrors, `${path}.`);
         rejectUnexpected(rawCheck, checkAllowedKeys, checkErrors, `${path}.`);
 
-        if (Object.hasOwn(rawCheck, "name") && !isNonEmptyString(rawCheck.name)) {
+        const hasName = Object.hasOwn(rawCheck, "name");
+        const name = hasName ? rawCheck.name : undefined;
+        if (hasName && !isNonEmptyString(name)) {
           checkErrors.push(`${path}.name: must be a non-empty string`);
         }
-        if (Object.hasOwn(rawCheck, "status") && !isCheckStatus(rawCheck.status)) {
+        const hasCheckStatus = Object.hasOwn(rawCheck, "status");
+        const checkStatus = hasCheckStatus ? rawCheck.status : undefined;
+        if (hasCheckStatus && !isCheckStatus(checkStatus)) {
           checkErrors.push(`${path}.status: must be one of "passed", "failed", "skipped"`);
         }
-        if (Object.hasOwn(rawCheck, "detail") && typeof rawCheck.detail !== "string") {
+        const hasDetail = Object.hasOwn(rawCheck, "detail");
+        const detail = hasDetail ? rawCheck.detail : undefined;
+        if (hasDetail && typeof detail !== "string") {
           checkErrors.push(`${path}.detail: must be a string when present`);
         }
 
@@ -583,11 +602,11 @@ export function validateVerifierReceipt(
           continue;
         }
         const check: VerificationCheck = {
-          name: rawCheck.name as string,
-          status: rawCheck.status as VerificationCheck["status"],
+          name: name as string,
+          status: checkStatus as VerificationCheck["status"],
         };
-        if (Object.hasOwn(rawCheck, "detail")) {
-          check.detail = rawCheck.detail as string;
+        if (hasDetail) {
+          check.detail = detail as string;
         }
         parsedChecks.push(check);
       }
@@ -595,15 +614,17 @@ export function validateVerifierReceipt(
     }
   }
 
+  const hasReason = Object.hasOwn(input, "reason");
+  const rawReason = hasReason ? input.reason : undefined;
   let reason: string | undefined;
-  if (Object.hasOwn(input, "reason")) {
-    if (isNonEmptyString(input.reason)) {
-      reason = input.reason;
+  if (hasReason) {
+    if (isNonEmptyString(rawReason)) {
+      reason = rawReason;
     } else {
       errors.push("reason: must be a non-empty string");
     }
   }
-  if (status === "rejected" && !Object.hasOwn(input, "reason")) {
+  if (status === "rejected" && !hasReason) {
     errors.push('reason: is required when status is "rejected"');
   }
 

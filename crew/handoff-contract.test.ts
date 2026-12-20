@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import {
+import type { HandoffRoutePolicy, JsonObject } from "@future-agi/omega-core";
+
+type ContractModule = typeof import("./handoff-contract.js");
+const contract: ContractModule = await import(
+  new URL("./handoff-contract.ts", import.meta.url).href
+);
+const {
   BRANCH_PATTERN,
   CYCLE_ID_PATTERN,
   FIXER_TO_VERIFIER_PAYLOAD_SCHEMA,
@@ -15,7 +21,22 @@ import {
   validateTriageDecision,
   validateTriageToFixerPayload,
   validateVerifierReceipt,
-} from "./handoff-contract.ts";
+} = contract;
+
+// Compile-time proof: the schema constants are directly usable as Omega
+// HandoffRoutePolicy.inputSchema (JsonObject) with no cast.
+const ROUTE_POLICY_SCHEMA_PROBES: readonly HandoffRoutePolicy[] = [
+  { toAgentId: "fixer", inputSchema: TRIAGE_TO_FIXER_PAYLOAD_SCHEMA },
+  { toAgentId: "verifier", inputSchema: FIXER_TO_VERIFIER_PAYLOAD_SCHEMA },
+  { toAgentId: "verifier", inputSchema: VERIFIER_DECISION_SCHEMA },
+];
+const JSON_OBJECT_SCHEMA_PROBES: readonly JsonObject[] = [
+  TRIAGE_TO_FIXER_PAYLOAD_SCHEMA,
+  FIXER_TO_VERIFIER_PAYLOAD_SCHEMA,
+  VERIFIER_DECISION_SCHEMA,
+];
+void ROUTE_POLICY_SCHEMA_PROBES;
+void JSON_OBJECT_SCHEMA_PROBES;
 
 const CYCLE_ID = "cyc-20251220-001";
 const OTHER_CYCLE_ID = "cyc-20251220-002";
@@ -531,6 +552,97 @@ test("handoff contract: bounded FIFO eviction preserves remaining cycles", () =>
   assert.throws(() => createInMemoryHandoffStore(0), RangeError);
   assert.throws(() => createInMemoryHandoffStore(-1), RangeError);
   assert.throws(() => createInMemoryHandoffStore(1.5), RangeError);
+});
+
+test("handoff contract: schemas satisfy Omega JsonObject assignability", () => {
+  assert.equal(ROUTE_POLICY_SCHEMA_PROBES.length, 3);
+  assert.equal(JSON_OBJECT_SCHEMA_PROBES.length, 3);
+  for (const policy of ROUTE_POLICY_SCHEMA_PROBES) {
+    assert.equal(typeof policy.toAgentId, "string");
+    assert.ok(policy.inputSchema);
+  }
+});
+
+test("handoff contract: hostile getters cannot smuggle unvalidated values", () => {
+  let actionReads = 0;
+  let riskReads = 0;
+  let taskReads = 0;
+  let reasonReads = 0;
+  const hostileTriage = {
+    get action() {
+      actionReads++;
+      return actionReads === 1 ? "delegate" : "merge";
+    },
+    get risk() {
+      riskReads++;
+      return riskReads === 1 ? "safe" : "risky";
+    },
+    get task() {
+      taskReads++;
+      return taskReads === 1 ? "Fix typescript:S100" : 42;
+    },
+    get reason() {
+      reasonReads++;
+      return reasonReads === 1 ? "Small mechanical fix." : "mutated";
+    },
+  };
+  const triageResult = validateTriageDecision(hostileTriage);
+  assert.equal(triageResult.ok, true);
+  if (triageResult.ok) {
+    assert.deepEqual(triageResult.value, {
+      action: "delegate",
+      risk: "safe",
+      task: "Fix typescript:S100",
+      reason: "Small mechanical fix.",
+    });
+  }
+  assert.equal(actionReads, 1);
+  assert.equal(riskReads, 1);
+  assert.equal(taskReads, 1);
+  assert.equal(reasonReads, 1);
+
+  let checksReads = 0;
+  let nameReads = 0;
+  let checkStatusReads = 0;
+  let detailReads = 0;
+  const hostileCheck = {
+    get name() {
+      nameReads++;
+      return nameReads === 1 ? "npm test" : 42;
+    },
+    get status() {
+      checkStatusReads++;
+      return checkStatusReads === 1 ? "passed" : "failed";
+    },
+    get detail() {
+      detailReads++;
+      return detailReads === 1 ? "all green" : 99;
+    },
+  };
+  const hostileReceipt = {
+    schemaVersion: HANDOFF_SCHEMA_VERSION,
+    cycleId: CYCLE_ID,
+    branch: `night/${CYCLE_ID}`,
+    baseSha: BASE_SHA,
+    candidateSha: CANDIDATE_SHA,
+    status: "approved",
+    get checks() {
+      checksReads++;
+      return checksReads === 1 ? [hostileCheck] : [];
+    },
+    verifiedAt: VERIFIED_AT,
+  };
+  const verifierResult = validateVerifierReceipt(hostileReceipt);
+  assert.equal(verifierResult.ok, true);
+  if (verifierResult.ok) {
+    assert.deepEqual(verifierResult.value.checks, [
+      { name: "npm test", status: "passed", detail: "all green" },
+    ]);
+  }
+  assert.equal(checksReads, 1);
+  assert.equal(nameReads, 1);
+  assert.equal(checkStatusReads, 1);
+  assert.equal(detailReads, 1);
 });
 
 test("handoff contract: exported JSON schemas match Omega route policy needs", () => {
