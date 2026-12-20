@@ -278,11 +278,27 @@ async function postForm(form, url, payload, okText) {
   }
   return false;
 }
-function sendAnswer(form) {
-  return postForm(form, '/answer', { escalation: form.escalation.value, answer: form.answer.value }, 'committed to the ledger — reloading');
+function sendChat(form) {
+  if (form.escalation.value) {
+    return postForm(form, '/answer', { escalation: form.escalation.value, answer: form.message.value }, 'answer committed to the ledger — reloading');
+  }
+  return postForm(form, '/direction', { direction: form.message.value }, 'direction committed — the crew reads it tonight');
 }
-function sendDirection(form) {
-  return postForm(form, '/direction', { direction: form.direction.value }, 'direction committed — the crew reads it tonight');
+function replyTo(btn) {
+  var form = document.getElementById('chat-composer');
+  form.escalation.value = btn.dataset.escalation;
+  document.getElementById('reply-chip-text').textContent = 'answering: ' + btn.dataset.preview;
+  document.getElementById('reply-chip').hidden = false;
+  document.getElementById('composer-mode').textContent = 'answering an escalation — verbatim into runs/human-response';
+  form.message.placeholder = 'your answer, in your own words';
+  form.message.focus();
+}
+function cancelReply() {
+  var form = document.getElementById('chat-composer');
+  form.escalation.value = '';
+  document.getElementById('reply-chip').hidden = true;
+  document.getElementById('composer-mode').textContent = 'steering the crew — committed to runs/operator-direction';
+  form.message.placeholder = 'a direction for the crew tonight — your own words, into the public ledger';
 }
 </script>
 </body></html>`;

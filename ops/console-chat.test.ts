@@ -13,51 +13,74 @@ const digest: MorningDigest = {
   stats: [],
 };
 
-describe("renderChatSection", () => {
-  it("keeps the direction form wired and labels its textarea", () => {
+const escalationAwaiting = { text: 'Keep the "night" limit?', answered: false, answers: [] as Array<{ when: string; text: string }> };
+const escalationAnswered = {
+  text: "Which files should the crew review?",
+  answered: true,
+  answers: [{ when: "2026-12-19 08:12", text: "These belong to the crew." }],
+  evidenceFile: "human-response-2026-12-19.md",
+};
+
+describe("renderChatSection — one frame, one composer", () => {
+  it("is a single conversation frame with one sticky composer", () => {
     const html = renderChatSection([], [], null);
-    match(html, /onsubmit="void sendDirection\(this\); return false;"/);
-    match(html, /<label for="crew-direction">/);
-    match(html, /<textarea id="crew-direction" name="direction"[^>]* required>/);
-    match(html, /<button type="submit">Commit direction<\/button>/);
+    match(html, /<section class="chatframe"/);
+    match(html, /<form class="composer" id="chat-composer" onsubmit="void sendChat\(this\); return false;">/);
+    // exactly one composer for the whole conversation — no per-thread forms
+    const forms = html.match(/<form/g) || [];
+    ok(forms.length === 1, `expected exactly one form, got ${forms.length}`);
   });
 
-  it("keeps waiting replies open and answered replies available behind the toggle", () => {
-    const html = renderChatSection([], [
-      { text: 'Keep the "night" limit?', answered: false, answers: [] },
-      {
-        text: "Which files should the crew review?",
-        answered: true,
-        evidenceFile: "human-response-2026-12-20.md",
-        answers: [{ when: "07:00", text: "Start with \x60ops/event-stream.ts\x60." }],
-      },
-    ], digest);
-    match(html, /class="open-tag">awaiting you/);
-    match(html, /<details open class="replybox">\s*<summary id="reply-label-0">Answer this escalation/);
-    match(html, /onsubmit="void sendAnswer\(this\); return false;"/);
-    match(html, /name="escalation" value="Keep the &quot;night&quot; limit\?"/);
-    match(html, /name="answer" aria-labelledby="reply-label-0"/);
-    match(html, /class="answered-tag">Answered/);
-    match(html, /class="msg crew">[\s\S]*Which files[\s\S]*class="msg you">[\s\S]*Start with <code>ops\/event-stream.ts<\/code>/);
-    match(html, /evidence: runs\/human-response-2026-12-20\.md/);
-    match(html, /<details class="replybox">\s*<summary id="reply-label-1">Add to your answer/);
+  it("posts direction mode through the direction endpoint contract", () => {
+    const html = renderChatSection([], [], null);
+    // hidden escalation empty means the composer is in direction mode
+    match(html, /<input type="hidden" name="escalation" value="">/);
+    match(html, /<textarea name="message"[^>]*required>/);
+    match(html, /steering the crew — committed to runs\/operator-direction/);
   });
 
-  it("distinguishes a missing report from a report with no escalations", () => {
-    const missing = renderChatSection([], [], null);
+  it("carries reply-to mechanics: escalation text bound on reply buttons, verbatim", () => {
+    const html = renderChatSection([], [escalationAwaiting], digest);
+    match(html, /data-escalation="Keep the &quot;night&quot; limit\?"/);
+    match(html, /onclick="replyTo\(this\)"/);
+    match(html, /awaiting you/);
+  });
+
+  it("threads answers under their escalation in the timeline", () => {
+    const html = renderChatSection([], [escalationAnswered], digest);
+    const escPos = html.indexOf("Which files should the crew review?");
+    const ansPos = html.indexOf("These belong to the crew.");
+    ok(escPos !== -1 && ansPos !== -1, "both bubbles present");
+    ok(escPos < ansPos, "answer follows its escalation in the timeline");
+    match(html, /answered/);
+    match(html, /evidence: runs\/human-response-2026-12-19\.md/);
+  });
+
+  it("orders the conversation: directions steer first, then the crew reports", () => {
+    const directions = [{
+      file: "operator-direction-2026-12-19.md",
+      entries: [{ when: "2026-12-19 17:42", text: "lean on the regex debt" }],
+    }];
+    const html = renderChatSection(directions, [escalationAwaiting], digest);
+    const dirPos = html.indexOf("lean on the regex debt");
+    const escPos = html.indexOf("Keep the &quot;night&quot; limit?");
+    ok(dirPos !== -1 && escPos !== -1, `dir at ${dirPos}, escalation at ${escPos}`);
+    ok(dirPos < escPos, "directions precede escalations — steering precedes reporting");
+    match(html, /tag-direction/);
+  });
+
+  it("distinguishes empty states honestly: no report vs a quiet report", () => {
+    const noReport = renderChatSection([], [], null);
+    match(noReport, /conversation has not started/);
+    match(noReport, /Write a direction below/);
     const quiet = renderChatSection([], [], digest);
-    match(missing, /Waiting for a morning report/);
-    match(quiet, /No escalations in the latest report/);
-    doesNotMatch(quiet, /class="replybox"/);
+    match(quiet, /nothing is waiting on you/i);
   });
 
-  it("shows saved directions in chronological order with escaped evidence and text", () => {
-    const html = renderChatSection([
-      { file: "today<&.md", entries: [{ when: "2026-12-20 07:00", text: "Today <script>." }] },
-      { file: "yesterday.md", entries: [{ when: "2026-12-19 07:00", text: "Yesterday." }] },
-    ], [], null);
-    match(html, /Yesterday\.[\s\S]*Today &lt;script&gt;\./);
-    match(html, /evidence: runs\/today&lt;&amp;\.md/);
-    ok(!html.includes("<script>"));
+  it("escapes everything the ledger hands it", () => {
+    const evil = [{ text: '<script>alert("x")</script>', answered: false, answers: [] }];
+    const html = renderChatSection([], evil, digest);
+    doesNotMatch(html, /<script>alert/);
+    match(html, /&lt;script&gt;/);
   });
 });

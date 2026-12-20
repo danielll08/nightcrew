@@ -142,11 +142,17 @@ export function isAnswered(escalation: string, responseContents: string[]): bool
   return false;
 }
 
-export function parseAnswers(responseContents: string[], escalation: string): Array<{ when: string; text: string }> {
-  // answers written through the inbox are structured: "## <iso> — operator answer\n\n> <quote>\n\n<text>"
+export function parseAnswers(
+  responses: Array<{ file: string; content: string }>,
+  escalation: string,
+): Array<{ when: string; text: string }> {
+  // two honest formats live in the ledger:
+  //   machine-written (via the console): "## <iso> — operator answer\n\n> <quote>\n\n<text>"
+  //   hand-written prose:               "### <n>. \"<escalation quote>\" — <verdict>\n\n<prose>"
+  // the ledger is immutable history; the reader is what adapts.
   const out: Array<{ when: string; text: string }> = [];
   const probe = normalize(escalation).slice(0, 40);
-  for (const content of responseContents) {
+  for (const { file, content } of responses) {
     const blocks = content.split(/^## /m).slice(1);
     for (const block of blocks) {
       const nl = block.indexOf("\n");
@@ -159,6 +165,18 @@ export function parseAnswers(responseContents: string[], escalation: string): Ar
       const answerText = quoteEnd === -1 ? body : body.slice(quoteEnd).trim();
       out.push({ when: head.replace("— operator answer", "").trim(), text: answerText });
     }
+    if (out.length) continue;
+    // hand-written sections: a heading that quotes the escalation, the prose below is the answer
+    const sections = content.split(/^### /m).slice(1);
+    for (const section of sections) {
+      const nl = section.indexOf("\n");
+      if (nl === -1) continue;
+      const head = section.slice(0, nl).trim();
+      const body = section.slice(nl + 1).trim();
+      if (probe.length < 20 || !normalize(head).includes(probe.slice(0, 30))) continue;
+      const dateMatch = file.match(/(\d{4}-\d{2}-\d{2})/);
+      out.push({ when: dateMatch ? dateMatch[1] : "", text: body });
+    }
   }
   return out;
 }
@@ -170,7 +188,7 @@ export function buildEscalations(digest: MorningDigest, responses: Array<{ file:
       text,
       answered: evidenceFile !== undefined,
       evidenceFile,
-      answers: parseAnswers(responses.map((r) => r.content), text),
+      answers: parseAnswers(responses, text),
     };
   });
 }

@@ -149,7 +149,7 @@ describe("inbox-server: writing answers into the ledger", () => {
     writeAnswer(esc, "leave them to the crew — these belong to them", dir, new Date("2026-12-19T07:30:00Z"));
     const content = readFileSync(join(dir, "human-response-2026-12-19.md"), "utf-8");
     ok(isAnswered(esc, [content]));
-    const answers = parseAnswers([content], esc);
+    const answers = parseAnswers([{ file: "human-response-test.md", content: content }], esc);
     strictEqual(answers.length, 1);
     ok(answers[0].text.includes("leave them to the crew"));
   });
@@ -247,7 +247,7 @@ describe("inbox-server: http surface", () => {
     try {
       const page = await fetch(`http://127.0.0.1:${port}/`);
       const html = await page.text();
-      ok(html.includes("direction for the crew"), "composer renders even with no report in the ledger");
+      ok(html.includes("chat-composer"), "composer renders even with no report in the ledger");
 
       const empty = await fetch(`http://127.0.0.1:${port}/direction`, {
         method: "POST",
