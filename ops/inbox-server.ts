@@ -2,6 +2,7 @@ import { createServer, type Server, type IncomingMessage, type ServerResponse } 
 import { existsSync, readFileSync, readdirSync, writeFileSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
 import { writeDirection, readRecentDirections, type DirectionFile } from "./operator-direction.ts";
+import { readRecentActivity, readShiftStatus, type CycleEntry, type ShiftStatus } from "./ledger-activity.ts";
 import { pathToFileURL } from "node:url";
 
 const REPO_ROOT = process.cwd();
@@ -36,10 +37,18 @@ function normalize(s: string): string {
   return stripMd(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
 }
 
+// The morning report is composed by a model each night, and four nights of production
+// ledger show four different title/heading spellings ("# Morning Report: Nightshift …",
+// "# Night Shift Report: …", no title at all, headings lowercased or carrying "— …"
+// suffixes). The ledger is immutable history, so the reader is what adapts: tolerant
+// extraction, date from anywhere in the first heading or from the filename, section
+// keys matched case-insensitively after stripping suffixes. A report that exists is
+// evidence — it never fails to parse for spelling alone.
 export function parseMorningReport(md: string, path: string): MorningDigest | null {
-  const titleMatch = md.match(/^# Morning Report: Nightshift (\S+)/m);
-  if (!titleMatch) return null;
-  const date = titleMatch[1];
+  const titleMatch = md.match(/^#\s+.*?(\d{4}-\d{2}-\d{2})/m);
+  const fileMatch = path.match(/(\d{4}-\d{2}-\d{2})/);
+  const date = titleMatch?.[1] ?? fileMatch?.[1];
+  if (!date) return null;
   const pick = (re: RegExp): string => {
     const m = md.match(re);
     return m ? m[1].trim() : "";
@@ -52,10 +61,16 @@ export function parseMorningReport(md: string, path: string): MorningDigest | nu
   for (const part of parts.slice(1)) {
     const nl = part.indexOf("\n");
     if (nl === -1) continue;
-    sections[part.slice(0, nl).trim()] = part.slice(nl + 1).trim();
+    const key = part
+      .slice(0, nl)
+      .trim()
+      .toLowerCase()
+      .split("—")[0]
+      .trim();
+    if (!sections[key]) sections[key] = part.slice(nl + 1).trim();
   }
 
-  const needsRaw = sections["Needs your attention"] || "";
+  const needsRaw = sections["needs your attention"] || "";
   const needsAttention = needsRaw
     .split("\n")
     .map((l) => l.trim())
@@ -63,7 +78,7 @@ export function parseMorningReport(md: string, path: string): MorningDigest | nu
     .map((l) => stripMd(l.replace(/^[*-]\s+/, "").trim()))
     .filter((l) => l.length > 0);
 
-  const statsRaw = sections["Stats Appendix"] || "";
+  const statsRaw = sections["stats appendix"] || "";
   const stats: Array<[string, string]> = statsRaw
     .split("\n")
     .map((l) => l.trim())
@@ -80,7 +95,7 @@ export function parseMorningReport(md: string, path: string): MorningDigest | nu
     path,
     elapsedHours,
     cycles,
-    happened: sections["What happened overnight"] || "",
+    happened: sections["what happened overnight"] || "",
     needsAttention,
     stats,
   };
@@ -230,11 +245,102 @@ footer { color: var(--dim); font-size: 11px; text-align: center; margin-top: 26p
 .status-flash { color: var(--green); font-size: 12.5px; margin-top:6px; min-height: 16px; }
 .direction-card { border-color: #2f5c3e; }
 .direction-card h1 { color: var(--green); }
+.live-strip { display:flex; align-items:center; gap:9px; padding:10px 16px; border-radius:11px;
+  font-size:13px; margin:12px 0 2px; border:1px solid var(--border); background:var(--panel); color:var(--muted); }
+.live-strip b { color:var(--text); flex:none; white-space:nowrap; }
+.live-strip .dot { width:9px; height:9px; border-radius:50%; background:#3d4450; flex:none; }
+.live-strip.running { border-color:#2f5c3e; color:#9dd7a8; }
+.live-strip.running .dot { background:var(--green); box-shadow:0 0 8px rgba(86,211,100,0.7); animation:pulse 2s infinite; }
+.live-strip.running b { color:var(--green); }
+.live-strip.completed { border-color:#2b4a6b; color:#9db8d4; }
+.live-strip.completed .dot { background:var(--blue); }
+.live-strip.completed b { color:var(--blue); }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.45; } }
+.activity h1 { font-size:16px; }
+.act-row { display:flex; align-items:baseline; gap:9px; padding:5px 2px; font-size:12.5px;
+  border-bottom:1px solid rgba(48,54,61,0.4); font-family:'JetBrainsMono NF', ui-monospace, monospace; }
+.act-row:last-child { border-bottom:none; }
+.act-when { color:var(--dim); flex:none; width:72px; font-size:11px; }
+.act-cycle { color:var(--muted); flex:none; font-size:11px; }
+.act-task { color:#b9c0c9; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.badge { flex:none; font-size:10px; font-weight:700; padding:2px 8px; border-radius:6px; letter-spacing:0.03em; }
+.badge.merged { background:rgba(86,211,100,0.14); color:var(--green); }
+.badge.refused { background:rgba(248,81,73,0.12); color:#f85149; }
+.badge.quota { background:rgba(210,153,34,0.13); color:var(--amber); }
+.badge.failed { background:rgba(248,81,73,0.12); color:#f85149; }
+.badge.open { background:rgba(121,192,255,0.12); color:var(--blue); }
+.badge.idle { background:rgba(139,148,158,0.1); color:var(--muted); }
+@media (max-width: 600px) { .act-task { white-space:normal; } .act-row { flex-wrap:wrap; } }
 .bubble.you.dir { margin: 10px 0 10px 8%; }
 .evidence-line { color: var(--dim); font-size: 10.5px; margin-top: 5px; font-family: 'JetBrainsMono NF', ui-monospace, monospace; }
 `;
 
-export function renderPage(digest: MorningDigest | null, escalations: Escalation[], generatedAt: Date, directions: DirectionFile[] = []): string {
+function relTime(iso: string, now: Date): string {
+  const mins = Math.round((now.getTime() - new Date(iso).getTime()) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const h = Math.round(mins / 60);
+  if (h < 24) return `${h}h ago`;
+  return `${Math.round(h / 24)}d ago`;
+}
+
+function renderLiveStrip(status: ShiftStatus, generatedAt: Date): string {
+  if (status.phase === "running") {
+    const mins = status.minutesSinceLastCycle !== undefined ? Math.round(status.minutesSinceLastCycle) : "?";
+    return `<div class="live-strip running"><span class="dot"></span><b>shift running</b> — cycle ${status.cycleSeq ?? "?"} · delegations used ${status.delegationsUsed ?? "?"}/${esc(process.env.NIGHT_MAX_DELEGATIONS || "3")} · last cycle ${mins} min ago · the crew is working right now</div>`;
+  }
+  if (status.phase === "completed") {
+    return `<div class="live-strip completed"><span class="dot"></span><b>shift completed</b> — the report is below · last cycle ${status.lastCycleAt ? relTime(status.lastCycleAt, generatedAt) : "unknown"} · next shift when the loop starts again</div>`;
+  }
+  return `<div class="live-strip quiet"><span class="dot"></span><b>quiet</b> — no active shift · the crew writes here when the loop runs</div>`;
+}
+
+function renderActivity(entries: CycleEntry[], generatedAt: Date): string {
+  if (!entries.length) return "";
+  // collapse consecutive rows that tell the exact same story (same outcome, same task) —
+  // a night stuck against a quota wall is one row saying "×9", not nine identical rows.
+  // nothing is hidden: the count and the cycle span stay on the row.
+  const groups: Array<{ first: CycleEntry; last: CycleEntry; count: number }> = [];
+  for (const e of entries) {
+    const top = groups[groups.length - 1];
+    if (top && top.first.outcome === e.outcome && (top.first.triageTask || "") === (e.triageTask || "")) {
+      top.last = e;
+      top.count += 1;
+    } else {
+      groups.push({ first: e, last: e, count: 1 });
+    }
+  }
+  const rows = groups
+    .slice(0, 15)
+    .map(({ first: e, last, count }) => {
+      const action = e.triageAction || "scan";
+      const outcomeBadge =
+        e.outcome === "merged"
+          ? `<span class="badge merged">merged ${e.mergeSha ? e.mergeSha.slice(0, 7) : ""}</span>`
+          : e.outcome === "refused"
+            ? `<span class="badge refused">refused</span>`
+            : e.outcome === "quota-skipped"
+              ? `<span class="badge quota">quota</span>`
+              : e.outcome === "cli-failed"
+                ? `<span class="badge failed">cli failed</span>`
+                : e.outcome === "delegated-open"
+                  ? `<span class="badge open">working</span>`
+                  : `<span class="badge idle">${esc(action)}</span>`;
+      const task = e.triageTask ? esc(e.triageTask.length > 110 ? e.triageTask.slice(0, 110) + "…" : e.triageTask) : "";
+      const cycleSpan =
+        count > 1
+          ? `${esc(last.cycleId.replace(/cyc-\d{8}-/, "#"))}–${esc(e.cycleId.replace(/cyc-\d{8}-/, "#"))}`
+          : esc(e.cycleId.replace(/cyc-\d{8}-/, "#"));
+      const countChip = count > 1 ? `<span class="badge idle">×${count}</span>` : "";
+      return `<div class="act-row"><span class="act-when">${relTime(e.at, generatedAt)}</span>${countChip}${outcomeBadge}<span class="act-cycle">${cycleSpan}</span><span class="act-task">${task}</span></div>`;
+    })
+    .join("");
+  return `<div class="card activity"><h1>activity — from the ledger, newest first</h1>
+    <div class="sub">what the crew actually did, re-read from runs/nightshift-*.md every time you open this page</div>
+    ${rows}</div>`;
+}
+
+export function renderPage(digest: MorningDigest | null, escalations: Escalation[], generatedAt: Date, directions: DirectionFile[] = [], activity: CycleEntry[] = [], status: ShiftStatus | null = null): string {
   const dirBubbles = directions
     .flatMap((f) => f.entries.map((e) => ({ ...e, file: f.file })))
     .sort((a, b) => a.when.localeCompare(b.when))
@@ -299,10 +405,12 @@ export function renderPage(digest: MorningDigest | null, escalations: Escalation
 <meta name="color-scheme" content="dark">
 <title>nightcrew — operator inbox</title>
 <style>${PAGE_CSS}</style></head><body><main class="shell">
-<div class="sub" style="margin-bottom:4px">nightcrew — operator inbox · the human half of the loop</div>
+<div class="sub" style="margin-bottom:4px">nightcrew — operator console · the human half of the loop</div>
+${status ? renderLiveStrip(status, generatedAt) : ""}
 ${directionBlock}
 ${digestBlock}
 ${escBlocks}
+${renderActivity(activity, generatedAt)}
 <footer>the ledger is the source of truth — this page is only a view over runs/ · generated ${generatedAt.toISOString()}</footer>
 </main>
 <script>
@@ -376,7 +484,10 @@ export function buildModel(runsDir: string) {
   const responses = loadResponses(runsDir);
   const escalations = digest ? buildEscalations(digest, responses) : [];
   const directions = readRecentDirections(runsDir);
-  return { digest, escalations, directions };
+  const activity = readRecentActivity(runsDir, 60);
+  const stateDir = process.env.NIGHT_STATE_DIR || join(REPO_ROOT, ".omega");
+  const status = readShiftStatus(runsDir, stateDir);
+  return { digest, escalations, directions, activity, status };
 }
 
 export function createInboxServer(runsDir = RUNS_DIR()): Server {
@@ -384,9 +495,9 @@ export function createInboxServer(runsDir = RUNS_DIR()): Server {
     void (async () => {
       try {
         if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) {
-          const { digest, escalations, directions } = buildModel(runsDir);
+          const { digest, escalations, directions, activity, status } = buildModel(runsDir);
           res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-          res.end(renderPage(digest, escalations, new Date(), directions));
+          res.end(renderPage(digest, escalations, new Date(), directions, activity, status));
           return;
         }
         if (req.method === "GET" && req.url === "/api/model") {

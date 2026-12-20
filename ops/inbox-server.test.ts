@@ -270,3 +270,92 @@ import { readdirSync } from "node:fs";
 function readdirCount(dir: string): number {
   return readdirSync(dir).length;
 }
+
+describe("morning report format drift — the ledger is immutable, the reader adapts", () => {
+  it("parses the '# Night Shift Report:' title variant (production 12-19)", () => {
+    const md = `# Night Shift Report: 2026-12-19
+**Elapsed Hours:** 11.66 | **Cycles Completed:** 42
+
+## what happened overnight
+Lowercase headings, quota walls.
+
+## needs your attention
+- **Sonar Gate:** Status is **OK**, but we have 16 open issues.
+
+## stats appendix
+- **Cycles completed:** 42
+`;
+    const r = parseMorningReport(md, "runs/morning-report-2026-12-19.md");
+    ok(r, "parses");
+    strictEqual(r!.date, "2026-12-19");
+    strictEqual(r!.cycles, "42");
+    ok(r!.happened.includes("Lowercase headings"));
+    strictEqual(r!.needsAttention.length, 1);
+    strictEqual(r!.stats.length, 1);
+  });
+
+  it("parses headings carrying '— …' suffixes (production 12-17)", () => {
+    const md = `this report was composed without model assistance because: test fixture
+
+## what happened overnight — the narrative
+A degraded night.
+
+## needs your attention — actionable triage & quality gate status
+- Review the quota wall.
+
+## stats appendix — the raw numbers
+- **Commits:** 10
+`;
+    const r = parseMorningReport(md, "runs/morning-report-2026-12-17.md");
+    ok(r, "parses");
+    ok(r!.happened.includes("degraded"));
+    strictEqual(r!.needsAttention.length, 1);
+    strictEqual(r!.stats.length, 1);
+  });
+
+  it("falls back to the filename date when the report has no title (production 12-16)", () => {
+    const md = `this report was composed without model assistance because: forced error via environment
+
+## what happened overnight
+No title at all this night.
+`;
+    const r = parseMorningReport(md, "runs/morning-report-2026-12-16.md");
+    ok(r, "parses");
+    strictEqual(r!.date, "2026-12-16");
+  });
+
+  it("still returns null when no date exists anywhere — never invents one", () => {
+    const r = parseMorningReport("# some undated document\n", "runs/random-file.md");
+    strictEqual(r, null);
+  });
+});
+
+describe("activity feed rendering", () => {
+  it("collapses consecutive identical outcomes into one row with count and cycle span", () => {
+    const html = renderPage(null, [], new Date("2026-12-20T02:00:00Z"), [], [
+      { cycleId: "cyc-20261219-271", at: "2026-12-19T22:51:00Z", outcome: "quota-skipped", triageTask: "Fix regex", outcomeDetail: "x" },
+      { cycleId: "cyc-20261219-270", at: "2026-12-19T22:31:00Z", outcome: "quota-skipped", triageTask: "Fix regex", outcomeDetail: "x" },
+      { cycleId: "cyc-20261219-269", at: "2026-12-19T22:11:00Z", outcome: "quota-skipped", triageTask: "Fix regex", outcomeDetail: "x" },
+      { cycleId: "cyc-20261219-243", at: "2026-12-19T19:00:00Z", outcome: "merged", triageTask: "Fix regex at :405", mergeSha: "56d6296aaaa" },
+    ] as never);
+    ok(html.includes("×3"), "count chip rendered");
+    ok(html.includes("#270–#271") === false, "span uses first and last of group");
+    ok(html.includes("merged 56d6296"), "merge sha still visible");
+    const quotaRows = html.split("quota").length - 1;
+    ok(quotaRows <= 3, `quota rows compressed (got ${quotaRows})`);
+  });
+
+  it("renders the live strip for a running shift", () => {
+    const html = renderPage(null, [], new Date(), [], [], {
+      phase: "running", cycleSeq: 12, delegationsUsed: 3, reportToday: false, minutesSinceLastCycle: 4,
+    } as never);
+    ok(html.includes("shift running"), "running label");
+    ok(html.includes("cycle 12"), "cycle number");
+  });
+
+  it("renders the quiet strip when nothing is happening", () => {
+    const html = renderPage(null, [], new Date(), [], [], { phase: "quiet", reportToday: false } as never);
+    ok(html.includes("quiet"), "quiet label");
+    ok(!html.includes("shift running"), "not running");
+  });
+});
