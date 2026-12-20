@@ -178,3 +178,39 @@ Built-with: Tirion
 - merge: skipped: verification failed or no commits
 
 Built-with: Tirion
+
+## Cycle cyc-20261220-277 — 2026-12-20T13:02:43.168Z
+- Cycle cyc-20261220-277 scan: 10 recent commits, crew: 5 files, ops: 7 files
+## candidates
+
+- coverage: 95% (fresh)
+- incomplete-seams: crew/fixer-build.ts, ops/fixtures/sample-shift.md, ops/night-loop.ts
+- stale-worktrees: 1
+    
+
+## sonar
+- gate: OK
+- open-issues: 20 — top:
+  - [MAJOR] typescript:S8786 crew/verifier-tools.ts:64 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 crew/verifier-tools.ts:65 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+  - [MAJOR] typescript:S8786 crew/verifier-tools.ts:66 — Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.
+- coverage: 93.1%
+
+
+## delegation memory
+- cyc-20261220-272: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:64 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-273: merged — Simplify the regular expression in crew/verifier-tools.ts:64 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-274: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:65 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-275: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:65 to comply with typescript:S8786 by reducing potential ba...
+- cyc-20261220-276: cli-failed — Simplify the regular expression in crew/verifier-tools.ts:65 to comply with typescript:S8786 by reducing potential ba...
+
+
+- git log: 6c6be73 feat(console): sidebar night-pulse panel — live cycle, activity ticks, totals; fix card shadow override | 7a0e27b polish(console): starfield canopy, answered recedes, codeified paths, material cards | 563aec0 night-run: cycle cyc-20261220-276
+- triage: {"action": "delegate", "risk": "safe", "task": "Simplify the regular expression in crew/verifier-tools.ts:64 to comply with typescript:S8786 by reducing potential backtracking.", "reason": "The task is a small, mechanical fix for a major sonar issue, and previous failures were infrastructure-related (cli-failed) rather than content-related."}
+- model: google:gemini-3.1-flash-lite
+- delegation: spawned - cli exit 1, branch night/cyc-20261220-277, +0 commits vs main
+- verification: passed
+- cli tail: :"openai","model":"deepseek-v4.1-flash"},"model_steps":9,"sandbox_degraded":false,"approval_bypass":false,"error":"provider request failed: previous_response_not_found: OpenAI rejected request (invalid_request_error): Previous response not found.","effective_restrictions":{"max_model_requests":40}} 
+- merge: skipped: verification failed or no commits
+
+Built-with: Tirion
