@@ -301,6 +301,77 @@ describe("night-loop tests", () => {
     }
   });
 
+  it("reads recent operator direction into the digest as the top section", async () => {
+    const tmpRunDir = join(tmpdir(), `night-test-runs-direction-${Date.now()}`);
+    mkdirSync(tmpRunDir, { recursive: true });
+    process.env.NIGHT_RUNS_DIR = tmpRunDir;
+    process.env.SONAR_TOKEN = "fake-token";
+
+    // the operator speaks — same file family the inbox writes
+    const date = new Date().toISOString().split("T")[0];
+    writeFileSync(
+      join(tmpRunDir, `operator-direction-${date}.md`),
+      `# Operator direction — nightshift ledger\n\n## ${new Date().toISOString()} — direction\n\nlean on the regex debt tonight\n`,
+    );
+
+    const originalFetch = globalThis.fetch;
+    //@ts-ignore
+    globalThis.fetch = mock.fn(async (url: any) => {
+      const u = String(url);
+      const body = u.includes("issues/search")
+        ? { issues: [] }
+        : u.includes("qualitygates")
+          ? { projectStatus: { status: "OK", conditions: [] } }
+          : { component: { measures: [{ metric: "coverage", value: "80.6" }] } };
+      return { ok: true, status: 200, statusText: "OK", json: async () => body };
+    });
+
+    try {
+      const { scan } = await import("./night-loop.ts");
+      const res = await scan("cyc-20261218-998", tmpRunDir);
+      ok(res.digest.includes("## operator direction"), "direction section must appear in the digest");
+      ok(res.digest.includes("lean on the regex debt tonight"), "operator words reach the triage verbatim");
+      ok(
+        res.digest.indexOf("## operator direction") < res.digest.indexOf("## candidates"),
+        "direction outranks the candidate list in digest order",
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+      rmSync(tmpRunDir, { recursive: true, force: true });
+      delete process.env.NIGHT_RUNS_DIR;
+      delete process.env.SONAR_TOKEN;
+    }
+  });
+
+  it("emits no direction section when the operator has not spoken recently", async () => {
+    const tmpRunDir = join(tmpdir(), `night-test-runs-nodir-${Date.now()}`);
+    mkdirSync(tmpRunDir, { recursive: true });
+    process.env.NIGHT_RUNS_DIR = tmpRunDir;
+    process.env.SONAR_TOKEN = "fake-token";
+    const originalFetch = globalThis.fetch;
+    //@ts-ignore
+    globalThis.fetch = mock.fn(async (url: any) => {
+      const u = String(url);
+      const body = u.includes("issues/search")
+        ? { issues: [] }
+        : u.includes("qualitygates")
+          ? { projectStatus: { status: "OK", conditions: [] } }
+          : { component: { measures: [{ metric: "coverage", value: "80.6" }] } };
+      return { ok: true, status: 200, statusText: "OK", json: async () => body };
+    });
+
+    try {
+      const { scan } = await import("./night-loop.ts");
+      const res = await scan("cyc-20261218-997", tmpRunDir);
+      ok(!res.digest.includes("## operator direction"), "absent direction is absent, not blank");
+    } finally {
+      globalThis.fetch = originalFetch;
+      rmSync(tmpRunDir, { recursive: true, force: true });
+      delete process.env.NIGHT_RUNS_DIR;
+      delete process.env.SONAR_TOKEN;
+    }
+  });
+
   it("detects todo markers and does not emit an empty todo candidate", async () => {
     const tmpRunDir = join(tmpdir(), `night-test-runs-todo-${Date.now()}`);
     mkdirSync(tmpRunDir, { recursive: true });

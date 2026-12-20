@@ -6,6 +6,7 @@ import { createTeam } from "../crew/team.ts";
 import { attemptMerge } from "./merge-guard.ts";
 import { fetchGateStatus, fetchOpenIssues, fetchMeasures } from "../crew/sonar.ts";
 import { recoverOrphanedDelegations } from "./orphan-recovery.ts";
+import { readRecentDirections, directionDigestSection } from "./operator-direction.ts";
 
 const REPO_ROOT = process.cwd();
 export const STATE_DIR = () => process.env.NIGHT_STATE_DIR || join(REPO_ROOT, ".omega");
@@ -255,7 +256,9 @@ export async function scan(cycleId: string, runsDirOverride?: string, state?: St
     delegationHistorySection = `\n## delegation memory\n${lines}\n`;
   }
 
-  const candidates = `
+  const operatorSection = directionDigestSection(readRecentDirections(runsDir));
+
+  const candidates = `${operatorSection}
 ## candidates
 ${todoList}
 - ${coverageStr}

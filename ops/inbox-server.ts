@@ -1,6 +1,7 @@
 import { createServer, type Server, type IncomingMessage, type ServerResponse } from "node:http";
 import { existsSync, readFileSync, readdirSync, writeFileSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
+import { writeDirection, readRecentDirections, type DirectionFile } from "./operator-direction.ts";
 import { pathToFileURL } from "node:url";
 
 const REPO_ROOT = process.cwd();
@@ -227,9 +228,33 @@ button:disabled { opacity: 0.4; cursor: default; }
 .empty { color: var(--muted); text-align:center; padding: 30px 10px; }
 footer { color: var(--dim); font-size: 11px; text-align: center; margin-top: 26px; }
 .status-flash { color: var(--green); font-size: 12.5px; margin-top:6px; min-height: 16px; }
+.direction-card { border-color: #2f5c3e; }
+.direction-card h1 { color: var(--green); }
+.bubble.you.dir { margin: 10px 0 10px 8%; }
+.evidence-line { color: var(--dim); font-size: 10.5px; margin-top: 5px; font-family: 'JetBrainsMono NF', ui-monospace, monospace; }
 `;
 
-export function renderPage(digest: MorningDigest | null, escalations: Escalation[], generatedAt: Date): string {
+export function renderPage(digest: MorningDigest | null, escalations: Escalation[], generatedAt: Date, directions: DirectionFile[] = []): string {
+  const dirBubbles = directions
+    .flatMap((f) => f.entries.map((e) => ({ ...e, file: f.file })))
+    .sort((a, b) => a.when.localeCompare(b.when))
+    .map(
+      (d) => `
+    <div class="bubble you dir"><span class="who">you — direction · ${esc(d.when)}</span>${mdLite(d.text)}
+      <div class="evidence-line">evidence: runs/${esc(d.file)} — the crew's scan reads this file within two days of writing</div>
+    </div>`,
+    )
+    .join("");
+  const directionBlock = `<div class="card direction-card">
+    <h1>direction for the crew</h1>
+    <div class="sub">what should the night shift lean toward? written into runs/operator-direction-&lt;date&gt;.md — the same public ledger, your own words. the scan picks it up within two days; triage still chooses the concrete work, the guard still decides what merges.</div>
+    ${dirBubbles}
+    <form onsubmit="return sendDirection(this)">
+      <textarea name="direction" placeholder="e.g. lean on the remaining regex debt in event-stream — or whatever matters to you, in your own words" required></textarea>
+      <button type="submit">commit direction</button>
+      <div class="status-flash"></div>
+    </form>
+  </div>`;
   const digestBlock = digest
     ? `<div class="card">
       <h1>morning digest — ${esc(digest.date)}</h1>
@@ -275,6 +300,7 @@ export function renderPage(digest: MorningDigest | null, escalations: Escalation
 <title>nightcrew — operator inbox</title>
 <style>${PAGE_CSS}</style></head><body><main class="shell">
 <div class="sub" style="margin-bottom:4px">nightcrew — operator inbox · the human half of the loop</div>
+${directionBlock}
 ${digestBlock}
 ${escBlocks}
 <footer>the ledger is the source of truth — this page is only a view over runs/ · generated ${generatedAt.toISOString()}</footer>
@@ -291,6 +317,28 @@ async function sendAnswer(form) {
     const data = await res.json();
     if (res.ok && data.ok) {
       status.textContent = 'committed to the ledger — reloading';
+      setTimeout(() => location.reload(), 900);
+    } else {
+      status.textContent = 'refused: ' + (data.error || res.status);
+      btn.disabled = false;
+    }
+  } catch (e) {
+    status.textContent = 'network error — nothing written';
+    btn.disabled = false;
+  }
+  return false;
+}
+async function sendDirection(form) {
+  const btn = form.querySelector('button');
+  const status = form.querySelector('.status-flash');
+  btn.disabled = true;
+  try {
+    const res = await fetch('/direction', { method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ direction: form.direction.value }) });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      status.textContent = 'direction committed — the crew reads it tonight';
       setTimeout(() => location.reload(), 900);
     } else {
       status.textContent = 'refused: ' + (data.error || res.status);
@@ -327,7 +375,8 @@ export function buildModel(runsDir: string) {
   const digest = latestMorningReport(runsDir);
   const responses = loadResponses(runsDir);
   const escalations = digest ? buildEscalations(digest, responses) : [];
-  return { digest, escalations };
+  const directions = readRecentDirections(runsDir);
+  return { digest, escalations, directions };
 }
 
 export function createInboxServer(runsDir = RUNS_DIR()): Server {
@@ -335,9 +384,9 @@ export function createInboxServer(runsDir = RUNS_DIR()): Server {
     void (async () => {
       try {
         if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) {
-          const { digest, escalations } = buildModel(runsDir);
+          const { digest, escalations, directions } = buildModel(runsDir);
           res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-          res.end(renderPage(digest, escalations, new Date()));
+          res.end(renderPage(digest, escalations, new Date(), directions));
           return;
         }
         if (req.method === "GET" && req.url === "/api/model") {
@@ -373,6 +422,32 @@ export function createInboxServer(runsDir = RUNS_DIR()): Server {
           res.end(JSON.stringify({ ok: true, file }));
           return;
         }
+        if (req.method === "POST" && req.url === "/direction") {
+          const raw = await readBody(req);
+          let payload: { direction?: string };
+          try {
+            payload = JSON.parse(raw);
+          } catch {
+            res.writeHead(400, { "content-type": "application/json" });
+            res.end(JSON.stringify({ ok: false, error: "invalid json" }));
+            return;
+          }
+          const direction = (payload.direction || "").trim();
+          if (!direction) {
+            res.writeHead(400, { "content-type": "application/json" });
+            res.end(JSON.stringify({ ok: false, error: "direction required" }));
+            return;
+          }
+          if (direction.length > 2000) {
+            res.writeHead(400, { "content-type": "application/json" });
+            res.end(JSON.stringify({ ok: false, error: "direction too long (2000 chars max) — direction is a lean, not a specification" }));
+            return;
+          }
+          const file = writeDirection(direction, runsDir);
+          res.writeHead(200, { "content-type": "application/json" });
+          res.end(JSON.stringify({ ok: true, file }));
+          return;
+        }
         res.writeHead(404, { "content-type": "text/plain" });
         res.end("not found");
       } catch (e: any) {
@@ -383,7 +458,7 @@ export function createInboxServer(runsDir = RUNS_DIR()): Server {
   });
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   const server = createInboxServer();
   const port = INBOX_PORT();
   const host = INBOX_HOST();

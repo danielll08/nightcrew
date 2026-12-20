@@ -225,6 +225,45 @@ describe("inbox-server: http surface", () => {
       server.close();
     }
   });
+
+  it("serves the direction composer and accepts directions at /direction", async () => {
+    const dir = freshRuns();
+    const server = createInboxServer(dir);
+    await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+    const port = (server.address() as any).port;
+    try {
+      const page = await fetch(`http://127.0.0.1:${port}/`);
+      const html = await page.text();
+      ok(html.includes("direction for the crew"), "composer renders even with no report in the ledger");
+
+      const empty = await fetch(`http://127.0.0.1:${port}/direction`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ direction: "   " }),
+      });
+      strictEqual(empty.status, 400);
+
+      const res = await fetch(`http://127.0.0.1:${port}/direction`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ direction: "lean on the regex debt tonight" }),
+      });
+      strictEqual(res.status, 200);
+      const data = await res.json();
+      ok(data.ok);
+      const written = readFileSync(data.file, "utf-8");
+      ok(written.includes("lean on the regex debt tonight"));
+      ok(data.file.includes("operator-direction-"), "lands in the operator-direction ledger family");
+
+      // after writing, the page renders the direction as a bubble with its evidence line
+      const page2 = await fetch(`http://127.0.0.1:${port}/`);
+      const html2 = await page2.text();
+      ok(html2.includes("lean on the regex debt tonight"));
+      ok(html2.includes("evidence: runs/operator-direction-"));
+    } finally {
+      server.close();
+    }
+  });
 });
 
 import { readdirSync } from "node:fs";
