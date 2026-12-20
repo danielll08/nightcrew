@@ -118,6 +118,34 @@ body::before {
 .sidebar-foot { margin-top:auto; padding:14px 10px 0; border-top:1px solid var(--line);
   font:10.5px/1.6 var(--mono); color:var(--dim); }
 
+/* ---------- night pulse: the sidebar as the shift's instrument panel ---------- */
+.pulse { margin:22px 4px 0; padding:14px 12px 13px;
+  background:var(--surface); border:1px solid var(--line); border-radius:10px;
+  box-shadow:0 1px 2px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(230 240 235 / 3%); }
+.pulse-label { font:600 9.5px/1 var(--mono); letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--dim); margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.pulse-label .dot { width:4px; height:4px; border-radius:50%; background:var(--accent); flex:none; }
+.pulse-label .dot.live { animation:pulse 2.2s ease-in-out infinite; }
+.pulse-cycle { font:11px/1.4 var(--mono); color:var(--muted); margin-bottom:10px; }
+.pulse-cycle b { color:var(--text); font-weight:600; font-size:12px; }
+.pulse-cycle .pulse-ago { color:var(--dim); display:block; margin-top:1px; font-size:10px; }
+.pulse-strip { display:flex; align-items:flex-end; gap:3px; height:20px; margin-bottom:11px; }
+.pulse-strip .tick { flex:none; width:3px; border-radius:1.5px; height:100%; opacity:0.85;
+  transition:transform 120ms ease-out, opacity 120ms ease-out; transform-origin:bottom; }
+.pulse-strip .tick:hover { transform:scaleY(1.15); opacity:1; }
+.tick.t-merged { background:var(--accent); }
+.tick.t-refused { background:var(--red); opacity:0.5; }
+.tick.t-quota-skipped { background:var(--amber); opacity:0.45; }
+.tick.t-cli-failed { background:var(--red); opacity:0.8; }
+.tick.t-delegated-open { background:var(--blue); opacity:0.75; }
+.tick.t-idle-or-wait { background:var(--muted); opacity:0.2; }
+.pulse-figs { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;
+  border-top:1px solid var(--line); padding-top:9px; }
+.pulse-figs div { display:flex; flex-direction:column; gap:1px; }
+.pulse-figs b { font:600 13px/1.2 var(--mono); color:var(--text); font-variant-numeric:tabular-nums; }
+.pulse-figs span { font:9px/1.2 var(--mono); letter-spacing:0.04em; color:var(--dim); text-transform:uppercase; }
+@media (max-width:720px) { .pulse { display:none; } }
+
 /* ---------- main ---------- */
 .main { flex:1; min-width:0; padding:0 34px 72px; }
 .content { max-width:880px; margin:0 auto; }
@@ -150,8 +178,7 @@ section[id^="view-"].view-entering { animation:viewin 200ms ease-out; }
 
 /* ---------- cards & figures ---------- */
 .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:20px 22px; margin:0 0 14px;
-  box-shadow:0 1px 2px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(230 240 235 / 3%);
-  box-shadow:var(--card-shadow); }
+  box-shadow:0 1px 2px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(230 240 235 / 3%); }
 .card h2 { font-family:var(--sans); font-size:16px; line-height:1.3; font-weight:600; margin:0 0 5px; letter-spacing:-0.015em; }
 .card .sub { color:var(--muted); font-size:12.5px; margin-bottom:14px; line-height:1.6; max-width:75ch; }
 .card .sub b { font-weight:650; }
@@ -274,6 +301,29 @@ export interface ConsoleModel {
   timeline: CycleEntry[];
 }
 
+function renderPulse(status: ShiftStatus | null, aggregation: NightAggregation, timeline: CycleEntry[]): string {
+  const t = aggregation.totals;
+  const recent = timeline.slice(-30);
+  const ticks = recent.map((c) =>
+    `<span class="tick t-${esc(c.outcome)}" title="${esc(c.cycleId)} — ${esc(c.outcome)}"></span>`).join("");
+  const live = status?.phase === "running";
+  const cycleLine = live
+    ? `cycle <b>${status.cycleSeq ?? "?"}</b><span class="pulse-ago">last cycle ${status.minutesSinceLastCycle !== undefined ? Math.round(status.minutesSinceLastCycle) + " min ago" : "unknown"}</span>`
+    : status?.phase === "completed"
+      ? `<b>shift completed</b><span class="pulse-ago">the crew is off until tonight</span>`
+      : `<b>quiet</b><span class="pulse-ago">no active shift</span>`;
+  return `<div class="pulse" aria-label="tonight at a glance">
+  <div class="pulse-label"><span class="dot${live ? " live" : ""}"></span>tonight</div>
+  <div class="pulse-cycle">${cycleLine}</div>
+  ${ticks ? `<div class="pulse-strip" title="recent cycles — green merged, red refused, amber quota, dim idle">${ticks}</div>` : ""}
+  <div class="pulse-figs">
+    <div><b>${t.cycles}</b><span>cycles</span></div>
+    <div><b>${t.merged}</b><span>merges</span></div>
+    <div><b>${t.refused}</b><span>refusals</span></div>
+  </div>
+</div>`;
+}
+
 export function renderPage(model: ConsoleModel, generatedAt: Date): string {
   const { digest, escalations, directions, activity, status, aggregation, timeline } = model;
   const awaiting = escalations.filter((e) => !e.answered).length;
@@ -293,6 +343,7 @@ export function renderPage(model: ConsoleModel, generatedAt: Date): string {
   <div class="brand"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 14.2A8.5 8.5 0 0 1 9.8 3.8a8.5 8.5 0 1 0 10.4 10.4Z" fill="var(--accent)" fill-opacity="0.9"/></svg><div><b>nightcrew</b><span>operator console</span></div></div>
   <a class="nav-item" data-view="stats" href="#/stats">Overview<span class="count">${aggregation.totals.nights || ""}</span></a>
   <a class="nav-item" data-view="chat" href="#/chat">Chat${awaiting ? `<span class="count attn">${awaiting}</span>` : directionCount ? `<span class="count">${directionCount}</span>` : ""}</a>
+  ${renderPulse(status, aggregation, timeline)}
   <div class="sidebar-foot">Source of truth<br><code>runs/</code> ledger</div>
 </nav>
 <div class="main"><div class="content">
