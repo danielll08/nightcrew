@@ -180,3 +180,29 @@ export function svgTickTimeline(entries: CycleEntry[], width = 640, height = 72)
   ${merges.join("\n")}
   ${labels}`);
 }
+
+// svgSparkline — a tiny inline trend line for the figure cards: one polyline through
+// the per-night values, oldest left to newest right, with a soft area under it and a
+// dot on the latest value. No axes, no labels — the numeral above it is the reading.
+export function svgSparkline(values: number[], stroke: string, width = 180, height = 40): string {
+  if (values.length < 2) return "";
+  const max = Math.max(1, ...values);
+  const min = Math.min(0, ...values);
+  const span = max - min || 1;
+  const pad = 3;
+  const x = (i: number) => show(pad + (i / (values.length - 1)) * (width - pad * 2));
+  const y = (v: number) => show(height - pad - ((v - min) / span) * (height - pad * 2));
+  const points = values.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+  const lastX = x(values.length - 1);
+  const lastY = y(values[values.length - 1]);
+  const firstX = x(0);
+  const baseline = height - pad;
+  const area = `M ${firstX} ${y(values[0])} ` + values.slice(1).map((v, i) => `L ${x(i + 1)} ${y(v)}`).join(" ")
+    + ` L ${lastX} ${baseline} L ${firstX} ${baseline} Z`;
+  return `<svg width="${width}" height="${height}" class="sparkline" role="img" aria-label="trend across ${values.length} nights, latest ${values[values.length - 1]}"
+  style="width:100%;height:${height}px;overflow:visible" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+  <path d="${area}" fill="${stroke}" fill-opacity="0.12"/>
+  <polyline points="${points}" fill="none" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="${lastX}" cy="${lastY}" r="2.4" fill="${stroke}"/>
+</svg>`;
+}

@@ -17,7 +17,7 @@ describe("renderStatsSection", () => {
     match(html, /No nights on ledger yet.*<code>runs\/<\/code>/);
     match(html, /no morning report yet.*<code>npm run night<\/code>/);
     match(html, /No cycles recorded yet.*cycle’s outcome and the task/);
-    doesNotMatch(html, /class="figures"|class="act-list"/);
+    doesNotMatch(html, /class="figcards"|class="act-list"/);
   });
 
   it("groups the metric labels, ledger totals, and latest-night deltas", () => {
@@ -33,10 +33,17 @@ describe("renderStatsSection", () => {
     };
 
     const html = renderStatsSection(aggregation, [], null, [], generatedAt);
-    match(html, /<dl class="figures">/);
-    match(html, /<dt>Cycles run<\/dt><dd><b>24<\/b><span class="delta flat">\+4 vs last night<\/span><\/dd>/);
-    match(html, /<dt>Merges recorded<\/dt><dd><b>6<\/b><span class="delta flat">±0 vs last night<\/span><\/dd>/);
-    match(html, /<dt>Guard refusals<\/dt><dd><b>2<\/b><span class="delta flat">−2 vs last night<\/span><\/dd>/);
+    // figure cards: the same ledger numbers, drawn as instruments — label, total,
+    // delta against the previous night, and a real sparkline through the nightly series.
+    match(html, /<section class="figcards"/);
+    match(html, /<span class="fig-label">Cycles run<\/span><span class="delta-pill">\+4<\/span>/);
+    match(html, /<span class="fig-label">Merges recorded<\/span><span class="delta-pill">±0<\/span>/);
+    match(html, /<span class="fig-label">Guard refusals<\/span><span class="delta-pill">−2<\/span>/);
+    match(html, /<div class="fig-num">24<\/div>/);
+    match(html, /<div class="fig-num">6<\/div>/);
+    match(html, /<div class="fig-num">2<\/div>/);
+    match(html, /class="sparkline" role="img" aria-label="trend across 2 nights, latest 14"/);
+    match(html, /\+4 vs\. previous night/);
   });
 
   it("renders narrative paragraphs and pairs each digest label with its value", () => {
@@ -113,7 +120,7 @@ describe("renderStatsSection", () => {
     ];
     const digest = { date: "2026-12-19", path: "runs/morning-report-2026-12-19.md", elapsedHours: "8", cycles: "12", happened: "ok", needsAttention: [], stats: [] as Array<[string, string]> };
     const html = renderStatsSection(aggregation, timeline, digest, timeline, generatedAt, { phase: "completed", reportToday: true });
-    const order = ["the shift", "the nights in numbers", "morning digest", "debt burndown", "supporting evidence", "shape of each night", "rhythm of the last shift", "activity — newest first"];
+    const order = ["shift-hero", "figcards", "morning digest", "debt burndown", "supporting evidence", "shape of each night", "rhythm of the last shift", "activity — newest first"];
     const positions = order.map((label) => html.indexOf(label));
     for (let i = 0; i < positions.length; i++) ok(positions[i] >= 0, `missing ${order[i]}`);
     for (let i = 1; i < positions.length; i++) ok(positions[i - 1] < positions[i], `${order[i - 1]} should precede ${order[i]}`);
@@ -121,7 +128,7 @@ describe("renderStatsSection", () => {
 
   it("keeps empty states honest and in the same order", () => {
     const html = renderStatsSection(emptyLedger, [], null, [], generatedAt);
-    const order = ["the shift", "the nights in numbers", "morning digest", "supporting evidence", "activity"];
+    const order = ["shift-hero", "the nights in numbers", "morning digest", "supporting evidence", "activity"];
     const positions = order.map((label) => html.indexOf(label));
     for (let i = 0; i < positions.length; i++) ok(positions[i] >= 0, `missing ${order[i]}`);
     for (let i = 1; i < positions.length; i++) ok(positions[i - 1] < positions[i], `${order[i - 1]} should precede ${order[i]}`);

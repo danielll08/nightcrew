@@ -1,6 +1,6 @@
-// console-chat.ts — the human half of the loop as one continuous conversation:
-// your directions steer the night, the crew's escalations report back in the morning,
-// your answers close the loop — one timeline, one composer.
+// console-chat.ts — the human half of the loop as a triage floor: the queue on the
+// left tells you what is waiting before you read anything; the conversation on the
+// right carries the crew's dispatches and your answers; one composer steers the night.
 import type { DirectionFile } from "./operator-direction.ts";
 import type { MorningDigest, Escalation } from "./console-shared.ts";
 import { esc, mdLite, codeifyPaths } from "./console-shared.ts";
@@ -32,7 +32,7 @@ function renderTimeline(directions: DirectionFile[], escalations: Escalation[], 
     const replyBtn = e.answered
       ? `<button type="button" class="reply-link" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">add to your answer</button>`
       : `<button type="button" class="reply-link" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">reply</button>`;
-    parts.push(`<div class="msg crew ${e.answered ? "is-answered" : "is-awaiting"}">
+    parts.push(`<div class="msg crew ${e.answered ? "is-answered" : "is-awaiting"}" id="esc-${i + 1}">
       <div class="meta"><span class="tag-crew">crew — escalation ${i + 1}</span>${state}${replyBtn}</div>
       <div class="bubble">${mdLite(codeifyPaths(e.text))}</div>
     </div>`);
@@ -59,38 +59,85 @@ function renderTimeline(directions: DirectionFile[], escalations: Escalation[], 
   return parts.join("\n");
 }
 
+function renderTriage(escalations: Escalation[]): string {
+  // the queue: what is waiting, before you read a word. every row is the same
+  // escalation the timeline carries — clicking it scrolls the dispatch into view.
+  const awaiting = escalations.filter((e) => !e.answered).length;
+  const total = escalations.length;
+  const answeredCount = total - awaiting;
+  const pct = total ? Math.round((answeredCount / total) * 100) : 0;
+  const items = escalations.map((e, i) => {
+    const preview = e.text.length > 58 ? e.text.slice(0, 58).replace(/\s+\S*$/, "") + "…" : e.text;
+    const state = e.answered
+      ? `<span class="triage-state t-answered"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>answered</span>`
+      : `<span class="triage-state t-awaiting"><span class="dot"></span>awaiting</span>`;
+    return `<li><button type="button" class="triage-item ${e.answered ? "is-answered" : "is-awaiting"}" onclick="focusEsc('esc-${i + 1}', this)">
+      <span class="triage-idx">${i + 1}</span>
+      <span class="triage-body"><span class="triage-text">${esc(preview)}</span>${state}</span>
+    </button></li>`;
+  }).join("\n");
+  return `<aside class="triage" aria-label="triage queue">
+  <div class="triage-head">triage queue</div>
+  <div class="triage-count"><b>${awaiting}</b><span>awaiting you</span></div>
+  ${total ? `<div class="triage-bar" role="img" aria-label="${answeredCount} of ${total} answered"><i style="width:${pct}%"></i></div>` : ""}
+  ${total ? `<ol class="triage-list">${items}</ol>` : `<p class="triage-empty">${"The queue is empty — the next morning report's escalations land here."}</p>`}
+</aside>`;
+}
+
 export function renderChatSection(
   directions: DirectionFile[],
   escalations: Escalation[],
   digest: MorningDigest | null,
 ): string {
   const awaitingCount = escalations.filter((e) => !e.answered).length;
+  const answeredCount = escalations.length - awaitingCount;
   const summary = escalations.length
     ? `${escalations.length} escalation${escalations.length === 1 ? "" : "s"} from the morning report${awaitingCount ? ` · ${awaitingCount} awaiting you` : " · all answered"}`
     : digest ? "the morning report raised no escalations" : "the first morning report lands after tonight's shift";
+  const filters = escalations.length
+    ? `<div class="chat-filters" role="group" aria-label="filter the conversation">
+      <button type="button" class="cfilter on" onclick="filterChat(this, 'all')">All ${escalations.length}</button>
+      <button type="button" class="cfilter" onclick="filterChat(this, 'awaiting')">Awaiting ${awaitingCount}</button>
+      <button type="button" class="cfilter" onclick="filterChat(this, 'answered')">Answered ${answeredCount}</button>
+    </div>`
+    : "";
+  const targets = escalations.length
+    ? `<div class="composer-targets" role="group" aria-label="what this message steers"><span class="ctarget-label">to</span><button type="button" class="ctarget on" id="ctarget-direction" onclick="cancelReply()">general direction</button>${escalations.map((e, i) => {
+      const preview = e.text.length > 60 ? e.text.slice(0, 60) + "…" : e.text;
+      return `<button type="button" class="ctarget" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">#${i + 1}</button>`;
+    }).join("")}</div>`
+    : "";
   return `<section class="chatframe" aria-label="conversation with the crew">
-  <header class="chat-head">
-    <div class="chat-head-title">the night shift</div>
-    <div class="chat-head-sub">${esc(summary)} — every word lands in the public ledger</div>
-  </header>
-  <div class="chat-scroll">
-    ${renderTimeline(directions, escalations, digest)}
+  <div class="chat-layout">
+    ${renderTriage(escalations)}
+    <div class="chat-main">
+      <header class="chat-head">
+        <div class="chat-head-text">
+          <div class="chat-head-title">the night shift</div>
+          <div class="chat-head-sub">${esc(summary)} — every word lands in the public ledger</div>
+        </div>
+        ${filters}
+      </header>
+      <div class="chat-scroll">
+        ${renderTimeline(directions, escalations, digest)}
+      </div>
+      <form class="composer" id="chat-composer" onsubmit="void sendChat(this); return false;">
+        <input type="hidden" name="escalation" value="">
+        <div class="reply-chip" id="reply-chip" hidden>
+          <span id="reply-chip-text"></span>
+          <button type="button" class="reply-cancel" onclick="cancelReply()" aria-label="cancel reply">✕</button>
+        </div>
+        ${targets}
+        <div class="composer-row">
+          <textarea name="message" rows="2" placeholder="a direction for the crew tonight — your own words, into the public ledger" required></textarea>
+          <button type="submit" class="send">send</button>
+        </div>
+        <div class="composer-hint"><span id="composer-mode">steering the crew — committed to runs/operator-direction</span><span class="status-flash" role="status"></span></div>
+      </form>
+    </div>
   </div>
-  <form class="composer" id="chat-composer" onsubmit="void sendChat(this); return false;">
-    <input type="hidden" name="escalation" value="">
-    <div class="reply-chip" id="reply-chip" hidden>
-      <span id="reply-chip-text"></span>
-      <button type="button" class="reply-cancel" onclick="cancelReply()" aria-label="cancel reply">✕</button>
-    </div>
-    <div class="composer-row">
-      <textarea name="message" rows="2" placeholder="a direction for the crew tonight — your own words, into the public ledger" required></textarea>
-      <button type="submit" class="send">send</button>
-    </div>
-    <div class="composer-hint"><span id="composer-mode">steering the crew — committed to runs/operator-direction</span><span class="status-flash" role="status"></span></div>
-  </form>
 </section>`;
 }
-
 // section-owned styles — the shell concatenates them into the page.
 export const CHAT_CSS = `
 /* ---------- chat ---------- */
@@ -309,6 +356,138 @@ export const CHAT_CSS = `
 /* composer như bàn phím trực: rail trái phosphor mỏng */
 .composer textarea {
   border-left:2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+
+/* ============================================================
+   TRIAGE FLOOR — two-pane: queue trái, conversation phải.
+   học từ reference: queue nói trước những gì đang chờ.
+   ============================================================ */
+.chatframe { min-height:calc(100dvh - 155px); }
+.chat-layout { display:flex; gap:20px; align-items:flex-start; flex:1; }
+.chat-main { flex:1; min-width:0; display:flex; flex-direction:column; min-height:calc(100dvh - 155px); }
+
+/* ---------- triage queue ---------- */
+.triage {
+  flex:none; width:230px;
+  position:sticky; top:0;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px 14px 12px;
+  box-shadow:var(--card-shadow);
+}
+.triage-head {
+  font:600 9.5px/1 var(--mono); letter-spacing:0.15em; text-transform:uppercase;
+  color:var(--dim); margin-bottom:12px;
+}
+.triage-count { display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
+.triage-count b {
+  font:300 34px/1 var(--mono); letter-spacing:-0.02em;
+  color:var(--amber); font-variant-numeric:tabular-nums;
+}
+.triage-count span { font:500 11px/1.2 var(--mono); color:var(--muted); }
+.triage-bar {
+  height:4px; border-radius:2px; overflow:hidden;
+  background:rgb(175 195 226 / 10%);
+  margin-bottom:14px;
+}
+.triage-bar i {
+  display:block; height:100%;
+  background:var(--accent); border-radius:2px;
+}
+.triage-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px; }
+.triage-item {
+  appearance:none; border:none; background:none; cursor:pointer;
+  display:flex; gap:10px; align-items:flex-start;
+  width:100%; text-align:left;
+  padding:8px 8px; border-radius:8px;
+  transition:background 120ms ease-out;
+}
+.triage-item:hover { background:rgb(175 195 226 / 6%); }
+.triage-item.focused { background:color-mix(in srgb, var(--accent) 9%, transparent); }
+.triage-idx {
+  flex:none; width:20px; height:20px;
+  display:inline-flex; align-items:center; justify-content:center;
+  font:600 10.5px/1 var(--mono); font-variant-numeric:tabular-nums;
+  color:var(--muted);
+  background:rgb(175 195 226 / 8%);
+  border-radius:6px;
+  margin-top:1px;
+}
+.triage-item.is-awaiting .triage-idx { color:var(--amber); background:var(--amber-soft); }
+.triage-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.triage-text {
+  font-size:12px; line-height:1.45; color:var(--text);
+  overflow-wrap:anywhere;
+}
+.triage-item.is-answered .triage-text { color:var(--muted); }
+.triage-state {
+  display:inline-flex; align-items:center; gap:5px;
+  font:500 9.5px/1 var(--mono); letter-spacing:0.04em; text-transform:uppercase;
+}
+.triage-state .dot { width:5px; height:5px; border-radius:50%; background:var(--amber); }
+.triage-state.t-awaiting { color:var(--amber); }
+.triage-state.t-answered { color:var(--accent); }
+.triage-state svg { width:11px; height:11px; }
+.triage-empty { font-size:12px; color:var(--dim); line-height:1.6; margin:4px 2px; }
+
+/* ---------- chat head with filters ---------- */
+.chat-head { display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+.chat-filters { display:inline-flex; gap:2px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:2px; }
+.cfilter {
+  appearance:none; border:none; background:none; cursor:pointer;
+  font:550 11px/1 var(--sans); color:var(--muted);
+  padding:6px 11px; border-radius:6px;
+  transition:background 120ms ease-out, color 120ms ease-out;
+  font-variant-numeric:tabular-nums;
+}
+.cfilter:hover { color:var(--text); }
+.cfilter.on { background:var(--surface-3); color:var(--text); box-shadow:inset 0 1px 0 rgb(230 240 235 / 4%); }
+
+/* filtering: hide non-matching dispatches */
+.chatframe[data-filter="awaiting"] .msg.crew.is-answered,
+.chatframe[data-filter="awaiting"] .msg.you,
+.chatframe[data-filter="answered"] .msg.crew.is-awaiting { display:none; }
+
+/* focused escalation flash */
+.msg.crew.focus-flash .bubble {
+  outline:2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset:2px;
+  transition:outline-color 1600ms ease-out;
+}
+
+/* ---------- composer target pills ---------- */
+.composer-targets {
+  display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+  margin-bottom:9px; padding:0 2px;
+}
+.ctarget-label {
+  font:600 9.5px/1 var(--mono); letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--dim); margin-right:2px;
+}
+.ctarget {
+  appearance:none; cursor:pointer;
+  font:550 11px/1 var(--mono); font-variant-numeric:tabular-nums;
+  color:var(--muted);
+  background:rgb(175 195 226 / 7%);
+  border:1px solid var(--line);
+  padding:5px 10px; border-radius:99px;
+  transition:color 120ms ease-out, border-color 120ms ease-out, background 120ms ease-out;
+}
+.ctarget:hover { color:var(--text); border-color:var(--line-strong); }
+.ctarget.on {
+  color:var(--accent);
+  background:color-mix(in srgb, var(--accent) 11%, transparent);
+  border-color:color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+@media (max-width: 940px) {
+  .chat-layout { flex-direction:column; }
+  .triage { width:100%; position:static; }
+  .triage-list { flex-direction:row; overflow-x:auto; gap:8px; padding-bottom:4px; }
+  .triage-item { width:200px; flex:none; }
+  .chat-main { min-height:0; width:100%; }
 }
 
 @media (max-width:720px) {

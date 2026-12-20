@@ -384,7 +384,7 @@ export function renderPage(model: ConsoleModel, generatedAt: Date): string {
   const awaiting = escalations.filter((e) => !e.answered).length;
   const directionCount = directions.reduce((s, f) => s + f.entries.length, 0);
 
-  const statsSection = renderStatsSection(aggregation, timeline, digest, activity, generatedAt, status);
+  const statsSection = renderStatsSection(aggregation, timeline, digest, activity, generatedAt, status, awaiting);
   const chatSection = renderChatSection(directions, escalations, digest);
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -430,7 +430,7 @@ function syncView(animate) {
 window.addEventListener('hashchange', () => syncView(true));
 syncView(false);
 async function postForm(form, url, payload, okText) {
-  const btn = form.querySelector('button');
+  const btn = form.querySelector('button[type=\"submit\"]') || form.querySelector('.send');
   const status = form.querySelector('.status-flash');
   btn.disabled = true;
   try {
@@ -457,6 +457,14 @@ function sendChat(form) {
   }
   return postForm(form, '/direction', { direction: form.message.value }, 'direction committed — the crew reads it tonight');
 }
+function syncTargets() {
+  var form = document.getElementById('chat-composer');
+  document.querySelectorAll('.ctarget').forEach(function(p) {
+    var active = (p.dataset.escalation || '') === form.escalation.value && (!p.dataset.escalation || form.escalation.value);
+    if (!p.dataset.escalation) active = !form.escalation.value;
+    p.classList.toggle('on', active);
+  });
+}
 function replyTo(btn) {
   var form = document.getElementById('chat-composer');
   form.escalation.value = btn.dataset.escalation;
@@ -464,6 +472,7 @@ function replyTo(btn) {
   document.getElementById('reply-chip').hidden = false;
   document.getElementById('composer-mode').textContent = 'answering an escalation — verbatim into runs/human-response';
   form.message.placeholder = 'your answer, in your own words';
+  syncTargets();
   form.message.focus();
 }
 function cancelReply() {
@@ -472,6 +481,22 @@ function cancelReply() {
   document.getElementById('reply-chip').hidden = true;
   document.getElementById('composer-mode').textContent = 'steering the crew — committed to runs/operator-direction';
   form.message.placeholder = 'a direction for the crew tonight — your own words, into the public ledger';
+  syncTargets();
+}
+function focusEsc(id, btn) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  document.querySelectorAll('.triage-item.focused').forEach(function(b) { b.classList.remove('focused'); });
+  if (btn) btn.classList.add('focused');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('focus-flash');
+  setTimeout(function() { el.classList.remove('focus-flash'); }, 1800);
+}
+function filterChat(btn, mode) {
+  var frame = btn.closest('.chatframe');
+  frame.dataset.filter = mode === 'all' ? '' : mode;
+  frame.querySelectorAll('.cfilter').forEach(function(b) { b.classList.remove('on'); });
+  btn.classList.add('on');
 }
 </script>
 </body></html>`;

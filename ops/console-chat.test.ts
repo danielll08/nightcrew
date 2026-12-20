@@ -62,8 +62,11 @@ describe("renderChatSection — one frame, one composer", () => {
       entries: [{ when: "2026-12-19 17:42", text: "lean on the regex debt" }],
     }];
     const html = renderChatSection(directions, [escalationAwaiting], digest);
-    const dirPos = html.indexOf("lean on the regex debt");
-    const escPos = html.indexOf("Keep the &quot;night&quot; limit?");
+    // the contract governs the conversation pane — the triage queue is a navigation
+    // index over the same escalations and intentionally mirrors their previews.
+    const scroll = html.slice(html.indexOf("chat-scroll"));
+    const dirPos = scroll.indexOf("lean on the regex debt");
+    const escPos = scroll.indexOf("Keep the &quot;night&quot; limit?");
     ok(dirPos !== -1 && escPos !== -1, `dir at ${dirPos}, escalation at ${escPos}`);
     ok(dirPos < escPos, "directions precede escalations — steering precedes reporting");
     match(html, /tag-direction/);

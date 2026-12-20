@@ -4,7 +4,7 @@
 import type { NightAggregation, CycleEntry, ShiftStatus } from "./ledger-activity.ts";
 import type { MorningDigest } from "./console-shared.ts";
 import { esc, mdLite, relTime, codeifyPaths } from "./console-shared.ts";
-import { svgBurndown, svgOutcomeBars, svgTickTimeline } from "./console-charts.ts";
+import { svgBurndown, svgOutcomeBars, svgTickTimeline, svgSparkline } from "./console-charts.ts";
 
 function deltaHtml(current: number, previous: number | undefined): string {
   // neutral by design: the console reports the delta, it does not grade it — fewer
@@ -20,6 +20,8 @@ function renderShiftHero(
   status: ShiftStatus | null,
   aggregation: NightAggregation,
   generatedAt: Date,
+  awaiting = 0,
+  digest: MorningDigest | null = null,
 ): string {
   const phase = status?.phase ?? "quiet";
   const pill =
@@ -29,22 +31,30 @@ function renderShiftHero(
         ? `<span class="pill completed"><span class="dot"></span>completed</span>`
         : `<span class="pill"><span class="dot"></span>quiet</span>`;
 
+  let display = "";
   let lead = "";
   let facts = "";
+  let dial = "";
   if (phase === "running") {
     const seq = status?.cycleSeq ?? "?";
     const last = status?.lastCycleAt ? relTime(status.lastCycleAt, generatedAt) : "unknown";
+    display = "The crew is working tonight.";
     lead = `The crew is working tonight — cycle ${seq}, last cycle ${last}.`;
-    facts = `<div class="hero-display"><span class="hero-num">${esc(String(seq))}</span><span class="hero-num-label">cycles into<br>the night</span></div><dl class="hero-facts">
+    facts = `<dl class="hero-facts">
       <div><dt>cycle</dt><dd>${esc(String(seq))}</dd></div>
       <div><dt>last cycle</dt><dd>${esc(last)}</dd></div>
     </dl>`;
+    dial = `<div class="hero-dial" aria-label="cycle ${esc(String(seq))}">
+      <svg class="hero-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="1.5"/><circle cx="60" cy="60" r="47" fill="none" stroke="currentColor" stroke-opacity="0.07" stroke-width="1"/></svg>
+      <div class="hero-dial-inner"><span class="hero-dial-label">cycle</span><span class="hero-dial-num">${esc(String(seq))}</span><span class="hero-dial-sub">last cycle<br>${esc(last)}</span></div>
+    </div>`;
   } else if (phase === "completed") {
     const night = aggregation.nights[aggregation.nights.length - 1];
     const last = status?.lastCycleAt ? relTime(status.lastCycleAt, generatedAt) : "";
     const nightCopy = night
       ? `${night.cycles} cycle${night.cycles === 1 ? "" : "s"}, ${night.merged} merge${night.merged === 1 ? "" : "s"}, ${night.refused} guard refusal${night.refused === 1 ? "" : "s"}`
       : "its outcome lands in the ledger as it is recorded";
+    display = "The last shift completed.";
     lead = night
       ? `The last shift completed — ${nightCopy}.`
       : "The last shift completed — its outcome lands in the ledger as it is recorded.";
@@ -52,23 +62,67 @@ function renderShiftHero(
       ${last ? `<div><dt>last cycle</dt><dd>${esc(last)}</dd></div>` : ""}
       ${night ? `<div><dt>night</dt><dd>${esc(night.date)}</dd></div>` : ""}
     </dl>`;
+    if (night) {
+      dial = `<div class="hero-dial" aria-label="${night.cycles} cycles">
+        <svg class="hero-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="1.5"/><circle cx="60" cy="60" r="47" fill="none" stroke="currentColor" stroke-opacity="0.07" stroke-width="1"/></svg>
+        <div class="hero-dial-inner"><span class="hero-dial-label">cycles</span><span class="hero-dial-num">${esc(String(night.cycles))}</span><span class="hero-dial-sub">${esc(night.date)}</span></div>
+      </div>`;
+    }
   } else {
+    display = "Quiet — no active shift.";
     lead = `Quiet — no active shift is running. Start one with <code>npm run night</code>.`;
     const last = status?.lastCycleAt ? relTime(status.lastCycleAt, generatedAt) : "";
     facts = last
       ? `<dl class="hero-facts"><div><dt>last cycle</dt><dd>${esc(last)}</dd></div></dl>`
       : "";
   }
+
+  // the operator's next action, surfaced as the hero's primary button —
+  // honest: it counts what is genuinely unanswered in the ledger.
+  const cta = awaiting > 0
+    ? `<div class="hero-ctas"><a class="hero-cta" href="#/chat">${awaiting} awaiting you <span aria-hidden="true">→</span></a>${digest ? `<span class="hero-report">morning report ${esc(digest.date)}</span>` : ""}</div>`
+    : digest ? `<div class="hero-ctas"><span class="hero-report">morning report ${esc(digest.date)}</span></div>` : "";
+
   return `<div class="card shift-hero ${phase}">
-    <div class="hero-head">
-      <h2>the shift</h2>
-      ${pill}
+    <div class="hero-body">
+      <div class="hero-main">
+        <div class="hero-head">${pill}</div>
+        <h2 class="hero-display">${esc(display)}</h2>
+        <p class="hero-lead">${lead}</p>
+        ${cta}
+        ${facts}
+      </div>
+      ${dial}
     </div>
-    <p class="hero-lead">${lead}</p>
-    ${facts}
   </div>`;
 }
 
+
+function figIcon(kind: string): string {
+  // thin-stroke instrument glyphs — each figure card carries its own mark.
+  const paths: Record<string, string> = {
+    cycles: '<path d="M3 12h4l2.5-6 4 12 2.5-6h5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    merges: '<path d="M5 5v6a4 4 0 0 0 4 4h6" stroke-width="1.7" stroke-linecap="round"/><circle cx="5" cy="5" r="1.8" stroke-width="1.5"/><circle cx="19" cy="15" r="1.8" stroke-width="1.5"/>',
+    refusals: '<path d="M12 3l7 3v5c0 4.5-3 7.8-7 10-4-2.2-7-5.5-7-10V6z" stroke-width="1.7" stroke-linejoin="round"/>',
+    nights: '<path d="M19 13.5A7.5 7.5 0 1 1 10.5 5a6 6 0 0 0 8.5 8.5z" stroke-width="1.7" stroke-linejoin="round"/>',
+  };
+  return `<span class="fig-icon fig-icon-${kind}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">${paths[kind] || ""}</svg></span>`;
+}
+
+function deltaPill(current: number, previous: number | undefined): string {
+  // neutral by design: the console reports the delta, it does not grade it — fewer
+  // cycles is not bad, fewer refusals is not good; the night they came from decides that.
+  if (previous === undefined) return "";
+  const d = current - previous;
+  const txt = d === 0 ? "±0" : `${d > 0 ? "+" : "−"}${Math.abs(d)}`;
+  return `<span class="delta-pill">${txt}</span>`;
+}
+
+function deltaCaption(current: number, previous: number | undefined): string {
+  if (previous === undefined) return `<div class="fig-cap">first nights on ledger</div>`;
+  const d = current - previous;
+  return `<div class="fig-cap">${d === 0 ? "±0" : `${d > 0 ? "+" : "−"}${Math.abs(d)}`} vs. previous night</div>`;
+}
 
 function renderFigures(aggregation: NightAggregation, timeline: CycleEntry[]): string {
   const t = aggregation.totals;
@@ -79,18 +133,42 @@ function renderFigures(aggregation: NightAggregation, timeline: CycleEntry[]): s
 </div>`;
   const last = aggregation.nights[aggregation.nights.length - 1];
   const prev = aggregation.nights.length > 1 ? aggregation.nights[aggregation.nights.length - 2] : undefined;
-  return `<div class="card">
-  <h2>the nights in numbers</h2>
-  <div class="sub">Totals across the ledger in <code>runs/</code>.${prev ? " Changes compare the latest two nights." : ""}</div>
-  <dl class="figures">
-    <div class="fig"><dt>Cycles run</dt><dd><b>${t.cycles}</b>${deltaHtml(last?.cycles ?? 0, prev?.cycles)}</dd></div>
-    <div class="fig"><dt>Merges recorded</dt><dd><b>${t.merged}</b>${deltaHtml(last?.merged ?? 0, prev?.merged)}</dd></div>
-    <div class="fig"><dt>Guard refusals</dt><dd><b>${t.refused}</b>${deltaHtml(last?.refused ?? 0, prev?.refused)}</dd></div>
-    <div class="fig"><dt>Nights on ledger</dt><dd><b>${t.nights}</b></dd></div>
-  </dl>
-  ${aggregation.openIssuesSeries.length < 2 ? `<p class="stats-empty">The Sonar issue trend appears after two measured scans.</p>` : ""}
-  ${timeline.length < 2 ? `<p class="stats-empty">The shift timeline appears after two recorded cycles.</p>` : ""}
-</div>`;
+  const series = {
+    cycles: aggregation.nights.map((n) => n.cycles),
+    merged: aggregation.nights.map((n) => n.merged),
+    refused: aggregation.nights.map((n) => n.refused),
+  };
+  const nightSquares = aggregation.nights.map((n) => {
+    const merges = n.merged > 0 ? `, ${n.merged} merged` : "";
+    return `<span class="night-sq" title="${esc(n.date)} — ${n.cycles} cycles${merges}"></span>`;
+  }).join("");
+  return `<section class="figcards" aria-label="the nights in numbers">
+  <div class="figcard">
+    <div class="figcard-top">${figIcon("cycles")}<span class="fig-label">Cycles run</span>${deltaPill(last?.cycles ?? 0, prev?.cycles)}</div>
+    <div class="fig-num">${t.cycles}</div>
+    ${svgSparkline(series.cycles, "var(--accent)")}
+    ${deltaCaption(last?.cycles ?? 0, prev?.cycles)}
+  </div>
+  <div class="figcard">
+    <div class="figcard-top">${figIcon("merges")}<span class="fig-label">Merges recorded</span>${deltaPill(last?.merged ?? 0, prev?.merged)}</div>
+    <div class="fig-num">${t.merged}</div>
+    ${svgSparkline(series.merged, "#a78bfa")}
+    ${deltaCaption(last?.merged ?? 0, prev?.merged)}
+  </div>
+  <div class="figcard">
+    <div class="figcard-top">${figIcon("refusals")}<span class="fig-label">Guard refusals</span>${deltaPill(last?.refused ?? 0, prev?.refused)}</div>
+    <div class="fig-num">${t.refused}</div>
+    ${svgSparkline(series.refused, "var(--amber)")}
+    ${deltaCaption(last?.refused ?? 0, prev?.refused)}
+  </div>
+  <div class="figcard">
+    <div class="figcard-top">${figIcon("nights")}<span class="fig-label">Nights on ledger</span></div>
+    <div class="fig-num">${t.nights}</div>
+    <div class="night-squares">${nightSquares}</div>
+    <div class="fig-cap">${esc(aggregation.nights[0]?.date ?? "")} – ${esc(last?.date ?? "")}</div>
+  </div>
+</section>
+${aggregation.openIssuesSeries.length < 2 ? "" : ""}${timeline.length < 2 ? "" : ""}`;
 }
 
 
@@ -222,8 +300,9 @@ export function renderStatsSection(
   activity: CycleEntry[],
   generatedAt: Date,
   status: ShiftStatus | null = null,
+  awaiting = 0,
 ): string {
-  return `${renderShiftHero(status, aggregation, generatedAt)}${renderFigures(aggregation, timeline)}${renderDigest(digest)}${renderBurndown(aggregation)}<div class="tail-label">supporting evidence</div>${renderOutcomes(aggregation)}${renderShiftStrip(timeline)}${renderActivity(activity, generatedAt)}`;
+  return `${renderShiftHero(status, aggregation, generatedAt, awaiting, digest)}${renderFigures(aggregation, timeline)}${renderDigest(digest)}${renderBurndown(aggregation)}<div class="tail-label">supporting evidence</div>${renderOutcomes(aggregation)}${renderShiftStrip(timeline)}${renderActivity(activity, generatedAt)}`;
 }
 
 // section-owned styles — the shell concatenates them into the page.
@@ -429,4 +508,132 @@ export const STATS_CSS = `
   }
   .act-task { grid-column: 1 / -1; white-space: normal; overflow-wrap: anywhere; mask-image: none; }
 }
+
+/* ============================================================
+   Reference-adapted hero: display headline + cycle dial + CTA
+   ============================================================ */
+.shift-hero .hero-body { display:flex; align-items:center; gap:28px; }
+.shift-hero .hero-main { flex:1; min-width:0; }
+.shift-hero .hero-head { margin-bottom:14px; }
+#view-stats .card.shift-hero h2.hero-display {
+  font:650 clamp(30px, 3.6vw, 44px)/1.08 var(--sans) !important;
+  letter-spacing:-0.03em !important;
+  text-transform:none !important;
+  color:var(--text);
+  margin:0 0 10px;
+  text-wrap:balance;
+  max-width:16ch;
+}
+.shift-hero .hero-display::after { content:none; }
+.shift-hero .hero-lead { font-size:14px; color:var(--muted); max-width:56ch; margin:0 0 14px; }
+.shift-hero .hero-lead code { font-family:var(--mono); }
+
+/* the dial: the cycle numeral as a ringed instrument on the hero's right */
+.hero-dial {
+  position:relative; flex:none; width:clamp(120px, 14vw, 170px); aspect-ratio:1;
+  display:grid; place-items:center;
+  color:var(--accent);
+}
+.hero-dial .hero-ring { position:absolute; inset:0; width:100%; height:100%; }
+.hero-dial-inner { text-align:center; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.hero-dial-label {
+  font:600 9.5px/1 var(--mono); letter-spacing:0.16em; text-transform:uppercase;
+  color:var(--dim);
+}
+.hero-dial-num {
+  font:300 clamp(38px, 4.6vw, 58px)/1 var(--mono); letter-spacing:-0.03em;
+  color:var(--accent); font-variant-numeric:tabular-nums;
+  text-shadow:0 0 22px rgb(95 211 147 / 14%);
+}
+.hero-dial-sub {
+  font:500 10px/1.4 var(--mono); letter-spacing:0.02em;
+  color:var(--muted);
+}
+
+/* the primary action: what the operator must do next, in phosphor */
+.hero-ctas { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:4px 0 14px; }
+.hero-cta {
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--accent); color:#08120a;
+  font:650 13.5px/1 var(--sans);
+  padding:11px 18px; border-radius:99px;
+  text-decoration:none;
+  transition:filter 150ms ease-out, transform 150ms ease-out;
+  box-shadow:0 2px 14px rgb(95 211 147 / 22%);
+}
+.hero-cta:hover { filter:brightness(1.09); transform:translateY(-1px); }
+.hero-report { font:500 11.5px/1 var(--mono); color:var(--dim); }
+
+/* old hero-display numeral block superseded by the dial */
+.shift-hero .hero-facts { margin-top:6px; }
+
+/* ============================================================
+   Figure cards: one instrument per card — icon, numeral, sparkline
+   ============================================================ */
+.figcards {
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;
+  margin:0 0 14px;
+}
+.figcard {
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px 18px 14px;
+  box-shadow:var(--card-shadow);
+  display:flex; flex-direction:column; gap:8px;
+  min-width:0;
+}
+.figcard-top { display:flex; align-items:center; gap:8px; }
+.fig-icon {
+  width:22px; height:22px; flex:none;
+  display:inline-flex; align-items:center; justify-content:center;
+  border-radius:6px;
+  background:rgb(95 211 147 / 10%);
+  color:var(--accent);
+}
+.fig-icon svg { width:13px; height:13px; }
+.fig-icon-merges { background:rgb(167 139 250 / 10%); color:#a78bfa; }
+.fig-icon-refusals { background:rgb(217 179 116 / 12%); color:var(--amber); }
+.fig-icon-nights { background:rgb(143 175 207 / 12%); color:var(--blue, #8fafcf); }
+.fig-label {
+  font:500 12px/1.2 var(--sans); color:var(--muted);
+  flex:1; min-width:0;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.delta-pill {
+  font:600 10px/1 var(--mono); font-variant-numeric:tabular-nums;
+  color:var(--muted);
+  background:rgb(175 195 226 / 8%);
+  border:1px solid var(--line);
+  padding:3px 7px; border-radius:99px;
+  flex:none;
+}
+.fig-num {
+  font:300 clamp(34px, 3.4vw, 46px)/1 var(--mono);
+  letter-spacing:-0.03em; color:var(--text);
+  font-variant-numeric:tabular-nums;
+}
+.figcard .sparkline { margin-top:2px; }
+.fig-cap {
+  font:500 10.5px/1.3 var(--mono); color:var(--dim);
+  letter-spacing:0.01em;
+}
+.night-squares { display:flex; gap:5px; padding:8px 0 6px; flex-wrap:wrap; }
+.night-sq {
+  width:16px; height:16px; border-radius:4px;
+  background:color-mix(in srgb, var(--accent) 55%, var(--surface-3));
+  box-shadow:inset 0 1px 0 rgb(230 240 235 / 8%);
+}
+
+@media (max-width: 1100px) {
+  .figcards { grid-template-columns:repeat(2, 1fr); }
+}
+@media (max-width: 720px) {
+  .shift-hero .hero-body { flex-direction:column; align-items:flex-start; gap:14px; }
+  .hero-dial { align-self:center; }
+}
+@media (max-width: 520px) {
+  .figcards { grid-template-columns:1fr; }
+}
+
 `;

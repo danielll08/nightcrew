@@ -397,8 +397,8 @@ describe("stats section rendering", () => {
     ok(html.includes(">105<"), "total cycles");
     ok(html.includes(">12<"), "total merges");
     ok(html.includes(">16<"), "total refusals");
-    ok(html.includes("+4 vs last night"), "merge delta honest and neutral");
-    ok(!html.includes('class="delta up"'), "no verdict colors on deltas");
+    ok(html.includes("+4 vs. previous night"), "merge delta honest and neutral");
+    ok(!html.includes('class="delta up"') && !html.includes('class="delta-pill up"'), "no verdict colors on deltas");
   });
 
   it("renders burndown and outcome charts when data exists, omits them when empty", () => {
