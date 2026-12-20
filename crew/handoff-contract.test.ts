@@ -381,6 +381,22 @@ test("handoff contract: build-state consistency rules", () => {
     validateFixerBuildReceipt(validBuildReceipt({ status: "merged" })).ok,
     false,
   );
+  assert.equal(
+    validateFixerBuildReceipt(validBuildReceipt({ status: "verification-failed" })).ok,
+    true,
+  );
+  assert.equal(
+    validateFixerBuildReceipt(
+      validBuildReceipt({ status: "verification-failed", candidateSha: null }),
+    ).ok,
+    false,
+  );
+  assert.equal(
+    validateFixerBuildReceipt(
+      validBuildReceipt({ status: "verification-failed", commitsVsMain: 0 }),
+    ).ok,
+    false,
+  );
 });
 
 test("handoff contract: verifier rejected requires non-empty reason", () => {

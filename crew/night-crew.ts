@@ -1,6 +1,7 @@
 import { createOmega, createProviderFromModel } from "@future-agi/omega-core";
 import type { HandoffRoutePolicy, ModelProvider } from "@future-agi/omega-core";
 import { buildCrew } from "./agents.ts";
+import { createFixerBuildTool } from "./fixer-build.ts";
 import {
   FIXER_TO_VERIFIER_PAYLOAD_SCHEMA,
   TRIAGE_TO_FIXER_PAYLOAD_SCHEMA,
@@ -51,7 +52,12 @@ export interface NightCrewOmega {
   store: CrewHandoffStore;
 }
 
-export const DEFAULT_MAX_BUILD_MS = 600_000;
+export {
+  DEFAULT_MAX_BUILD_MS,
+  DEFAULT_CLI_ARGS_TEMPLATE,
+  VERIFY_TIMEOUT_MS,
+  buildDelegationPrompt,
+} from "./fixer-build.ts";
 
 /** Route policies for the wired triager -> fixer -> verifier chain. */
 export function buildNightCrewHandoffPolicies(): {
@@ -91,10 +97,19 @@ export function createNightCrewOmega(config: NightCrewConfig): NightCrewOmega {
   }
 
   const policies = buildNightCrewHandoffPolicies();
+  const fixerBuildTool = createFixerBuildTool({
+    repoRoot: config.repoRoot,
+    store: config.store,
+    spawn: config.spawnImpl,
+    cliCommand: config.cliCommand,
+    cliArgs: config.cliArgs,
+    worktreeRoot: config.worktreeRoot,
+    maxBuildMs: config.maxBuildMs,
+  });
   const crew = buildCrew(config.modelId, {
     triagerHandoffPolicies: [policies.triagerToFixer],
     fixerHandoffPolicies: [policies.fixerToVerifier],
-    fixerTools: [],
+    fixerTools: [fixerBuildTool],
     verifierTools: [],
   });
 
