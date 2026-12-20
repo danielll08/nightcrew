@@ -33,8 +33,8 @@ function renderTimeline(directions: DirectionFile[], escalations: Escalation[], 
       ? `<button type="button" class="reply-link" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">add to your answer</button>`
       : `<button type="button" class="reply-link" data-escalation="${esc(e.text)}" data-preview="${esc(preview)}" onclick="replyTo(this)">reply</button>`;
     parts.push(`<div class="msg crew ${e.answered ? "is-answered" : "is-awaiting"}">
-      <div class="bubble">${mdLite(codeifyPaths(e.text))}</div>
       <div class="meta"><span class="tag-crew">crew — escalation ${i + 1}</span>${state}${replyBtn}</div>
+      <div class="bubble">${mdLite(codeifyPaths(e.text))}</div>
     </div>`);
     for (const a of e.answers) {
       parts.push(youBubble(a.text, a.when, "", e.evidenceFile || null));
@@ -261,6 +261,55 @@ export const CHAT_CSS = `
   display:inline-flex; align-items:center; justify-content:center;
 }
 .reply-cancel:hover { color:var(--text); background:rgb(175 195 226 / 18%); }
+
+
+/* ============================================================
+   THE WATCH FLOOR — redesign: dispatches, not bubbles.
+   crew escalations là công điện từ ca đêm, không phải tin nhắn.
+   ============================================================ */
+
+/* crew dispatch: full-width document, hard rail, no bubble tail */
+.msg.crew { max-width:100%; width:100%; }
+.msg.crew .bubble {
+  border-radius:4px 10px 10px 4px;
+  border:1px solid var(--line-strong);
+  border-left:3px solid color-mix(in srgb, var(--accent) 80%, transparent);
+  background:linear-gradient(180deg, #17212d 0%, #141d28 100%);
+  padding:16px 20px 15px;
+  font-size:14.5px;
+  box-shadow:0 2px 8px rgb(0 0 0 / 32%), inset 0 1px 0 rgb(230 240 235 / 4%);
+}
+/* awaiting dispatches burn slightly brighter — the rail glows amber instead */
+.msg.crew.is-awaiting .bubble {
+  border-left-color:color-mix(in srgb, var(--amber) 85%, transparent);
+}
+.msg.crew.is-answered .bubble { opacity:0.52; }
+.msg.crew .meta {
+  margin-bottom:6px;
+  padding:0 2px;
+}
+/* crew tag thành dispatch header — đậm hơn, như tem công điện */
+.msg.crew .tag-crew {
+  font-size:10.5px;
+  letter-spacing:0.12em;
+  color:color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+.msg.crew.is-awaiting .tag-crew {
+  color:color-mix(in srgb, var(--amber) 88%, var(--text));
+}
+
+/* operator voice: compact annotation, lùi vào trong — không cạnh tranh với dispatch */
+.msg.you { max-width:min(64%, 520px); }
+.msg.you .bubble {
+  border-radius:10px 10px 4px 10px;
+  font-size:13.5px;
+  padding:10px 14px;
+}
+
+/* composer như bàn phím trực: rail trái phosphor mỏng */
+.composer textarea {
+  border-left:2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
 
 @media (max-width:720px) {
   .msg { max-width:86%; }

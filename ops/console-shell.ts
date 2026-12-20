@@ -229,6 +229,49 @@ footer { color:var(--dim); font-size:11px; text-align:center; margin-top:34px; f
 .card .fig span { font-size:13px; }
 .card .fig .delta { font-size:11px; margin-left:0; }
 
+
+/* ============================================================
+   THE WATCH FLOOR — tape + hero display + typographic drama
+   ============================================================ */
+
+/* the tape: continuous cycle strip dưới topbar — control-room ticker */
+.tape { display:flex; align-items:center; gap:10px; margin:10px 0 20px;
+  padding:8px 12px; background:var(--surface); border:1px solid var(--line); border-radius:8px;
+  box-shadow:0 1px 2px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(230 240 235 / 3%); }
+.tape-endcap, .tape-now { font:600 9px/1 var(--mono); letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--dim); flex:none; }
+.tape-now { color:color-mix(in srgb, var(--accent) 70%, var(--muted)); }
+.tape-strip { flex:1; display:flex; gap:2px; height:18px; align-items:stretch; overflow:hidden; }
+.tape-seg { flex:1 1 0; min-width:2px; border-radius:1px; opacity:0.85;
+  transition:opacity 120ms ease-out, transform 120ms ease-out; }
+.tape-seg:hover { opacity:1; transform:scaleY(1.2); }
+.tape-seg.ts-merged { background:var(--accent); }
+.tape-seg.ts-refused { background:var(--red); opacity:0.5; }
+.tape-seg.ts-quota-skipped { background:var(--amber); opacity:0.45; }
+.tape-seg.ts-cli-failed { background:var(--red); opacity:0.8; }
+.tape-seg.ts-delegated-open { background:var(--blue); opacity:0.75; }
+.tape-seg.ts-idle-or-wait { background:var(--muted); opacity:0.18; }
+
+/* hero display: the cycle numeral as a wall-sized instrument reading */
+.shift-hero { position:relative; overflow:hidden; }
+.shift-hero .hero-lead { font-size:15px; color:var(--muted); max-width:52ch; }
+.hero-display { display:flex; align-items:flex-end; gap:14px; margin:6px 0 4px; }
+.hero-num { font:300 clamp(72px, 9vw, 110px)/0.95 var(--mono); letter-spacing:-0.04em;
+  color:var(--accent); font-variant-numeric:tabular-nums;
+  text-shadow:0 0 24px rgb(95 211 147 / 12%); }
+.hero-num-label { font:600 10px/1.5 var(--mono); letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--dim); padding-bottom:10px; }
+.shift-hero .hero-facts { margin-top:10px; }
+.shift-hero.running { border-color:color-mix(in srgb, var(--accent) 22%, var(--line)); }
+
+/* figures: instrument numerals — bigger, lighter, tabular */
+.card .fig b { font-size:clamp(38px, 4vw, 52px); font-weight:300; letter-spacing:-0.03em; }
+
+/* typographic drama cho section headings trong cards */
+.card h2 { font-size:15px; letter-spacing:0.01em; }
+.card h2::after { content:""; display:block; width:22px; height:2px; margin-top:7px;
+  background:color-mix(in srgb, var(--accent) 45%, transparent); border-radius:1px; }
+
 @media (max-width: 940px) {
   .pill .detail { display:none; }
 }
@@ -301,6 +344,18 @@ export interface ConsoleModel {
   timeline: CycleEntry[];
 }
 
+function renderTape(timeline: CycleEntry[]): string {
+  // the night's tape: recent cycles as a continuous strip across the console —
+  // control rooms read tapes, not tables. newest at the right edge.
+  if (!timeline.length) return "";
+  const recent = timeline.slice(-48);
+  const segs = recent.map((c) => {
+    const when = c.at ? c.at.slice(11, 16) : "";
+    return `<span class="tape-seg ts-${esc(c.outcome)}" title="${esc(c.cycleId)} · ${esc(c.outcome)}${when ? " · " + esc(when) : ""}"></span>`;
+  }).join("");
+  return `<div class="tape" aria-label="recent cycles tape"><span class="tape-endcap">cycle tape</span><div class="tape-strip">${segs}</div><span class="tape-now">now ▸</span></div>`;
+}
+
 function renderPulse(status: ShiftStatus | null, aggregation: NightAggregation, timeline: CycleEntry[]): string {
   const t = aggregation.totals;
   const recent = timeline.slice(-30);
@@ -353,6 +408,7 @@ export function renderPage(model: ConsoleModel, generatedAt: Date): string {
     <div class="spacer"></div>
     ${status ? statusPill(status, generatedAt) : ""}
   </div>
+  ${renderTape(timeline)}
   <section id="view-stats">${statsSection}</section>
   <section id="view-chat" hidden>${chatSection}</section>
   <footer>generated ${generatedAt.toISOString()} · grep the ledger and this page agrees</footer>

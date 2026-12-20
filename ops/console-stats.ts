@@ -35,7 +35,7 @@ function renderShiftHero(
     const seq = status?.cycleSeq ?? "?";
     const last = status?.lastCycleAt ? relTime(status.lastCycleAt, generatedAt) : "unknown";
     lead = `The crew is working tonight — cycle ${seq}, last cycle ${last}.`;
-    facts = `<dl class="hero-facts">
+    facts = `<div class="hero-display"><span class="hero-num">${esc(String(seq))}</span><span class="hero-num-label">cycles into<br>the night</span></div><dl class="hero-facts">
       <div><dt>cycle</dt><dd>${esc(String(seq))}</dd></div>
       <div><dt>last cycle</dt><dd>${esc(last)}</dd></div>
     </dl>`;
